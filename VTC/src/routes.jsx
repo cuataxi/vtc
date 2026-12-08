@@ -1,3 +1,12 @@
+import {
+  TransactionDetailsPage,
+  TransactionsPage,
+} from './pages/admin/transactions/TransactionsPage.jsx'
+import ReportsPage from './pages/admin/reports/ReportsPage.jsx'
+import PlatformSettingsPage from './pages/admin/settings/PlatformSettingsPage.jsx'
+import AdminAccountsPage from './pages/admin/accounts/AdminAccountsPage.jsx'
+import AdminNotificationsPage from './pages/admin/notifications/AdminNotificationsPage.jsx'
+
 export const roleRoutes = {
   client: {
     prefix: '/client',
@@ -9,7 +18,32 @@ export const roleRoutes = {
   },
   admin: {
     prefix: '/admin',
-    routes: [],
+    routes: [
+      {
+        path: '/admin/transactions/:id',
+        element: TransactionDetailsPage,
+      },
+      {
+        path: '/admin/transactions',
+        element: TransactionsPage,
+      },
+      {
+        path: '/admin/reports',
+        element: ReportsPage,
+      },
+      {
+        path: '/admin/settings',
+        element: PlatformSettingsPage,
+      },
+      {
+        path: '/admin/accounts-permissions',
+        element: AdminAccountsPage,
+      },
+      {
+        path: '/admin/notifications',
+        element: AdminNotificationsPage,
+      },
+    ],
   },
 }
 
