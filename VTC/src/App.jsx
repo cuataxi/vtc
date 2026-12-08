@@ -1,11 +1,48 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
+import { roleRoutes, resolveRoute } from './routes.jsx'
 import './App.css'
 
 function App() {
+  const [pathname, setPathname] = useState(window.location.pathname)
   const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    const updatePathname = () => setPathname(window.location.pathname)
+
+    window.addEventListener('popstate', updatePathname)
+    return () => window.removeEventListener('popstate', updatePathname)
+  }, [])
+
+  const resolvedRoute = resolveRoute(pathname)
+  if (resolvedRoute) {
+    const Page = resolvedRoute.route.element
+    return <Page {...resolvedRoute.params} />
+  }
+
+  const isRolePath = Object.values(roleRoutes).some(({ prefix }) =>
+    pathname === prefix || pathname.startsWith(`${prefix}/`),
+  )
+
+  if (isRolePath) {
+    return (
+      <main>
+        <h1>Page introuvable</h1>
+        <p>Cette page n'est pas disponible.</p>
+      </main>
+    )
+  }
+
+  if (pathname !== '/') {
+    return (
+      <main>
+        <h1>Page introuvable</h1>
+        <p>Cette page n'est pas disponible.</p>
+      </main>
+    )
+  }
 
   return (
     <>
