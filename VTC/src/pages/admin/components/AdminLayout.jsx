@@ -145,33 +145,7 @@ export default function AdminLayout({ children }) {
       </aside>
 
       <div className="admin-main-content">
-        <header className="admin-topbar">
-          <button
-            type="button"
-            className="admin-mobile-menu-button"
-            aria-label={sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-            aria-expanded={sidebarOpen}
-            aria-controls="admin-sidebar"
-            onClick={() => setSidebarOpen((open) => !open)}
-          >
-            <svg
-              width="21"
-              height="21"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              {sidebarOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
-            </svg>
-          </button>
-          <div className="admin-welcome">
-            <h1>Espace Administration</h1>
-            <p>Gestion de la plateforme VTC</p>
-          </div>
-        </header>
+
 
         <div className="admin-page-content">{children}</div>
       </div>

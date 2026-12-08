@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { navigateTo } from '../../../routes.jsx'
 import { simulatedTransactions } from './transactions.mock.js'
+import './transactions.css'
 
 const transactionStatusLabels = {
   EN_ATTENTE: 'En attente',
@@ -87,19 +88,40 @@ export function TransactionsPage({
 
       <section className="transactions-panel" aria-label="Liste des transactions">
         <div className="transactions-filters">
-          <label className="transactions-field">
+          <label className="transactions-field transactions-field--search">
             <span>Rechercher</span>
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Référence ou type"
-            />
+            <span className="transactions-search-control">
+              <svg
+                className="transactions-search-icon"
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m16 16 4 4" />
+              </svg>
+              <input
+                className="transactions-search-input"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Référence ou type"
+              />
+            </span>
           </label>
 
-          <label className="transactions-field">
+          <label className="transactions-field transactions-field--status">
             <span>Statut</span>
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+            <select
+              className="transactions-status-select"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+            >
               <option value="">Tous les statuts</option>
               {statuses.map((status) => (
                 <option key={status} value={status}>
