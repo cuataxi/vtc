@@ -1,0 +1,115 @@
+.admin-settings .admin-empty-page__header,
+.admin-settings .admin-settings-content {
+  max-width: 1280px;
+}
+
+.admin-settings .admin-empty-page__header {
+  margin-bottom: 20px;
+}
+
+.admin-settings-content {
+  margin: 0 auto;
+}
+
+.settings-list {
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.settings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.settings-table th,
+.settings-table td {
+  padding: 16px;
+  border-bottom: 1px solid #eceef1;
+  text-align: left;
+  vertical-align: top;
+}
+
+.settings-table th {
+  color: #536071;
+  background: #f3f4f6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.settings-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.settings-key {
+  color: #111820;
+  font-weight: 700;
+}
+
+.settings-value {
+  color: #252525;
+  font-weight: 600;
+}
+
+.settings-description,
+.settings-date {
+  color: #536071;
+  line-height: 1.5;
+}
+
+.settings-empty {
+  padding: 48px 20px;
+  border-radius: 12px;
+  color: #536071;
+  background: #fff;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .settings-list {
+    overflow: visible;
+    background: transparent;
+  }
+
+  .settings-table,
+  .settings-table tbody {
+    display: block;
+  }
+
+  .settings-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .settings-table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .settings-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #d9dde3;
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .settings-table td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-table td:first-child,
+  .settings-table td:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}

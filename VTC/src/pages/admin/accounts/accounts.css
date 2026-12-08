@@ -1,0 +1,131 @@
+.admin-accounts .admin-empty-page__header,
+.admin-accounts .accounts-content {
+  max-width: 1280px;
+}
+
+.admin-accounts .admin-empty-page__header {
+  margin-bottom: 20px;
+}
+
+.accounts-content {
+  display: grid;
+  gap: 18px;
+  margin: 0 auto;
+}
+
+.accounts-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #d9dde3;
+  border-radius: 15px;
+  background: #fff;
+}
+
+.accounts-card h2 {
+  margin: 0 0 16px;
+  color: #111820;
+  font-size: 18px;
+}
+
+.accounts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.accounts-table th,
+.accounts-table td {
+  padding: 15px 14px;
+  border-bottom: 1px solid #eceef1;
+  text-align: left;
+}
+
+.accounts-table th {
+  color: #536071;
+  background: #f3f4f6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.accounts-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.account-name {
+  color: #111820;
+  font-weight: 600;
+}
+
+.account-email,
+.permission-code {
+  color: #536071;
+  font-size: 13px;
+}
+
+.account-role,
+.account-status {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #252525;
+  background: #f3f4f6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.account-status {
+  color: #365d3d;
+  background: #e8f3e9;
+}
+
+.permissions-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.permission-item {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 15px;
+  border-radius: 10px;
+  background: #f3f4f6;
+}
+
+.permission-name {
+  color: #252525;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.accounts-empty {
+  padding: 40px 18px;
+  color: #536071;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .accounts-card {
+    padding: 17px;
+  }
+
+  .accounts-table th,
+  .accounts-table td {
+    padding: 12px 10px;
+  }
+
+  .accounts-table {
+    min-width: 520px;
+  }
+
+  .accounts-card__table-scroll {
+    overflow-x: auto;
+  }
+
+  .permissions-list {
+    grid-template-columns: 1fr;
+  }
+}
