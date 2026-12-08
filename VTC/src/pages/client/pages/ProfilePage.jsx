@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Icon } from "./Icons";
+import { Icon } from "../components/Icons";
 
 export function ProfilePage() {
   const [editing, setEditing] = useState(false);

@@ -1,5 +1,5 @@
-import { Icon } from "./Icons";
-import { vehicleCategories, recentTrips } from "./demoData";
+import { Icon } from "../components/Icons";
+import { vehicleCategories, recentTrips } from "../data/demoData";
 
 function VehicleIllustration() {
   return (

@@ -1,12 +1,12 @@
 import { useState } from "react";
-import "./client-app.css";
-import { Icon } from "./Icons";
-import { HomePage } from "./HomePage";
-import { BookingPage } from "./BookingPage";
-import { TripsPage } from "./TripsPage";
-import { HistoryPage } from "./HistoryPage";
-import { ProfilePage } from "./ProfilePage";
-import { AssistancePage } from "./AssistancePage";
+import "../styles/client-app.css";
+import { Icon } from "../components/Icons";
+import { HomePage } from "../pages/HomePage";
+import { BookingPage } from "../pages/BookingPage";
+import { TripsPage } from "../pages/TripsPage";
+import { HistoryPage } from "../pages/HistoryPage";
+import { ProfilePage } from "../pages/ProfilePage";
+import { AssistancePage } from "../pages/AssistancePage";
 
 const navigation = [
   { label: "Accueil", icon: "home" },

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Icon } from "./Icons";
-import { tripHistory } from "./demoData";
+import { Icon } from "../components/Icons";
+import { tripHistory } from "../data/demoData";
 
 export function HistoryPage() {
   const [query, setQuery] = useState("");

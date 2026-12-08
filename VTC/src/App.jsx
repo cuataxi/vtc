@@ -1,4 +1,4 @@
-import { ClientApp } from "./pages/client/ClientApp";
+import { ClientApp } from "./pages/client/layouts/ClientLayout";
 
 function App() {
   return <ClientApp />;

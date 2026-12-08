@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Icon } from "./Icons";
-import { activeTrips, tripHistory } from "./demoData";
+import { Icon } from "../components/Icons";
+import { activeTrips, tripHistory } from "../data/demoData";
 
 export function TripsPage() {
   const [filter, setFilter] = useState("Toutes");

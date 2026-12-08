@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Icon } from "./Icons";
-import { vehicleCategories } from "./demoData";
+import { Icon } from "../components/Icons";
+import { vehicleCategories } from "../data/demoData";
 
 export function BookingPage({ onNavigate }) {
   const [departure, setDeparture] = useState("");
