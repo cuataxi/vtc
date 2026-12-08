@@ -3,6 +3,7 @@ import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import { roleRoutes, resolveRoute } from './routes.jsx'
+import AdminLayout from './pages/admin/components/AdminLayout.jsx'
 import './App.css'
 
 function App() {
@@ -19,6 +20,14 @@ function App() {
   const resolvedRoute = resolveRoute(pathname)
   if (resolvedRoute) {
     const Page = resolvedRoute.route.element
+    if (resolvedRoute.role === 'admin') {
+      return (
+        <AdminLayout>
+          <Page {...resolvedRoute.params} />
+        </AdminLayout>
+      )
+    }
+
     return <Page {...resolvedRoute.params} />
   }
 
