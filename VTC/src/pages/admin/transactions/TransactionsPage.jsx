@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { navigateTo } from '../../../routes.jsx'
 import { simulatedTransactions } from './transactions.mock.js'
-import './transactions.css'
 
 const transactionStatusLabels = {
   EN_ATTENTE: 'En attente',

@@ -1,5 +1,3 @@
-import './adminEmptyPage.css'
-
 export default function AdminEmptyPage({ title, description, emptyMessage }) {
   return (
     <main className="admin-empty-page">

@@ -1,5 +1,3 @@
-import './reports.css'
-
 export default function ReportsPage() {
   return (
     <main className="admin-reports">
