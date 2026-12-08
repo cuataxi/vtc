@@ -1,3 +1,6 @@
+import DriverLayout from './driver/layouts/DriverLayout.jsx'
+import { driverRoutes } from './driver/driverRoutes.jsx'
+
 export const roleRoutes = {
   client: {
     prefix: '/client',
@@ -5,7 +8,8 @@ export const roleRoutes = {
   },
   driver: {
     prefix: '/driver',
-    routes: [],
+    layout: DriverLayout,
+    routes: driverRoutes,
   },
   admin: {
     prefix: '/admin',
@@ -55,7 +59,4 @@ export function resolveRoute(pathname) {
   return null
 }
 
-export function navigateTo(path) {
-  window.history.pushState({}, '', path)
-  window.dispatchEvent(new PopStateEvent('popstate'))
-}
+export { navigateTo } from './navigation.js'
