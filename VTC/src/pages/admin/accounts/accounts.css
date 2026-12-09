@@ -29,36 +29,64 @@
 
 .accounts-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 8px;
   font-size: 14px;
 }
 
 .accounts-table th,
 .accounts-table td {
-  padding: 15px 14px;
-  border-bottom: 1px solid #eceef1;
+  padding: 13px 14px;
   text-align: left;
 }
 
 .accounts-table th {
-  color: #536071;
-  background: #f3f4f6;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
   font-size: 12px;
   font-weight: 600;
 }
 
-.accounts-table tbody tr:last-child td {
-  border-bottom: 0;
+.accounts-table th:first-child {
+  border-top-left-radius: 8px;
+}
+
+.accounts-table th:last-child {
+  border-top-right-radius: 8px;
+}
+
+.accounts-table td {
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+  transition: background-color 120ms ease;
+}
+
+.accounts-table td:first-child {
+  border-left: 1px solid var(--color-border);
+  border-radius: 8px 0 0 8px;
+}
+
+.accounts-table td:last-child {
+  border-right: 1px solid var(--color-border);
+  border-radius: 0 8px 8px 0;
+}
+
+.accounts-table tbody tr:hover td {
+  background: var(--color-primary-soft);
 }
 
 .account-name {
-  color: #111820;
+  color: var(--color-text);
   font-weight: 600;
 }
 
 .account-email,
 .permission-code {
-  color: #536071;
+  color: var(--color-text-secondary);
   font-size: 13px;
 }
 
@@ -68,35 +96,38 @@
   min-height: 28px;
   align-items: center;
   padding: 4px 10px;
+  border: 1px solid var(--color-border);
   border-radius: 999px;
-  color: #252525;
-  background: #f3f4f6;
+  color: var(--color-text);
+  background: var(--color-surface);
   font-size: 12px;
   font-weight: 600;
 }
 
-.account-status {
-  color: #252525;
-  background: #f3f4f6;
-}
-
 .permissions-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
 }
 
 .permission-item {
-  display: grid;
-  gap: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   min-width: 0;
-  padding: 15px;
-  border-radius: 10px;
-  background: #f3f4f6;
+  padding: 13px 15px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-background);
+  transition: background-color 120ms ease;
+}
+
+.permission-item:hover {
+  background: var(--color-primary-soft);
 }
 
 .permission-name {
-  color: #252525;
+  color: var(--color-text);
   font-size: 14px;
   font-weight: 600;
 }
@@ -123,9 +154,12 @@
 
   .accounts-card__table-scroll {
     overflow-x: auto;
+    border-radius: 8px;
   }
 
-  .permissions-list {
-    grid-template-columns: 1fr;
+  .permission-item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
   }
 }

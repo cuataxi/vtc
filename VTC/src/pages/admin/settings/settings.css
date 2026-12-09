@@ -14,8 +14,7 @@
 .settings-list {
   overflow-x: auto;
   overflow-y: hidden;
-  border-radius: 12px;
-  background: #fff;
+  border-radius: 10px;
 }
 
 .settings-table {
@@ -24,50 +23,78 @@
 
 .settings-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 8px;
   font-size: 14px;
 }
 
 .settings-table th,
 .settings-table td {
-  padding: 16px;
-  border-bottom: 1px solid #eceef1;
+  padding: 13px 14px;
   text-align: left;
   vertical-align: top;
 }
 
 .settings-table th {
-  color: #536071;
-  background: #f3f4f6;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
   font-size: 12px;
   font-weight: 600;
 }
 
-.settings-table tbody tr:last-child td {
-  border-bottom: 0;
+.settings-table th:first-child {
+  border-top-left-radius: 8px;
+}
+
+.settings-table th:last-child {
+  border-top-right-radius: 8px;
+}
+
+.settings-table td {
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+  transition: background-color 120ms ease;
+}
+
+.settings-table td:first-child {
+  border-left: 1px solid var(--color-border);
+  border-radius: 8px 0 0 8px;
+}
+
+.settings-table td:last-child {
+  border-right: 1px solid var(--color-border);
+  border-radius: 0 8px 8px 0;
+}
+
+.settings-table tbody tr:hover td {
+  background: var(--color-primary-soft);
 }
 
 .settings-key {
-  color: #111820;
+  color: var(--color-text);
   font-weight: 700;
 }
 
 .settings-value {
-  color: #252525;
+  color: var(--color-text);
   font-weight: 600;
 }
 
 .settings-description,
 .settings-date {
-  color: #536071;
+  color: var(--color-text-secondary);
   line-height: 1.5;
 }
 
 .settings-empty {
   padding: 48px 20px;
-  border-radius: 12px;
-  color: #536071;
-  background: #fff;
+  border-radius: 10px;
+  color: var(--color-text-secondary);
+  background: var(--color-background);
   text-align: center;
 }
 
@@ -101,16 +128,22 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-    padding: 16px;
-    border: 1px solid #d9dde3;
-    border-radius: 12px;
-    background: #fff;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-background);
+    transition: background-color 120ms ease;
+  }
+
+  .settings-table tbody tr:hover {
+    background: var(--color-primary-soft);
   }
 
   .settings-table td {
     min-width: 0;
     padding: 0;
     border: 0;
+    background: transparent;
     overflow-wrap: anywhere;
   }
 
