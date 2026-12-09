@@ -1,0 +1,64 @@
+/* Tableau de bord de l'administration */
+
+.dashboard-indicators {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto 24px;
+}
+
+.dashboard-card {
+  display: grid;
+  align-content: space-between;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-background);
+}
+
+.dashboard-card__label {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.dashboard-card__value {
+  color: var(--color-text);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.dashboard-card .admin-button {
+  justify-self: start;
+}
+
+.dashboard-status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-status-grid li {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.dashboard-status-grid__label {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.dashboard-status-grid__value {
+  color: var(--color-text);
+  font-size: 22px;
+  font-weight: 700;
+}

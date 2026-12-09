@@ -1,0 +1,127 @@
+import { navigateTo } from '../../../routes.jsx'
+import AdminPageHeader from '../components/AdminPageHeader.jsx'
+import AdminStateMessage from '../components/AdminStateMessage.jsx'
+import AdminStatusBadge from '../components/AdminStatusBadge.jsx'
+import { formatDate, formatNumber } from '../components/adminFormat.js'
+import { rideStatusLabels } from '../components/statusLabels.js'
+import { simulatedDashboardSummary } from './dashboard.mock.js'
+import './dashboard.css'
+
+function IndicatorCard({ label, value, linkLabel, href }) {
+  return (
+    <article className="dashboard-card">
+      <p className="dashboard-card__label">{label}</p>
+      <p className="dashboard-card__value">{formatNumber(value)}</p>
+      {href && (
+        <button type="button" className="admin-button" onClick={() => navigateTo(href)}>
+          {linkLabel}
+        </button>
+      )}
+    </article>
+  )
+}
+
+export default function AdminDashboardPage({
+  summary = simulatedDashboardSummary,
+  loading = false,
+  error = false,
+  isSimulated = true,
+}) {
+  return (
+    <main className="admin-management">
+      <AdminPageHeader
+        title="Tableau de bord"
+        description="Vue d’ensemble de l’activité de la plateforme."
+        isSimulated={isSimulated}
+      />
+
+      {loading ? (
+        <section className="admin-panel">
+          <AdminStateMessage variant="loading">Chargement du tableau de bord…</AdminStateMessage>
+        </section>
+      ) : error ? (
+        <section className="admin-panel">
+          <AdminStateMessage variant="error">
+            Une erreur est survenue. Veuillez réessayer.
+          </AdminStateMessage>
+        </section>
+      ) : !summary ? (
+        <section className="admin-panel">
+          <AdminStateMessage>Aucune donnée à afficher.</AdminStateMessage>
+        </section>
+      ) : (
+        <>
+          <section className="dashboard-indicators" aria-label="Indicateurs globaux">
+            <IndicatorCard
+              label="Clients"
+              value={summary.clientsCount}
+              linkLabel="Voir les clients"
+              href="/admin/clients"
+            />
+            <IndicatorCard
+              label="Chauffeurs"
+              value={summary.driversCount}
+              linkLabel="Voir les chauffeurs"
+              href="/admin/drivers"
+            />
+            <IndicatorCard
+              label="Dossiers chauffeurs en attente"
+              value={summary.pendingDriverFilesCount}
+            />
+          </section>
+
+          <section className="admin-panel" aria-label="Courses par statut">
+            <h2>Courses par statut</h2>
+            <ul className="dashboard-status-grid">
+              {Object.entries(rideStatusLabels).map(([status, label]) => (
+                <li key={status}>
+                  <span className="dashboard-status-grid__label">{label}</span>
+                  <span className="dashboard-status-grid__value">
+                    {formatNumber(summary.ridesByStatus[status] ?? 0)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="admin-panel" aria-label="Dernières courses">
+            <h2>Dernières courses</h2>
+
+            {summary.recentRides.length === 0 ? (
+              <AdminStateMessage>Aucune course récente.</AdminStateMessage>
+            ) : (
+              <div className="admin-table-scroll">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Référence</th>
+                      <th scope="col">Trajet</th>
+                      <th scope="col">Date</th>
+                      <th scope="col">Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {summary.recentRides.map((ride) => (
+                      <tr key={ride.id}>
+                        <td>
+                          <span className="admin-table__main">{ride.reference}</span>
+                        </td>
+                        <td>
+                          {ride.adresseDepart} → {ride.adresseDestination}
+                        </td>
+                        <td>{formatDate(ride.dateCreation)}</td>
+                        <td>
+                          <AdminStatusBadge status={ride.statut} labels={rideStatusLabels} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </>
+      )}
+    </main>
+  )
+}

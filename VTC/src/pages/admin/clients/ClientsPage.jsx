@@ -1,0 +1,162 @@
+import { useState } from 'react'
+import { navigateTo } from '../../../routes.jsx'
+import AdminBackButton from '../components/AdminBackButton.jsx'
+import AdminDetailList from '../components/AdminDetailList.jsx'
+import AdminFilters from '../components/AdminFilters.jsx'
+import AdminPageHeader from '../components/AdminPageHeader.jsx'
+import AdminStateMessage from '../components/AdminStateMessage.jsx'
+import AdminStatusBadge from '../components/AdminStatusBadge.jsx'
+import { formatDate, formatFullName, formatYesNo } from '../components/adminFormat.js'
+import { accountStatusLabels, toFilterOptions } from '../components/statusLabels.js'
+import { simulatedClients } from './clients.mock.js'
+
+export function ClientsPage({
+  clients = simulatedClients,
+  loading = false,
+  error = false,
+  isSimulated = true,
+}) {
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const normalizedSearch = search.trim().toLocaleLowerCase('fr-FR')
+
+  const filteredClients = clients.filter((client) => {
+    const matchesSearch = [client.nom, client.prenom, client.email, client.telephone]
+      .filter(Boolean)
+      .some((value) => value.toLocaleLowerCase('fr-FR').includes(normalizedSearch))
+
+    return matchesSearch && (!statusFilter || client.statutCompte === statusFilter)
+  })
+
+  return (
+    <main className="admin-management">
+      <AdminPageHeader
+        title="Gestion des clients"
+        description="Consultez les clients de la plateforme et les informations de leur compte."
+        isSimulated={isSimulated}
+      />
+
+      <section className="admin-panel" aria-label="Liste des clients">
+        <AdminFilters
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Nom, e-mail ou téléphone"
+          filters={[
+            {
+              label: 'Statut du compte',
+              value: statusFilter,
+              onChange: setStatusFilter,
+              options: toFilterOptions(accountStatusLabels),
+              allLabel: 'Tous les statuts',
+            },
+          ]}
+        />
+
+        {loading ? (
+          <AdminStateMessage variant="loading">Chargement des clients…</AdminStateMessage>
+        ) : error ? (
+          <AdminStateMessage variant="error">
+            Une erreur est survenue. Veuillez réessayer.
+          </AdminStateMessage>
+        ) : filteredClients.length === 0 ? (
+          <AdminStateMessage>Aucun résultat à afficher.</AdminStateMessage>
+        ) : (
+          <div className="admin-table-scroll">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Client</th>
+                  <th scope="col">Téléphone</th>
+                  <th scope="col">Statut du compte</th>
+                  <th scope="col">Inscription</th>
+                  <th scope="col">
+                    <span className="visually-hidden">Fiche</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredClients.map((client) => (
+                  <tr key={client.id}>
+                    <td>
+                      <span className="admin-table__main">{formatFullName(client)}</span>
+                      <span className="admin-table__sub">{client.email ?? 'E-mail non renseigné'}</span>
+                    </td>
+                    <td>{client.telephone}</td>
+                    <td>
+                      <AdminStatusBadge status={client.statutCompte} labels={accountStatusLabels} />
+                    </td>
+                    <td>{formatDate(client.dateCreation)}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="admin-button"
+                        onClick={() => navigateTo(`/admin/clients/${client.id}`)}
+                      >
+                        Voir la fiche
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </main>
+  )
+}
+
+export function ClientDetailsPage({
+  id,
+  clients = simulatedClients,
+  loading = false,
+  error = false,
+  isSimulated = true,
+}) {
+  const client = clients.find((item) => String(item.id) === String(id))
+
+  return (
+    <main className="admin-management">
+      <AdminBackButton href="/admin/clients">Retour aux clients</AdminBackButton>
+
+      {loading ? (
+        <AdminStateMessage variant="loading">Chargement de la fiche…</AdminStateMessage>
+      ) : error ? (
+        <AdminStateMessage variant="error">
+          Une erreur est survenue. Veuillez réessayer.
+        </AdminStateMessage>
+      ) : !client ? (
+        <AdminStateMessage>Client introuvable.</AdminStateMessage>
+      ) : (
+        <>
+          <AdminPageHeader
+            eyebrow="Fiche client"
+            title={formatFullName(client)}
+            description="Informations du compte client."
+            isSimulated={isSimulated}
+          />
+
+          <section className="admin-panel" aria-label="Informations du client">
+            <div className="admin-detail-heading">
+              <h2>Compte</h2>
+              <AdminStatusBadge status={client.statutCompte} labels={accountStatusLabels} />
+            </div>
+
+            <AdminDetailList
+              items={[
+                { label: 'Nom', value: client.nom },
+                { label: 'Prénom', value: client.prenom },
+                { label: 'Adresse e-mail', value: client.email },
+                { label: 'Téléphone', value: client.telephone },
+                { label: 'Téléphone vérifié', value: formatYesNo(client.telephoneVerifie) },
+                { label: 'E-mail vérifié', value: formatYesNo(client.emailVerifie) },
+                { label: 'Date d’inscription', value: formatDate(client.dateCreation) },
+                { label: 'Dernière connexion', value: formatDate(client.dateDerniereConnexion) },
+              ]}
+            />
+          </section>
+        </>
+      )}
+    </main>
+  )
+}

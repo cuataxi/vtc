@@ -7,6 +7,10 @@ import PlatformSettingsPage from './pages/admin/settings/PlatformSettingsPage.js
 import AdminAccountsPage from './pages/admin/accounts/AdminAccountsPage.jsx'
 import AdminNotificationsPage from './pages/admin/notifications/AdminNotificationsPage.jsx'
 import AdminProfilePage from './pages/admin/profile/AdminProfilePage.jsx'
+import AdminDashboardPage from './pages/admin/dashboard/AdminDashboardPage.jsx'
+import { ClientDetailsPage, ClientsPage } from './pages/admin/clients/ClientsPage.jsx'
+import { DriverDetailsPage, DriversPage } from './pages/admin/drivers/DriversPage.jsx'
+
 
 export const roleRoutes = {
   client: {
@@ -20,6 +24,26 @@ export const roleRoutes = {
   admin: {
     prefix: '/admin',
     routes: [
+      {
+        path: '/admin',
+        element: AdminDashboardPage,
+      },
+      {
+        path: '/admin/clients/:id',
+        element: ClientDetailsPage,
+      },
+      {
+        path: '/admin/clients',
+        element: ClientsPage,
+      },
+      {
+        path: '/admin/drivers/:id',
+        element: DriverDetailsPage,
+      },
+      {
+        path: '/admin/drivers',
+        element: DriversPage,
+      },
       {
         path: '/admin/transactions/:id',
         element: TransactionDetailsPage,
