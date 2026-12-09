@@ -13,6 +13,19 @@
   box-shadow: var(--shadow-floating);
 }
 
+.admin-floating-nav__backdrop {
+  position: fixed;
+  z-index: 21;
+  inset: 0;
+  background: rgba(16, 24, 32, 0.16);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.admin-floating-nav--panel-open {
+  z-index: 22;
+}
+
 .admin-floating-nav__link {
   position: relative;
   display: grid;
@@ -96,7 +109,7 @@
 
 .admin-floating-nav__panel {
   position: fixed;
-  z-index: 20;
+  z-index: 23;
   right: 24px;
   bottom: 100px;
   box-sizing: border-box;

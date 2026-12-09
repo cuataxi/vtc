@@ -61,9 +61,16 @@ export default function AdminFloatingNav({ pathname, onNavigate }) {
 
   return (
     <>
+      {openLink && (
+        <div
+          className="admin-floating-nav__backdrop"
+          aria-hidden="true"
+        />
+      )}
+
       <nav
         ref={navRef}
-        className="admin-floating-nav"
+        className={`admin-floating-nav${openLink ? ' admin-floating-nav--panel-open' : ''}`}
         aria-label="Raccourcis administrateur"
       >
         {quickLinks.map(({ label, href, icon }) => {
