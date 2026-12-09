@@ -1,9 +1,9 @@
 import AvailabilityControl from '../../driver/components/AvailabilityControl.jsx'
 import DriverLink from '../../driver/components/DriverLink.jsx'
-import Icon from '../../driver/components/Icon.jsx'
 import IndicatorCard from '../../driver/components/IndicatorCard.jsx'
 import RideSummaryCard from '../../driver/components/RideSummaryCard.jsx'
 import StatePanel from '../../driver/components/StatePanel.jsx'
+import { icons } from '../../driver/icons.js'
 import { useAsync } from '../../driver/hooks/useAsync.js'
 import { useDriver } from '../../driver/hooks/useDriver.js'
 import { driverMenu, DRIVER_PATHS } from '../../driver/navigation.js'
@@ -31,19 +31,23 @@ function DashboardPage() {
       <section className="content-section" aria-labelledby="shortcuts-title">
         <div className="section-heading">
           <div className="section-title">
-            <Icon name="route" size={34} />
+            <icons.route size={34} />
             <h2 id="shortcuts-title">Accès rapides</h2>
           </div>
         </div>
         <div className="shortcut-grid">
-          {shortcuts.map((item) => (
-            <DriverLink key={item.path} className="shortcut-card" to={item.path}>
-              <span className="trip-icon">
-                <Icon name={item.icon} />
-              </span>
-              <span>{item.label}</span>
-            </DriverLink>
-          ))}
+          {shortcuts.map((item) => {
+            const Icon = icons[item.icon]
+
+            return (
+              <DriverLink key={item.path} className="shortcut-card" to={item.path}>
+                <span className="trip-icon">
+                  <Icon size={22} />
+                </span>
+                <span>{item.label}</span>
+              </DriverLink>
+            )
+          })}
         </div>
       </section>
 
@@ -68,7 +72,7 @@ function DashboardPage() {
           <section className="content-section" aria-labelledby="today-title">
             <div className="section-heading">
               <div className="section-title">
-                <Icon name="earnings" size={34} />
+                <icons.earnings size={34} />
                 <h2 id="today-title">Activité du jour</h2>
               </div>
             </div>
@@ -85,12 +89,12 @@ function DashboardPage() {
           <section className="content-section recent-section" aria-labelledby="recent-title">
             <div className="section-heading">
               <div className="section-title">
-                <Icon name="history" size={34} />
+                <icons.history size={34} />
                 <h2 id="recent-title">Dernières courses</h2>
               </div>
               <DriverLink className="text-link" to={DRIVER_PATHS.history}>
                 Voir tout l'historique
-                <Icon name="chevron" size={16} />
+                <icons.chevron size={16} />
               </DriverLink>
             </div>
             {overview.data.recentRides.length === 0 ? (
@@ -98,7 +102,7 @@ function DashboardPage() {
             ) : (
               <div className="trip-list">
                 {overview.data.recentRides.map((ride) => (
-                  <RideSummaryCard key={ride.id} ride={ride} />
+                  <RideSummaryCard key={ride.id_course} ride={ride} />
                 ))}
               </div>
             )}

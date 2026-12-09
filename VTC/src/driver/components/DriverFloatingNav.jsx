@@ -12,7 +12,7 @@ import {
 import { formatDateTime } from '../utils/format.js'
 import { getErrorMessage } from '../utils/messages.js'
 import DriverLink from './DriverLink.jsx'
-import Icon from './Icon.jsx'
+import { icons } from '../icons.js'
 
 function NotificationsPopover() {
   const notifications = useAsync(getNotifications)
@@ -92,33 +92,37 @@ function NotificationsPopover() {
       )}
       {notifications.status === 'success' && items.length > 0 && (
         <ul className="driver-popover__list">
-          {items.map((notification) => (
-            <li
-              key={notification.id}
-              className={`driver-popover__notification${notification.read ? '' : ' is-unread'}`}
-            >
-              <span className="driver-popover__notification-icon" aria-hidden="true">
-                <Icon name={notification.icon} size={19} />
-              </span>
-              <div className="driver-popover__notification-content">
-                <h3>{notification.title}</h3>
-                <p>{notification.body}</p>
-                <time dateTime={notification.createdAt}>{formatDateTime(notification.createdAt)}</time>
-              </div>
-              {!notification.read && (
-                <button
-                  type="button"
-                  className="driver-popover__read-button"
-                  aria-label={`Marquer « ${notification.title} » comme lue`}
-                  title="Marquer comme lu"
-                  disabled={updatingId !== null}
-                  onClick={() => markRead(notification.id)}
-                >
-                  <Icon name="check" size={18} />
-                </button>
-              )}
-            </li>
-          ))}
+          {items.map((notification) => {
+            const NotificationIcon = icons[notification.icon]
+
+            return (
+              <li
+                key={notification.id}
+                className={`driver-popover__notification${notification.read ? '' : ' is-unread'}`}
+              >
+                <span className="driver-popover__notification-icon" aria-hidden="true">
+                  <NotificationIcon size={19} />
+                </span>
+                <div className="driver-popover__notification-content">
+                  <h3>{notification.title}</h3>
+                  <p>{notification.body}</p>
+                  <time dateTime={notification.createdAt}>{formatDateTime(notification.createdAt)}</time>
+                </div>
+                {!notification.read && (
+                  <button
+                    type="button"
+                    className="driver-popover__read-button"
+                    aria-label={`Marquer « ${notification.title} » comme lue`}
+                    title="Marquer comme lu"
+                    disabled={updatingId !== null}
+                    onClick={() => markRead(notification.id)}
+                  >
+                    <icons.check size={18} />
+                  </button>
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
     </section>
@@ -154,35 +158,36 @@ function MessagesPopover({ onNavigate }) {
       )}
       {conversations.status === 'success' && previews.length > 0 && (
         <ul className="driver-popover__list">
-          {previews.map((conversation) => (
-            <li key={conversation.id}>
-              <DriverLink
-                className={`driver-popover__message${conversation.unreadCount ? ' is-unread' : ''}`}
-                to={`${DRIVER_PATHS.messages}/${conversation.id}`}
-                onNavigate={onNavigate}
-                aria-label={`Conversation avec ${conversation.contactName}${conversation.unreadCount ? `, ${conversation.unreadCount} messages non lus` : ''}`}
-              >
-                <span className="driver-popover__message-icon" aria-hidden="true">
-                  <Icon
-                    name={conversation.contactRole === 'Assistance' ? 'headset' : 'user'}
-                    size={19}
-                  />
-                </span>
-                <span className="driver-popover__message-content">
-                  <span className="driver-popover__message-heading">
-                    <strong>{conversation.contactName}</strong>
-                    <time dateTime={conversation.updatedAt}>
-                      {formatDateTime(conversation.updatedAt)}
-                    </time>
+          {previews.map((conversation) => {
+            const ContactIcon = icons[conversation.contactRole === 'Assistance' ? 'headset' : 'user']
+
+            return (
+              <li key={conversation.id}>
+                <DriverLink
+                  className={`driver-popover__message${conversation.unreadCount ? ' is-unread' : ''}`}
+                  to={`${DRIVER_PATHS.messages}/${conversation.id}`}
+                  onNavigate={onNavigate}
+                  aria-label={`Conversation avec ${conversation.contactName}${conversation.unreadCount ? `, ${conversation.unreadCount} messages non lus` : ''}`}
+                >
+                  <span className="driver-popover__message-icon" aria-hidden="true">
+                    <ContactIcon size={19} />
                   </span>
-                  <span className="driver-popover__message-preview">{conversation.lastMessage}</span>
-                </span>
-                {conversation.unreadCount > 0 && (
-                  <span className="driver-popover__message-unread" aria-hidden="true" />
-                )}
-              </DriverLink>
-            </li>
-          ))}
+                  <span className="driver-popover__message-content">
+                    <span className="driver-popover__message-heading">
+                      <strong>{conversation.contactName}</strong>
+                      <time dateTime={conversation.updatedAt}>
+                        {formatDateTime(conversation.updatedAt)}
+                      </time>
+                    </span>
+                    <span className="driver-popover__message-preview">{conversation.lastMessage}</span>
+                  </span>
+                  {conversation.unreadCount > 0 && (
+                    <span className="driver-popover__message-unread" aria-hidden="true" />
+                  )}
+                </DriverLink>
+              </li>
+            )
+          })}
         </ul>
       )}
 
@@ -192,7 +197,7 @@ function MessagesPopover({ onNavigate }) {
         onNavigate={onNavigate}
       >
         Voir tous les messages
-        <Icon name="chevron" size={17} />
+        <icons.chevron size={17} />
       </DriverLink>
     </section>
   )
@@ -357,7 +362,7 @@ export default function DriverFloatingNav() {
         title="Notifications"
         onClick={() => togglePanel('notifications')}
       >
-        <Icon name="notifications" />
+        <icons.notifications size={22} />
         {unreadNotifications > 0 && (
           <span className="driver-floating-nav__count" aria-hidden="true">
             {unreadNotifications > 9 ? '9+' : unreadNotifications}
@@ -374,7 +379,7 @@ export default function DriverFloatingNav() {
         title="Messages"
         onClick={() => togglePanel('messages')}
       >
-        <Icon name="messages" />
+        <icons.messages size={22} />
         {unreadMessages > 0 && (
           <span className="driver-floating-nav__count" aria-hidden="true">
             {unreadMessages > 9 ? '9+' : unreadMessages}
@@ -389,7 +394,7 @@ export default function DriverFloatingNav() {
         title="Mon profil"
         onNavigate={closePanel}
       >
-        <Icon name="user" />
+        <icons.user size={22} />
       </DriverLink>
       {panel &&
         createPortal(

@@ -20,4 +20,9 @@ export {
   getConversations,
   getConversation,
   sendMessage,
+  getDriverProfile,
+  updateDriverProfile,
+  getDriverDocuments,
+  replaceDriverDocument,
+  submitReclamation,
 } from '../mocks/mockDriverApi.js'

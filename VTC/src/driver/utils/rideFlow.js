@@ -1,11 +1,10 @@
 // Étapes d'une course dans l'ordre. Valeurs provisoires, à confirmer avec le backend.
 export const RIDE_STEPS = [
-  { status: 'accepted', label: 'Demande acceptée' },
-  { status: 'heading_to_pickup', label: 'En route vers le client' },
-  { status: 'arrived', label: 'Arrivé au point de prise en charge' },
-  { status: 'passenger_on_board', label: 'Passager à bord' },
-  { status: 'in_progress', label: 'Course en cours' },
-  { status: 'completed', label: 'Course terminée' },
+  { status: 'ACCEPTEE', label: 'Demande acceptée' },
+  { status: 'CHAUFFEUR_EN_ROUTE', label: 'En route vers le client' },
+  { status: 'CHAUFFEUR_ARRIVE', label: 'Arrivé au point de prise en charge' },
+  { status: 'EN_COURS', label: 'Course en cours' },
+  { status: 'TERMINEE', label: 'Course terminée' },
 ]
 
 export const RIDE_ACTION_LABELS = {

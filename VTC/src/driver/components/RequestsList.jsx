@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useAsync } from '../hooks/useAsync.js'
 import { acceptRequest, getIncomingRequests, refuseRequest } from '../services/driverService.js'
 import { getErrorMessage, MESSAGES } from '../utils/messages.js'
-import Icon from './Icon.jsx'
+import { icons } from '../icons.js'
 import RequestCard from './RequestCard.jsx'
 import StatePanel from './StatePanel.jsx'
 
@@ -50,7 +50,7 @@ export default function RequestsList({ onFeedback }) {
     <section className="content-section is-first" aria-labelledby="requests-title">
       <div className="section-heading">
         <div className="section-title">
-          <Icon name="inbox" size={34} />
+          <icons.inbox size={34} />
           <h2 id="requests-title">Demandes proposées</h2>
         </div>
         <button
@@ -59,7 +59,7 @@ export default function RequestsList({ onFeedback }) {
           onClick={requests.reload}
           disabled={isLoading || pendingAction !== null}
         >
-          <Icon name="refresh" size={16} />
+          <icons.refresh size={16} />
           Actualiser
         </button>
       </div>
@@ -84,9 +84,9 @@ export default function RequestsList({ onFeedback }) {
         <div className="request-list" aria-busy={isLoading}>
           {requests.data.map((request) => (
             <RequestCard
-              key={request.id}
+              key={request.id_demande}
               request={request}
-              pendingType={pendingAction?.requestId === request.id ? pendingAction.type : null}
+              pendingType={pendingAction?.requestId === request.id_demande ? pendingAction.type : null}
               disabled={pendingAction !== null || isLoading}
               onAccept={(id) => handleAnswer(id, 'accept')}
               onRefuse={(id) => handleAnswer(id, 'refuse')}

@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import DriverLink from '../../driver/components/DriverLink.jsx'
-import Icon from '../../driver/components/Icon.jsx'
+import { icons } from '../../driver/icons.js'
 import InfoList from '../../driver/components/InfoList.jsx'
 import RideStatusChip from '../../driver/components/RideStatusChip.jsx'
 import StatePanel from '../../driver/components/StatePanel.jsx'
@@ -13,7 +13,7 @@ import { MESSAGES } from '../../driver/utils/messages.js'
 function BackLink() {
   return (
     <DriverLink className="text-link back-link" to={DRIVER_PATHS.history}>
-      <Icon name="chevron" size={16} />
+      <icons.chevron size={16} />
       Retour à l'historique
     </DriverLink>
   )
@@ -52,18 +52,18 @@ function RideDetailPage({ rideId }) {
       <section className="panel" aria-labelledby="ride-detail-title">
         <div className="detail-header">
           <h2 className="panel-title" id="ride-detail-title">
-            {data.pickupAddress} → {data.destinationAddress ?? 'Destination non communiquée'}
+            {data.adresse_depart} → {data.adresse_destination ?? 'Destination non communiquée'}
           </h2>
-          <RideStatusChip status={data.status} />
+          <RideStatusChip status={data.statut} />
         </div>
         <InfoList
           items={[
-            { label: 'Date et heure', value: formatDateTime(data.startedAt) },
-            { label: 'Prise en charge', value: data.pickupAddress },
-            { label: 'Destination', value: data.destinationAddress ?? 'Non communiquée' },
-            { label: 'Distance', value: formatDistance(data.distanceKm) },
-            { label: 'Durée', value: formatDuration(data.durationMin) },
-            { label: 'Montant', value: formatAmount(data.amount) },
+            { label: 'Date et heure', value: formatDateTime(data.date_fin_course ?? data.date_creation) },
+            { label: 'Prise en charge', value: data.adresse_depart },
+            { label: 'Destination', value: data.adresse_destination ?? 'Non communiquée' },
+            { label: 'Distance', value: formatDistance(data.distance_reelle_km) },
+            { label: 'Durée', value: formatDuration(data.duree_reelle_minutes) },
+            { label: 'Montant', value: formatAmount(data.prix_final) },
           ]}
         />
       </section>

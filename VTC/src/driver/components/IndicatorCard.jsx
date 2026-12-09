@@ -1,10 +1,12 @@
-import Icon from './Icon.jsx'
+import { icons } from '../icons.js'
 
 export default function IndicatorCard({ icon, label, value }) {
+  const Icon = icons[icon]
+
   return (
     <div className="panel indicator-card">
       <div className="trip-icon">
-        <Icon name={icon} />
+        <Icon size={22} />
       </div>
       <div>
         <span className="indicator-label">{label}</span>

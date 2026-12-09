@@ -1,4 +1,4 @@
-import Icon from '../../driver/components/Icon.jsx'
+import { icons } from '../../driver/icons.js'
 import RideSummaryCard from '../../driver/components/RideSummaryCard.jsx'
 import StatePanel from '../../driver/components/StatePanel.jsx'
 import { useAsync } from '../../driver/hooks/useAsync.js'
@@ -30,13 +30,13 @@ function HistoryPage() {
     <section className="content-section is-first" aria-labelledby="history-title">
       <div className="section-heading">
         <div className="section-title">
-          <Icon name="history" size={34} />
+          <icons.history size={34} />
           <h2 id="history-title">Courses passées</h2>
         </div>
       </div>
       <div className="trip-list">
         {history.data.map((ride) => (
-          <RideSummaryCard key={ride.id} ride={ride} />
+          <RideSummaryCard key={ride.id_course} ride={ride} />
         ))}
       </div>
     </section>

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import DriverLink from '../../driver/components/DriverLink.jsx'
 import FeedbackMessage from '../../driver/components/FeedbackMessage.jsx'
-import Icon from '../../driver/components/Icon.jsx'
+import { icons } from '../../driver/icons.js'
 import InfoList from '../../driver/components/InfoList.jsx'
 import RideProgress from '../../driver/components/RideProgress.jsx'
 import RouteOverview from '../../driver/components/RouteOverview.jsx'
@@ -29,9 +29,9 @@ function ActiveRidePage() {
     setFeedback(null)
 
     try {
-      const result = await advanceRide(ride.data.id, action)
+      const result = await advanceRide(ride.data.id_course, action)
 
-      if (result.status === 'completed') {
+      if (result.status === 'TERMINEE') {
         setFeedback({ type: 'success', message: MESSAGES.rideCompleted, showHistoryLink: true })
       } else {
         setFeedback({
@@ -108,7 +108,7 @@ function ActiveRidePage() {
         <h2 className="panel-title" id="progress-title">
           Progression de la course
         </h2>
-        <RideProgress status={ride.data.status} />
+        <RideProgress status={ride.data.statut} />
         <div className="ride-actions">
           {actions.length === 0 && <p className="state-note">Aucune action disponible pour le moment.</p>}
           {actions.map((action) => (
@@ -132,9 +132,9 @@ function ActiveRidePage() {
           </h2>
           <RouteOverview ride={ride.data} />
           <TripStats
-            distanceKm={ride.data.distanceKm}
-            durationMin={ride.data.durationMin}
-            amount={ride.data.estimatedFare}
+            distanceKm={ride.data.distance_reelle_km ?? ride.data.distance_estimee_km}
+            durationMin={ride.data.duree_reelle_minutes ?? ride.data.duree_estimee_minutes}
+            amount={ride.data.prix_estime}
           />
         </section>
 
@@ -143,11 +143,11 @@ function ActiveRidePage() {
             <h2 className="panel-title" id="passenger-title">
               Passager
             </h2>
-            <InfoList items={[{ label: 'Prénom', value: ride.data.passengerFirstName }]} />
+            <InfoList items={[{ label: 'Prénom', value: ride.data.prenom_passager }]} />
           </section>
 
           <section className="panel map-placeholder" aria-labelledby="map-title">
-            <Icon name="pin" size={28} />
+            <icons.pin size={28} />
             <h2 className="panel-title" id="map-title">
               Carte
             </h2>

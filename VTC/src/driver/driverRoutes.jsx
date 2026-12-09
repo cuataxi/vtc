@@ -6,17 +6,11 @@ import IncomingRequestsPage from '../pages/driver/IncomingRequestsPage.jsx'
 import MessagesPage from '../pages/driver/MessagesPage.jsx'
 import MessageConversationPage from '../pages/driver/MessageConversationPage.jsx'
 import NotificationsPage from '../pages/driver/NotificationsPage.jsx'
-import PlaceholderPage from '../pages/driver/PlaceholderPage.jsx'
 import RideDetailPage from '../pages/driver/RideDetailPage.jsx'
+import ProfilePage from '../pages/driver/ProfilePage.jsx'
+import DocumentsPage from '../pages/driver/DocumentsPage.jsx'
+import SupportPage from '../pages/driver/SupportPage.jsx'
 import { DRIVER_PATHS } from './navigation.js'
-
-function placeholderPage(icon, title) {
-  function ReservedPage() {
-    return <PlaceholderPage icon={icon} title={title} />
-  }
-
-  return ReservedPage
-}
 
 export const driverRoutes = [
   {
@@ -76,19 +70,19 @@ export const driverRoutes = [
   },
   {
     path: DRIVER_PATHS.profile,
-    element: placeholderPage('user', 'Profil et véhicule'),
+    element: ProfilePage,
     title: 'Profil et véhicule',
     subtitle: 'Vos informations et celles de votre véhicule.',
   },
   {
     path: DRIVER_PATHS.documents,
-    element: placeholderPage('file', 'Documents'),
+    element: DocumentsPage,
     title: 'Documents',
     subtitle: 'Suivez l\'état de vos documents.',
   },
   {
     path: DRIVER_PATHS.support,
-    element: placeholderPage('headset', 'Assistance'),
+    element: SupportPage,
     title: 'Assistance',
     subtitle: 'Accédez aux moyens d\'assistance.',
   },

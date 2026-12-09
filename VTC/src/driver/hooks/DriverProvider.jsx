@@ -12,7 +12,7 @@ export default function DriverProvider({ children }) {
 
   const driver = session.data?.driver ?? null
   const availabilityStatus = confirmedStatus ?? session.data?.availabilityStatus ?? 'offline'
-  const canGoOnline = driver?.accountStatus === 'active'
+  const canGoOnline = driver?.statut_compte === 'ACTIF'
 
   // Le statut affiché n'est mis à jour qu'après la réponse du service
   const changeAvailability = useCallback(async (targetStatus) => {

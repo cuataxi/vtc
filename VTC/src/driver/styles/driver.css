@@ -510,7 +510,7 @@ a.contact-button {
 
 .ride-steps {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -757,5 +757,204 @@ a.contact-button {
 
   .info-row dd {
     text-align: left;
+  }
+}
+
+/* PROFIL, DOCUMENTS ET ASSISTANCE */
+
+.profile-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.profile-grid,
+.support-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.profile-vehicle {
+  grid-column: 1 / -1;
+}
+
+.profile-form,
+.support-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.profile-form label,
+.support-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #354052;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-form input,
+.support-form input,
+.support-form select,
+.support-form textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  color: #111820;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.support-form textarea {
+  resize: vertical;
+}
+
+.document-note,
+.support-note,
+.document-meta {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.document-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.document-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.document-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: #111820;
+  background: #fff7e5;
+  border-radius: 10px;
+}
+
+.document-main h3,
+.document-main p {
+  margin: 0;
+}
+
+.document-main h3 {
+  color: #111820;
+  font-size: 15px;
+}
+
+.document-main p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.document-main .document-reason {
+  color: #8a1f1f;
+}
+
+.document-status {
+  padding: 7px 10px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-valide {
+  color: #17612f;
+  background: #e9f7ee;
+}
+
+.status-en_attente {
+  color: #354052;
+  background: #edf0f4;
+}
+
+.status-refuse,
+.status-expire {
+  color: #8a1f1f;
+  background: #fdeeee;
+}
+
+.support-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.safety-list {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .profile-grid,
+  .support-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .document-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .document-status,
+  .document-card .button {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 650px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-actions {
+    justify-content: stretch;
+  }
+
+  .profile-actions .button,
+  .support-actions .button {
+    width: 100%;
+  }
+
+  .document-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .document-icon {
+    display: none;
+  }
+
+  .document-status,
+  .document-card .button {
+    grid-column: 1;
+  }
+
+  .support-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

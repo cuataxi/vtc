@@ -26,10 +26,13 @@ export function formatAmount(value) {
 }
 
 export function formatDistance(kilometers) {
-  return `${distanceFormatter.format(kilometers)} km`
+  return kilometers === null || kilometers === undefined ? '—' : `${distanceFormatter.format(kilometers)} km`
 }
 
 export function formatDuration(minutes) {
+  if (minutes === null || minutes === undefined) {
+    return '—'
+  }
   if (minutes < 60) {
     return `${minutes} min`
   }

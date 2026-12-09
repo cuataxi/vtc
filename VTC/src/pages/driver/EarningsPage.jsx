@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import Icon from '../../driver/components/Icon.jsx'
+import { icons } from '../../driver/icons.js'
 import IndicatorCard from '../../driver/components/IndicatorCard.jsx'
 import RideSummaryCard from '../../driver/components/RideSummaryCard.jsx'
 import StatePanel from '../../driver/components/StatePanel.jsx'
@@ -42,7 +42,7 @@ function EarningsPage() {
         <section className="content-section" aria-labelledby="earnings-detail-title">
           <div className="section-heading">
             <div className="section-title">
-              <Icon name="history" size={34} />
+              <icons.history size={34} />
               <h2 id="earnings-detail-title">Détail des courses</h2>
             </div>
           </div>
@@ -51,7 +51,7 @@ function EarningsPage() {
           ) : (
             <div className="trip-list">
               {earnings.data.rides.map((ride) => (
-                <RideSummaryCard key={ride.id} ride={ride} />
+                <RideSummaryCard key={ride.id_course} ride={ride} />
               ))}
             </div>
           )}

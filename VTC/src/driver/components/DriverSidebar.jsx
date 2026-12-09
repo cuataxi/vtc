@@ -1,6 +1,6 @@
 import { driverMenu, DRIVER_PATHS, isMenuItemActive } from '../navigation.js'
+import { icons } from '../icons.js'
 import DriverLink from './DriverLink.jsx'
-import Icon from './Icon.jsx'
 
 export default function DriverSidebar({ pathname, isOpen, onNavigate }) {
   return (
@@ -11,20 +11,14 @@ export default function DriverSidebar({ pathname, isOpen, onNavigate }) {
         onNavigate={onNavigate}
         aria-label="VTC, retour au tableau de bord"
       >
-        <svg className="brand-car" viewBox="0 0 132 43" fill="none" aria-hidden="true">
-          <path
-            d="M10 32 28 24 40 9Q44 5 52 5H84Q92 5 97 10L109 24 124 30Q128 32 128 36V39H4V36Q4 33 10 32Z"
-            stroke="#f5a900"
-            strokeWidth="4"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <icons.car className="brand-car" size={40} aria-hidden="true" />
         <span>VTC</span>
       </DriverLink>
 
       <nav className="sidebar-navigation" aria-label="Menu principal">
         {driverMenu.map((item) => {
           const isActive = isMenuItemActive(item.path, pathname)
+          const Icon = icons[item.icon]
 
           return (
             <DriverLink
@@ -34,7 +28,7 @@ export default function DriverSidebar({ pathname, isOpen, onNavigate }) {
               onNavigate={onNavigate}
               aria-current={isActive ? 'page' : undefined}
             >
-              <Icon name={item.icon} />
+              <Icon size={22} />
               <span>{item.label}</span>
             </DriverLink>
           )
@@ -42,7 +36,7 @@ export default function DriverSidebar({ pathname, isOpen, onNavigate }) {
       </nav>
 
       <div className="sidebar-help">
-        <Icon name="headset" size={32} />
+        <icons.headset size={32} />
         <h3>Besoin d'aide ?</h3>
         <p>Notre équipe est là pour vous accompagner.</p>
         <DriverLink className="contact-button" to={DRIVER_PATHS.support} onNavigate={onNavigate}>

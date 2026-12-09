@@ -1,13 +1,13 @@
 import { useDriver } from '../hooks/useDriver.js'
 import AvailabilityBadge from './AvailabilityBadge.jsx'
-import Icon from './Icon.jsx'
+import { icons } from '../icons.js'
 
 export default function DriverTopbar({ route, isMenuOpen, onOpenMenu }) {
   const { status, driver, availabilityStatus } = useDriver()
 
   let title = route.title
   if (route.greeting) {
-    title = driver ? `${route.title}, ${driver.firstName} !` : `${route.title} !`
+    title = driver ? `${route.title}, ${driver.prenom} !` : `${route.title} !`
   }
 
   return (
@@ -20,7 +20,7 @@ export default function DriverTopbar({ route, isMenuOpen, onOpenMenu }) {
         aria-controls="driver-sidebar"
         onClick={onOpenMenu}
       >
-        <Icon name="menu" />
+        <icons.menu size={22} />
       </button>
 
       <div className="welcome">

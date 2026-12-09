@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import DriverLink from '../../driver/components/DriverLink.jsx'
-import Icon from '../../driver/components/Icon.jsx'
 import StatePanel from '../../driver/components/StatePanel.jsx'
+import { icons } from '../../driver/icons.js'
 import { useAsync } from '../../driver/hooks/useAsync.js'
 import { getConversation, sendMessage } from '../../driver/services/driverService.js'
 import { DRIVER_PATHS } from '../../driver/navigation.js'
@@ -14,6 +14,7 @@ function MessageConversationPage({ conversationId }) {
   const [draft, setDraft] = useState('')
   const [isSending, setIsSending] = useState(false)
   const [sendError, setSendError] = useState('')
+  const ContactIcon = icons[conversation.data?.contactRole === 'Assistance' ? 'headset' : 'user']
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -56,10 +57,10 @@ function MessageConversationPage({ conversationId }) {
           to={DRIVER_PATHS.messages}
           aria-label="Retour aux messages"
         >
-          <Icon name="chevron" size={18} />
+          <icons.chevron size={18} />
         </DriverLink>
         <span className="conversation-avatar" aria-hidden="true">
-          <Icon name={conversation.data.contactRole === 'Assistance' ? 'headset' : 'user'} size={22} />
+          <ContactIcon size={22} />
         </span>
         <div>
           <h2 id="conversation-title">{conversation.data.contactName}</h2>
@@ -97,7 +98,7 @@ function MessageConversationPage({ conversationId }) {
           aria-label="Envoyer le message"
           disabled={!draft.trim() || isSending}
         >
-          <Icon name="send" size={20} />
+          <icons.send size={20} />
           <span>{isSending ? 'Envoi…' : 'Envoyer'}</span>
         </button>
       </form>

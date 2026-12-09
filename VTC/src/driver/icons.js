@@ -1,0 +1,57 @@
+import { createElement } from 'react'
+import {
+  FiAlertCircle,
+  FiBarChart2,
+  FiBell,
+  FiCheck,
+  FiChevronRight,
+  FiClock,
+  FiCreditCard,
+  FiFileText,
+  FiFlag,
+  FiHeadphones,
+  FiHome,
+  FiInbox,
+  FiMap,
+  FiMapPin,
+  FiMenu,
+  FiMessageCircle,
+  FiPower,
+  FiRefreshCw,
+  FiSend,
+  FiTruck,
+  FiUser,
+} from 'react-icons/fi'
+
+const decorativeIcon = (Component) => (props) =>
+  createElement(Component, {
+    size: 22,
+    ...props,
+    'aria-hidden': 'true',
+    focusable: 'false',
+  })
+
+export const icons = {
+  alert: decorativeIcon(FiAlertCircle),
+  amount: decorativeIcon(FiCreditCard),
+  car: decorativeIcon(FiTruck),
+  check: decorativeIcon(FiCheck),
+  chevron: decorativeIcon(FiChevronRight),
+  clock: decorativeIcon(FiClock),
+  dashboard: decorativeIcon(FiHome),
+  earnings: decorativeIcon(FiBarChart2),
+  file: decorativeIcon(FiFileText),
+  flag: decorativeIcon(FiFlag),
+  headset: decorativeIcon(FiHeadphones),
+  history: decorativeIcon(FiClock),
+  inbox: decorativeIcon(FiInbox),
+  menu: decorativeIcon(FiMenu),
+  messages: decorativeIcon(FiMessageCircle),
+  notifications: decorativeIcon(FiBell),
+  pin: decorativeIcon(FiMapPin),
+  power: decorativeIcon(FiPower),
+  refresh: decorativeIcon(FiRefreshCw),
+  route: decorativeIcon(FiMap),
+  send: decorativeIcon(FiSend),
+  user: decorativeIcon(FiUser),
+}

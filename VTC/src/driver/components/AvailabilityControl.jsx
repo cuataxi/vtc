@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useDriver } from '../hooks/useDriver.js'
 import { MESSAGES } from '../utils/messages.js'
-import Icon from './Icon.jsx'
+import { icons } from '../icons.js'
 import AvailabilityBadge from './AvailabilityBadge.jsx'
 import FeedbackMessage from './FeedbackMessage.jsx'
 import StatePanel from './StatePanel.jsx'
@@ -56,7 +56,7 @@ export default function AvailabilityControl() {
           onClick={handleToggle}
           disabled={isChangingAvailability || blocked}
         >
-          <Icon name="power" size={20} />
+          <icons.power size={20} />
           {buttonLabel}
         </button>
       </section>

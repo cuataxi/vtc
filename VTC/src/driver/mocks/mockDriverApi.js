@@ -2,6 +2,9 @@ import { DriverServiceError } from '../services/driverServiceError.js'
 import {
   mockActiveRide,
   mockDriver,
+  mockDriverDocuments,
+  mockDriverProfile,
+  mockDriverVehicles,
   mockIncomingRequests,
   mockPassengerNames,
   mockRideHistory,
@@ -20,19 +23,21 @@ const scenario = new URLSearchParams(window.location.search).get('demo')
 
 // Simulation des transitions que le backend définira
 const RIDE_TRANSITIONS = {
-  accepted: { action: 'start_route', next: 'heading_to_pickup' },
-  heading_to_pickup: { action: 'confirm_arrival', next: 'arrived' },
-  arrived: { action: 'pickup_passenger', next: 'passenger_on_board' },
-  passenger_on_board: { action: 'start_ride', next: 'in_progress' },
-  in_progress: { action: 'complete_ride', next: 'completed' },
+  ACCEPTEE: { action: 'start_route', next: 'CHAUFFEUR_EN_ROUTE' },
+  CHAUFFEUR_EN_ROUTE: { action: 'confirm_arrival', next: 'CHAUFFEUR_ARRIVE' },
+  CHAUFFEUR_ARRIVE: { action: 'pickup_passenger', next: 'EN_COURS' },
+  EN_COURS: { action: 'complete_ride', next: 'TERMINEE' },
 }
 
 // État en mémoire : il est perdu au rechargement de la page
 const store = {
   availabilityStatus: 'offline',
-  requests: [...mockIncomingRequests],
+  requests: mockIncomingRequests.map((request) => ({ ...request })),
   activeRide: scenario === 'course-active' ? { ...mockActiveRide } : null,
   history: scenario === 'vide' ? [] : sortByDateDesc(mockRideHistory),
+  driverProfile: { ...mockDriverProfile },
+  vehicles: mockDriverVehicles.map((vehicle) => ({ ...vehicle })),
+  documents: mockDriverDocuments.map((document) => ({ ...document })),
   notifications: mockNotifications.map((notification) => ({ ...notification })),
   conversations: mockConversations.map((conversation) => ({
     ...conversation,
@@ -41,11 +46,11 @@ const store = {
 }
 
 function sortByDateDesc(rides) {
-  return [...rides].sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt))
+  return [...rides].sort((a, b) => new Date(b.date_creation) - new Date(a.date_creation))
 }
 
 function accountStatus() {
-  return scenario === 'compte-restreint' ? 'pending' : mockDriver.accountStatus
+  return scenario === 'compte-restreint' ? 'EN_ATTENTE' : mockDriver.statut_compte
 }
 
 function wait() {
@@ -86,18 +91,18 @@ function periodStart(period) {
 }
 
 function completedRidesSince(start) {
-  return store.history.filter((ride) => ride.status === 'completed' && new Date(ride.startedAt) >= start)
+  return store.history.filter((ride) => ride.statut === 'TERMINEE' && new Date(ride.date_creation) >= start)
 }
 
 function sumAmounts(rides) {
-  return rides.reduce((total, ride) => total + ride.amount, 0)
+  return rides.reduce((total, ride) => total + ride.prix_final, 0)
 }
 
 export async function getDriverContext() {
   await simulateRead()
 
   return {
-    driver: { ...mockDriver, accountStatus: accountStatus() },
+    driver: { ...mockDriver, statut_compte: accountStatus() },
     availabilityStatus: store.availabilityStatus,
   }
 }
@@ -105,7 +110,7 @@ export async function getDriverContext() {
 export async function updateAvailability(targetStatus) {
   await simulateWrite()
 
-  if (targetStatus === 'online' && accountStatus() !== 'active') {
+  if (targetStatus === 'online' && accountStatus() !== 'ACTIF') {
     throw new DriverServiceError('account_not_active', 'Compte non autorisé à passer en ligne')
   }
 
@@ -136,15 +141,15 @@ export async function getIncomingRequests() {
 }
 
 function removeRequest(requestId) {
-  const request = store.requests.find((item) => item.id === requestId)
-  store.requests = store.requests.filter((item) => item.id !== requestId)
+  const request = store.requests.find((item) => item.id_demande === requestId)
+  store.requests = store.requests.filter((item) => item.id_demande !== requestId)
   return request
 }
 
 export async function acceptRequest(requestId) {
   await simulateWrite()
 
-  const request = store.requests.find((item) => item.id === requestId)
+  const request = store.requests.find((item) => item.id_demande === requestId)
 
   if (!request || scenario === 'expiree') {
     removeRequest(requestId)
@@ -158,18 +163,34 @@ export async function acceptRequest(requestId) {
 
   removeRequest(requestId)
   store.activeRide = {
-    id: `ride-from-${requestId}`,
-    status: 'accepted',
-    pickupAddress: request.pickupAddress,
-    destinationAddress: request.destinationAddress,
-    distanceKm: request.distanceKm,
-    durationMin: request.durationMin,
-    estimatedFare: request.estimatedFare,
-    passengerFirstName: mockPassengerNames[requestId] ?? 'Client',
-    startedAt: new Date().toISOString(),
+    id_course: `ride-from-${requestId}`,
+    reference: `COURSE-2026-${String(requestId).replace(/\D/g, '')}`,
+    statut: 'ACCEPTEE',
+    adresse_depart: request.adresse_depart,
+    adresse_destination: request.adresse_destination,
+    latitude_depart: -18.9100,
+    longitude_depart: 47.5270,
+    latitude_destination: -18.7969,
+    longitude_destination: 47.4783,
+    distance_reelle_km: null,
+    duree_reelle_minutes: null,
+    prix_estime: request.prix_estime,
+    prix_final: null,
+    devise: request.devise,
+    commission_plateforme: null,
+    montant_chauffeur: null,
+    date_acceptation: new Date().toISOString(),
+    date_arrivee_chauffeur: null,
+    date_debut_course: null,
+    date_fin_course: null,
+    date_annulation: null,
+    motif_annulation: null,
+    annule_par: null,
+    date_creation: new Date().toISOString(),
+    prenom_passager: mockPassengerNames[requestId] ?? 'Client',
   }
 
-  return { requestId, rideId: store.activeRide.id }
+  return { requestId, rideId: store.activeRide.id_course }
 }
 
 export async function refuseRequest(requestId) {
@@ -192,39 +213,42 @@ export async function getActiveRide() {
     return null
   }
 
-  return { ...ride, availableActions: [RIDE_TRANSITIONS[ride.status].action] }
+  return { ...ride, availableActions: [RIDE_TRANSITIONS[ride.statut].action] }
 }
 
 export async function advanceRide(rideId, action) {
   await simulateWrite()
 
   const ride = store.activeRide
-  if (!ride || ride.id !== rideId) {
+  if (!ride || ride.id_course !== rideId) {
     throw new DriverServiceError('not_found', 'Course introuvable')
   }
 
-  const transition = RIDE_TRANSITIONS[ride.status]
+  const transition = RIDE_TRANSITIONS[ride.statut]
   if (transition.action !== action) {
     throw new DriverServiceError('action_not_allowed', 'Action non autorisée dans cet état')
   }
 
-  if (transition.next === 'completed') {
+  if (transition.next === 'TERMINEE') {
     store.history = sortByDateDesc([
       {
-        id: ride.id,
-        pickupAddress: ride.pickupAddress,
-        destinationAddress: ride.destinationAddress,
-        startedAt: ride.startedAt,
-        status: 'completed',
-        amount: ride.estimatedFare,
-        distanceKm: ride.distanceKm,
-        durationMin: ride.durationMin,
+        id_course: ride.id_course,
+        reference: ride.reference,
+        adresse_depart: ride.adresse_depart,
+        adresse_destination: ride.adresse_destination,
+        date_creation: ride.date_creation,
+        date_fin_course: new Date().toISOString(),
+        statut: 'TERMINEE',
+        prix_final: ride.prix_estime,
+        distance_reelle_km: ride.distance_reelle_km ?? ride.distance_estimee_km,
+        duree_reelle_minutes: ride.duree_reelle_minutes ?? ride.duree_estimee_minutes,
+        devise: ride.devise,
       },
       ...store.history,
     ])
     store.activeRide = null
   } else {
-    ride.status = transition.next
+    ride.statut = transition.next
   }
 
   return { rideId, status: transition.next }
@@ -239,7 +263,7 @@ export async function getRideHistory() {
 export async function getRideDetail(rideId) {
   await simulateRead()
 
-  const ride = store.history.find((item) => item.id === rideId)
+  const ride = store.history.find((item) => item.id_course === rideId)
   if (!ride) {
     throw new DriverServiceError('not_found', 'Course introuvable')
   }
@@ -355,4 +379,105 @@ export async function sendMessage(conversationId, text) {
   })
   conversation.updatedAt = new Date().toISOString()
   emitInboxUpdated()
+}
+
+export async function getDriverProfile() {
+  await simulateRead()
+  return {
+    utilisateur: { ...mockDriver, statut_compte: accountStatus() },
+    profil_chauffeur: { ...store.driverProfile },
+    vehicules: store.vehicles.map((vehicle) => ({ ...vehicle })),
+  }
+}
+
+export async function updateDriverProfile(input) {
+  await simulateWrite()
+
+  const allowedUserFields = ['nom', 'prenom', 'email', 'telephone', 'photo_profil']
+  const allowedProfileFields = [
+    'numero_permis',
+    'categorie_permis',
+    'date_expiration_permis',
+    'date_naissance',
+  ]
+  const allowedVehicleFields = [
+    'marque',
+    'modele',
+    'immatriculation',
+    'couleur',
+    'annee',
+    'nombre_places',
+    'categorie',
+    'photo',
+  ]
+
+  allowedUserFields.forEach((field) => {
+    if (Object.prototype.hasOwnProperty.call(input.utilisateur ?? {}, field)) {
+      mockDriver[field] = input.utilisateur[field]
+    }
+  })
+  allowedProfileFields.forEach((field) => {
+    if (Object.prototype.hasOwnProperty.call(input.profil_chauffeur ?? {}, field)) {
+      store.driverProfile[field] = input.profil_chauffeur[field]
+    }
+  })
+  if (input.vehicule) {
+    const vehicle = store.vehicles.find((item) => item.id_vehicule === input.vehicule.id_vehicule)
+    if (!vehicle) {
+      throw new DriverServiceError('not_found', 'Véhicule introuvable')
+    }
+    allowedVehicleFields.forEach((field) => {
+      if (Object.prototype.hasOwnProperty.call(input.vehicule, field)) {
+        vehicle[field] = input.vehicule[field]
+      }
+    })
+  }
+
+  return getDriverProfile()
+}
+
+export async function getDriverDocuments() {
+  await simulateRead()
+  return store.documents.map((document) => ({ ...document }))
+}
+
+export async function replaceDriverDocument(documentId, file) {
+  await simulateWrite()
+
+  if (!file || file.size > 5 * 1024 * 1024) {
+    throw new DriverServiceError('validation_error', 'Le fichier ne doit pas dépasser 5 Mo')
+  }
+  if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)) {
+    throw new DriverServiceError('validation_error', 'Format accepté : PDF, JPG ou PNG')
+  }
+
+  const document = store.documents.find((item) => item.id_document_chauffeur === documentId)
+  if (!document) {
+    throw new DriverServiceError('not_found', 'Document introuvable')
+  }
+  document.fichier = file.name
+  document.statut_verification = 'EN_ATTENTE'
+  document.motif_refus = null
+  document.date_depot = new Date().toISOString()
+  document.date_verification = null
+  return { ...document }
+}
+
+export async function submitReclamation({ sujet, description, priorite }) {
+  await simulateWrite()
+  if (!sujet?.trim() || !description?.trim()) {
+    throw new DriverServiceError('validation_error', 'Le sujet et la description sont obligatoires')
+  }
+  return {
+    id_reclamation: `reclamation-${Date.now()}`,
+    id_course: null,
+    id_auteur: mockDriver.id_utilisateur,
+    sujet: sujet.trim(),
+    description: description.trim(),
+    statut: 'OUVERTE',
+    priorite: priorite || 'NORMALE',
+    reponse: null,
+    date_creation: new Date().toISOString(),
+    date_cloture: null,
+  }
 }

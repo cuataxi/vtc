@@ -1,5 +1,5 @@
 import { getStepIndex, RIDE_STEPS } from '../utils/rideFlow.js'
-import Icon from './Icon.jsx'
+import { icons } from '../icons.js'
 
 export default function RideProgress({ status }) {
   const currentIndex = getStepIndex(status)
@@ -21,7 +21,7 @@ export default function RideProgress({ status }) {
             aria-current={index === currentIndex ? 'step' : undefined}
           >
             <span className="ride-step-marker">
-              {index < currentIndex ? <Icon name="check" size={14} strokeWidth={3} /> : index + 1}
+              {index < currentIndex ? <icons.check size={14} strokeWidth={3} /> : index + 1}
             </span>
             <span>{step.label}</span>
           </li>

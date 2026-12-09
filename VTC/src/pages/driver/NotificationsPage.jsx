@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Icon from '../../driver/components/Icon.jsx'
+import { icons } from '../../driver/icons.js'
 import StatePanel from '../../driver/components/StatePanel.jsx'
 import { useAsync } from '../../driver/hooks/useAsync.js'
 import {
@@ -61,7 +61,7 @@ function NotificationsPage() {
     <section className="content-section is-first inbox-page" aria-labelledby="notifications-title">
       <div className="section-heading">
         <div className="section-title">
-          <Icon name="notifications" size={30} />
+          <icons.notifications size={30} />
           <h2 id="notifications-title">Votre activité récente</h2>
         </div>
         {unreadCount > 0 && (
@@ -82,36 +82,40 @@ function NotificationsPage() {
         <StatePanel icon="notifications" title="Aucune notification" />
       ) : (
         <div className="inbox-list">
-          {notifications.data.map((notification) => (
-            <article
-              key={notification.id}
-              className={`inbox-card notification-card${notification.read ? '' : ' is-unread'}`}
-            >
-              <span className="inbox-card__icon">
-                <Icon name={notification.icon} size={21} />
-              </span>
-              <div className="inbox-card__content">
-                <div className="inbox-card__heading">
-                  <h3>{notification.title}</h3>
-                  {!notification.read && <span className="inbox-unread-label">Non lu</span>}
+          {notifications.data.map((notification) => {
+            const NotificationIcon = icons[notification.icon]
+
+            return (
+              <article
+                key={notification.id}
+                className={`inbox-card notification-card${notification.read ? '' : ' is-unread'}`}
+              >
+                <span className="inbox-card__icon">
+                  <NotificationIcon size={21} />
+                </span>
+                <div className="inbox-card__content">
+                  <div className="inbox-card__heading">
+                    <h3>{notification.title}</h3>
+                    {!notification.read && <span className="inbox-unread-label">Non lu</span>}
+                  </div>
+                  <p>{notification.body}</p>
+                  <time dateTime={notification.createdAt}>{formatDateTime(notification.createdAt)}</time>
                 </div>
-                <p>{notification.body}</p>
-                <time dateTime={notification.createdAt}>{formatDateTime(notification.createdAt)}</time>
-              </div>
-              {!notification.read && (
-                <button
-                  type="button"
-                  className="inbox-icon-button"
-                  aria-label={`Marquer « ${notification.title} » comme lue`}
-                  title="Marquer comme lu"
-                  disabled={updatingId !== null}
-                  onClick={() => markRead(notification.id)}
-                >
-                  <Icon name="check" size={19} />
-                </button>
-              )}
-            </article>
-          ))}
+                {!notification.read && (
+                  <button
+                    type="button"
+                    className="inbox-icon-button"
+                    aria-label={`Marquer « ${notification.title} » comme lue`}
+                    title="Marquer comme lu"
+                    disabled={updatingId !== null}
+                    onClick={() => markRead(notification.id)}
+                  >
+                    <icons.check size={19} />
+                  </button>
+                )}
+              </article>
+            )
+          })}
         </div>
       )}
     </section>
