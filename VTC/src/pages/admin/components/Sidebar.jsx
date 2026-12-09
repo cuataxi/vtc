@@ -3,6 +3,8 @@ import './adminLayout.css'
 
 const navigationItems = [
   {label: 'Dashboard', href: '/admin/', icon: 'dashboard'},
+  {label: 'Chauffeur', href: '/driver/', icon: 'dashboard'},
+  {label: 'Client', href: '//', icon: 'dashboard'},
   { label: 'Transactions', href: '/admin/transactions', icon: 'transactions' },
   { label: 'Rapports', href: '/admin/reports', icon: 'reports' },
   {
