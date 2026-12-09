@@ -153,14 +153,6 @@ export function HomePage({ onNavigate }) {
     setFeedback("Les informations du trajet sont prêtes. L'envoi nécessitera la confirmation du système.");
   }
 
-  function openBookingWithCategory(selectedCategoryId) {
-    if (selectedCategoryId) {
-      setCategory(selectedCategoryId);
-    }
-    setIsCardMinimized(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
   return (
     <>
       <div className="booking-layout">
@@ -237,24 +229,22 @@ export function HomePage({ onNavigate }) {
                 </button>
               </label>
 
-              <fieldset className="category-fieldset">
-                <legend>Type de véhicule</legend>
-                <div className="category-options">
-                  {vehicleCategories.map((item) => (
-                    <button
-                      type="button"
-                      key={item.id}
-                      className={`category-option ${category === item.id ? "selected" : ""}`}
-                      onClick={() => setCategory(item.id)}
-                      aria-pressed={category === item.id}
-                    >
-                      <span className="category-option-icon"><img src={item.image} alt=""/></span>
-                      <span><strong>{item.name}</strong><small>{item.description}</small></span>
-                      {category === item.id && <span className="selection-check"><Icon name="check" size={12}/></span>}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
+              <div className="vehicle-grid" role="group" aria-label="Catégories de véhicules">
+                {vehicleCategories.map((item) => (
+                  <button
+                    type="button"
+                    className={`vehicle-card ${category === item.id ? "selected" : ""}`}
+                    key={item.id}
+                    aria-pressed={category === item.id}
+                    onClick={() => setCategory(item.id)}
+                  >
+                    <div><h3>{item.name}</h3><p>{item.description}</p></div>
+                    <span className="vehicle-view-label" aria-hidden="true">Voir</span>
+                    <VehicleIllustration category={item}/>
+                    <Icon name="arrow" size={18} className="vehicle-arrow"/>
+                  </button>
+                ))}
+              </div>
 
               <div className="trip-summary">
                 <span>Estimation</span>
@@ -296,18 +286,6 @@ export function HomePage({ onNavigate }) {
           ))}
         </section>
       )}
-
-      <section className="content-section">
-        <div className="section-heading"><div className="section-title"><Icon name="car" size={28}/><h2>Catégories de véhicules</h2></div><button className="text-link" type="button" onClick={() => openBookingWithCategory()}>Voir toutes les catégories<Icon name="arrowRight" size={16}/></button></div>
-        <div className="vehicle-grid">
-          {vehicleCategories.map((category) => <button type="button" className="vehicle-card" key={category.id} onClick={() => openBookingWithCategory(category.id)}>
-              <div><h3>{category.name}</h3><p>{category.description}</p></div>
-              <span className="vehicle-view-label" aria-hidden="true">Voir</span>
-              <VehicleIllustration category={category}/>
-              <Icon name="arrow" size={18} className="vehicle-arrow"/>
-            </button>)}
-        </div>
-      </section>
 
       <section className="content-section recent-section">
         <div className="section-heading"><div className="section-title"><Icon name="clock" size={28}/><h2>Vos dernières courses</h2></div><button className="text-link" type="button" onClick={() => onNavigate("Historique")}>Voir tout l'historique<Icon name="arrowRight" size={16}/></button></div>
