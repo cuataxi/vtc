@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import DriverSidebar from '../components/DriverSidebar.jsx'
+import DriverFloatingNav from '../components/DriverFloatingNav.jsx'
 import DriverTopbar from '../components/DriverTopbar.jsx'
 import DriverProvider from '../hooks/DriverProvider.jsx'
 import { isDemoData } from '../services/driverService.js'
 import '../styles/driver.css'
+import '../styles/driver-floating-nav.css'
 
 function DriverShell({ route, pathname, children }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -46,6 +48,7 @@ function DriverShell({ route, pathname, children }) {
         )}
         {children}
       </main>
+      <DriverFloatingNav />
     </div>
   )
 }

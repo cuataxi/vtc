@@ -1,6 +1,13 @@
+import ActiveRidePage from '../pages/driver/ActiveRidePage.jsx'
 import DashboardPage from '../pages/driver/DashboardPage.jsx'
+import EarningsPage from '../pages/driver/EarningsPage.jsx'
+import HistoryPage from '../pages/driver/HistoryPage.jsx'
 import IncomingRequestsPage from '../pages/driver/IncomingRequestsPage.jsx'
+import MessagesPage from '../pages/driver/MessagesPage.jsx'
+import MessageConversationPage from '../pages/driver/MessageConversationPage.jsx'
+import NotificationsPage from '../pages/driver/NotificationsPage.jsx'
 import PlaceholderPage from '../pages/driver/PlaceholderPage.jsx'
+import RideDetailPage from '../pages/driver/RideDetailPage.jsx'
 import { DRIVER_PATHS } from './navigation.js'
 
 function placeholderPage(icon, title) {
@@ -27,27 +34,45 @@ export const driverRoutes = [
   },
   {
     path: DRIVER_PATHS.activeRide,
-    element: placeholderPage('car', 'Course active'),
+    element: ActiveRidePage,
     title: 'Course active',
     subtitle: 'Suivez la course qui vous est attribuée.',
   },
   {
     path: DRIVER_PATHS.history,
-    element: placeholderPage('history', 'Historique'),
+    element: HistoryPage,
     title: 'Historique',
     subtitle: 'Retrouvez vos courses passées.',
   },
   {
     path: DRIVER_PATHS.historyDetail,
-    element: placeholderPage('history', 'Détail de la course'),
+    element: RideDetailPage,
     title: 'Détail de la course',
     subtitle: 'Consultez les informations de cette course.',
   },
   {
     path: DRIVER_PATHS.earnings,
-    element: placeholderPage('earnings', 'Revenus'),
+    element: EarningsPage,
     title: 'Revenus',
     subtitle: 'Consultez vos montants par période.',
+  },
+  {
+    path: DRIVER_PATHS.notifications,
+    element: NotificationsPage,
+    title: 'Notifications',
+    subtitle: 'Retrouvez les actualités et alertes de votre espace chauffeur.',
+  },
+  {
+    path: DRIVER_PATHS.messages,
+    element: MessagesPage,
+    title: 'Messages',
+    subtitle: 'Échangez avec vos passagers et l’assistance.',
+  },
+  {
+    path: DRIVER_PATHS.messageConversation,
+    element: MessageConversationPage,
+    title: 'Conversation',
+    subtitle: 'Consultez et envoyez vos messages.',
   },
   {
     path: DRIVER_PATHS.profile,

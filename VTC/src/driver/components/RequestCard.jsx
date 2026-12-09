@@ -1,5 +1,5 @@
-import { formatAmount, formatDistance, formatDuration } from '../utils/format.js'
 import Icon from './Icon.jsx'
+import TripStats from './TripStats.jsx'
 
 export default function RequestCard({ request, pendingType, disabled, onAccept, onRefuse }) {
   return (
@@ -27,20 +27,11 @@ export default function RequestCard({ request, pendingType, disabled, onAccept, 
         </div>
       </div>
 
-      <dl className="request-stats">
-        <div className="request-stat">
-          <dt>Distance</dt>
-          <dd>{formatDistance(request.distanceKm)}</dd>
-        </div>
-        <div className="request-stat">
-          <dt>Durée</dt>
-          <dd>{formatDuration(request.durationMin)}</dd>
-        </div>
-        <div className="request-stat">
-          <dt>Estimation</dt>
-          <dd>{formatAmount(request.estimatedFare)}</dd>
-        </div>
-      </dl>
+      <TripStats
+        distanceKm={request.distanceKm}
+        durationMin={request.durationMin}
+        amount={request.estimatedFare}
+      />
 
       <div className="request-actions">
         <button

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 
-// Charge des données au montage du composant. `fetcher` doit être une référence stable.
+// Charge des données au montage et à chaque changement de `fetcher`, qui doit être une référence stable.
 export function useAsync(fetcher) {
   const [reloadCount, setReloadCount] = useState(0)
-  const [result, setResult] = useState({ reload: null, data: null, error: null })
+  const [result, setResult] = useState({ fetcher: null, reload: null, data: null, error: null })
 
   useEffect(() => {
     let cancelled = false
@@ -11,14 +11,14 @@ export function useAsync(fetcher) {
     fetcher().then(
       (data) => {
         if (!cancelled) {
-          setResult({ reload: reloadCount, data, error: null })
+          setResult({ fetcher, reload: reloadCount, data, error: null })
         }
       },
       (error) => {
         console.error('Chargement impossible', error)
 
         if (!cancelled) {
-          setResult({ reload: reloadCount, data: null, error })
+          setResult({ fetcher, reload: reloadCount, data: null, error })
         }
       },
     )
@@ -30,10 +30,18 @@ export function useAsync(fetcher) {
 
   const reload = useCallback(() => setReloadCount((count) => count + 1), [])
 
+  // Les données d'un autre `fetcher` ne sont jamais affichées
+  const isCurrent = result.fetcher === fetcher
+
   let status = 'loading'
-  if (result.reload === reloadCount) {
+  if (isCurrent && result.reload === reloadCount) {
     status = result.error ? 'error' : 'success'
   }
 
-  return { data: result.data, error: result.error, status, reload }
+  return {
+    data: isCurrent ? result.data : null,
+    error: isCurrent ? result.error : null,
+    status,
+    reload,
+  }
 }

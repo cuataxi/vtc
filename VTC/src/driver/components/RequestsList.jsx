@@ -6,6 +6,8 @@ import Icon from './Icon.jsx'
 import RequestCard from './RequestCard.jsx'
 import StatePanel from './StatePanel.jsx'
 
+const WARNING_CODES = ['unavailable', 'active_ride_exists']
+
 // Affichée uniquement quand le chauffeur est en ligne : la liste est rechargée à chaque passage en ligne
 export default function RequestsList({ onFeedback }) {
   const requests = useAsync(getIncomingRequests)
@@ -32,7 +34,7 @@ export default function RequestsList({ onFeedback }) {
     } catch (error) {
       console.error('Réponse à la demande impossible', error)
       onFeedback({
-        type: error.code === 'unavailable' ? 'warning' : 'error',
+        type: WARNING_CODES.includes(error.code) ? 'warning' : 'error',
         message: getErrorMessage(error),
       })
     } finally {
