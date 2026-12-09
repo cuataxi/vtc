@@ -12,9 +12,14 @@
 }
 
 .settings-list {
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   border-radius: 12px;
   background: #fff;
+}
+
+.settings-table {
+  min-width: 640px;
 }
 
 .settings-table {
@@ -75,6 +80,7 @@
   .settings-table,
   .settings-table tbody {
     display: block;
+    min-width: 0;
   }
 
   .settings-table thead {

@@ -6,6 +6,7 @@ import ReportsPage from './pages/admin/reports/ReportsPage.jsx'
 import PlatformSettingsPage from './pages/admin/settings/PlatformSettingsPage.jsx'
 import AdminAccountsPage from './pages/admin/accounts/AdminAccountsPage.jsx'
 import AdminNotificationsPage from './pages/admin/notifications/AdminNotificationsPage.jsx'
+import AdminProfilePage from './pages/admin/profile/AdminProfilePage.jsx'
 
 export const roleRoutes = {
   client: {
@@ -34,6 +35,10 @@ export const roleRoutes = {
       {
         path: '/admin/settings',
         element: PlatformSettingsPage,
+      },
+      {
+        path: '/admin/profile',
+        element: AdminProfilePage,
       },
       {
         path: '/admin/accounts-permissions',

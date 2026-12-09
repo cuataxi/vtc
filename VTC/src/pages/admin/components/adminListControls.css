@@ -1,0 +1,96 @@
+.admin-list-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.admin-list-control {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  color: #536071;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-list-control input,
+.admin-list-control select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid #d9dde3;
+  border-radius: 10px;
+  color: #252525;
+  background-color: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.admin-list-control input:focus-visible,
+.admin-list-control select:focus-visible,
+.admin-list-control__reset:focus-visible {
+  border-color: #e99d00;
+  outline: 3px solid rgba(245, 169, 0, 0.22);
+  outline-offset: 1px;
+}
+
+.admin-list-control select {
+  cursor: pointer;
+}
+
+.admin-list-control__reset {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 1px solid #d9dde3;
+  border-radius: 10px;
+  color: #252525;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-list-control__reset:hover:not(:disabled) {
+  border-color: #e99d00;
+  background: #fff8e8;
+}
+
+.admin-list-control__reset:disabled {
+  color: #737d8a;
+  background: #f3f4f6;
+  cursor: not-allowed;
+}
+
+.admin-list-count {
+  margin: 0 0 12px;
+  color: #6f7280;
+  font-size: 13px;
+}
+
+.admin-list-validation {
+  margin: -4px 0 12px;
+  color: #8a3030;
+  font-size: 13px;
+}
+
+.admin-list-empty {
+  padding: 32px 18px;
+  border-radius: 12px;
+  color: #6f7280;
+  background: #fff;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .admin-list-controls {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

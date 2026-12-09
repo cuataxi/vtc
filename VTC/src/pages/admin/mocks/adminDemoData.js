@@ -3,6 +3,8 @@ export const simulatedReports = [
     id: 'report-courses',
     title: 'Courses par statut',
     description: 'Répartition des courses dans les données de démonstration.',
+    unitSingular: 'course',
+    unitPlural: 'courses',
     rows: [
       { id: 'en-attente', label: 'En attente', value: 6 },
       { id: 'acceptee', label: 'Acceptée', value: 9 },
@@ -17,6 +19,8 @@ export const simulatedReports = [
     id: 'report-payments',
     title: 'Paiements par statut',
     description: 'Nombre de paiements simulés pour chaque statut.',
+    unitSingular: 'paiement',
+    unitPlural: 'paiements',
     rows: [
       { id: 'payment-waiting', label: 'En attente', value: 3 },
       { id: 'payment-confirmed', label: 'Confirmé', value: 22 },
@@ -113,8 +117,9 @@ export const simulatedNotifications = [
     message: 'Une demande DEMO-RIDE-312 est disponible dans les exemples.',
     type: 'COURSE',
     channel: 'EMAIL',
-    status: 'LUE',
+    status: 'ENVOYEE',
     createdAt: '2026-12-06T16:10:00Z',
+    readAt: '2026-12-06T16:20:00Z',
   },
   {
     id: 'notification-4',

@@ -50,6 +50,12 @@
   line-height: 1.5;
 }
 
+.reports-card__header .reports-card__unit {
+  margin-top: 8px;
+  color: #6f7280;
+  font-weight: 600;
+}
+
 .reports-rows {
   display: grid;
   gap: 14px;
@@ -71,6 +77,7 @@
 
 .reports-row__track {
   grid-column: 1 / -1;
+  display: block;
   height: 7px;
   overflow: hidden;
   border-radius: 999px;
@@ -83,6 +90,12 @@
   height: 100%;
   border-radius: inherit;
   background: #f5a900;
+}
+
+.reports-empty-inline {
+  margin: 0;
+  color: #6f7280;
+  font-size: 14px;
 }
 
 .reports-empty {
