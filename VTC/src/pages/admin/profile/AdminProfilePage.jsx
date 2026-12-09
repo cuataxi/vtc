@@ -1,6 +1,8 @@
-export default function AdminProfilePage() {
+export default function AdminProfilePage({ isFloatingPanel = false }) {
+  const PageContainer = isFloatingPanel ? 'div' : 'main'
+
   return (
-    <main className="admin-empty-page admin-profile-page">
+    <PageContainer className="admin-empty-page admin-profile-page">
       <header className="admin-empty-page__header">
         <p className="admin-empty-page__eyebrow">Administration</p>
         <h1>Profil</h1>
@@ -12,6 +14,6 @@ export default function AdminProfilePage() {
       <section className="admin-empty-page__message" role="status">
         <p>Les informations du profil ne sont pas encore disponibles.</p>
       </section>
-    </main>
+    </PageContainer>
   )
 }

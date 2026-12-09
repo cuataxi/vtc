@@ -19,7 +19,8 @@ function getSettingSortValue(setting, key) {
   return null
 }
 
-export default function PlatformSettingsPage() {
+export default function PlatformSettingsPage({ isFloatingPanel = false }) {
+  const PageContainer = isFloatingPanel ? 'div' : 'main'
   const [filters, setFilters] = useState([])
   const { items, error, message, clear, restore } = useAdminDemoData(
     'vtc.admin.demo.settings.v1',
@@ -42,7 +43,7 @@ export default function PlatformSettingsPage() {
   )
 
   return (
-    <main className="admin-empty-page admin-settings">
+    <PageContainer className="admin-empty-page admin-settings">
       <header className="admin-empty-page__header">
         <p className="admin-empty-page__eyebrow">Administration</p>
         <h1>Paramètres de la plateforme</h1>
@@ -117,6 +118,6 @@ export default function PlatformSettingsPage() {
           </>
         )}
       </div>
-    </main>
+    </PageContainer>
   )
 }

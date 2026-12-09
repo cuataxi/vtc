@@ -46,7 +46,8 @@ function StatusBadge({ status, label, prefix }) {
   )
 }
 
-export default function AdminNotificationsPage() {
+export default function AdminNotificationsPage({ isFloatingPanel = false }) {
+  const PageContainer = isFloatingPanel ? 'div' : 'main'
   const [filters, setFilters] = useState([])
   const { items, error, message, clear, restore } = useAdminDemoData(
     'vtc.admin.demo.notifications.v1',
@@ -92,7 +93,7 @@ export default function AdminNotificationsPage() {
     })
 
   return (
-    <main className="admin-empty-page admin-notifications">
+    <PageContainer className="admin-empty-page admin-notifications">
       <header className="admin-empty-page__header">
         <p className="admin-empty-page__eyebrow">Administration</p>
         <h1>Notifications administratives</h1>
@@ -179,6 +180,6 @@ export default function AdminNotificationsPage() {
           </>
         )}
       </div>
-    </main>
+    </PageContainer>
   )
 }

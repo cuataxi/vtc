@@ -37,14 +37,16 @@ export default function AdminDashboardPage({
   loading = false,
   error = false,
   isSimulated = true,
+  isFloatingPanel = false,
 }) {
+  const PageContainer = isFloatingPanel ? 'div' : 'main'
   const { sort, sortedRows: sortedRides, onSort } = useAdminSorting(
     summary?.recentRides ?? [],
     getRideSortValue,
   )
 
   return (
-    <main className="admin-management">
+    <PageContainer className="admin-management">
       <AdminPageHeader
         title="Tableau de bord"
         description="Vue d’ensemble de l’activité de la plateforme."
@@ -138,6 +140,6 @@ export default function AdminDashboardPage({
           </section>
         </>
       )}
-    </main>
+    </PageContainer>
   )
 }
