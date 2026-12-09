@@ -201,8 +201,16 @@
 
 @media (max-width: 900px) {
   .admin-app-shell .admin-mobile-menu-button {
+    position: fixed;
+    z-index: 18;
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    left: auto;
     display: inline-flex;
-    margin-bottom: 12px;
+    margin: 0;
+    border-radius: 50%;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
   }
 
   .admin-app-shell .admin-mobile-menu-button--open {
@@ -210,6 +218,8 @@
     z-index: 21;
     top: 12px;
     right: 12px;
+    bottom: auto;
+    left: auto;
     margin: 0;
   }
 
@@ -228,6 +238,7 @@
   }
 
   .admin-app-shell .admin-main-content {
+    flex: 1 1 100%;
     width: 100%;
     margin-left: 0;
   }
