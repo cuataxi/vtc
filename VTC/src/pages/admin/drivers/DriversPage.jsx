@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { navigateTo } from '../../../routes.jsx'
 import AdminBackButton from '../components/AdminBackButton.jsx'
 import AdminDetailList from '../components/AdminDetailList.jsx'
-import AdminFilters from '../components/AdminFilters.jsx'
+import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
 import AdminPageHeader from '../components/AdminPageHeader.jsx'
 import AdminStateMessage from '../components/AdminStateMessage.jsx'
 import AdminStatusBadge from '../components/AdminStatusBadge.jsx'
+import { applyAdminFilters } from '../components/adminFilterUtils.js'
 import {
   formatDate,
   formatFullName,
@@ -27,22 +28,33 @@ export function DriversPage({
   error = false,
   isSimulated = true,
 }) {
-  const [search, setSearch] = useState('')
-  const [accountFilter, setAccountFilter] = useState('')
-  const [verificationFilter, setVerificationFilter] = useState('')
-  const normalizedSearch = search.trim().toLocaleLowerCase('fr-FR')
-
-  const filteredDrivers = drivers.filter((driver) => {
-    const matchesSearch = [driver.nom, driver.prenom, driver.email, driver.telephone]
-      .filter(Boolean)
-      .some((value) => value.toLocaleLowerCase('fr-FR').includes(normalizedSearch))
-
-    return (
-      matchesSearch &&
-      (!accountFilter || driver.statutCompte === accountFilter) &&
-      (!verificationFilter || driver.profil.statutVerification === verificationFilter)
-    )
-  })
+  const [filters, setFilters] = useState([])
+  const filterFields = [
+    { key: 'nom', label: 'Nom', type: 'text', getValue: (driver) => driver.nom },
+    { key: 'prenom', label: 'Prénom', type: 'text', getValue: (driver) => driver.prenom },
+    { key: 'email', label: 'E-mail', type: 'text', getValue: (driver) => driver.email },
+    {
+      key: 'telephone',
+      label: 'Téléphone',
+      type: 'text',
+      getValue: (driver) => driver.telephone,
+    },
+    {
+      key: 'statutCompte',
+      label: 'Statut du compte',
+      type: 'select',
+      options: toFilterOptions(accountStatusLabels),
+      getValue: (driver) => driver.statutCompte,
+    },
+    {
+      key: 'statutVerification',
+      label: 'Vérification du profil',
+      type: 'select',
+      options: toFilterOptions(verificationStatusLabels),
+      getValue: (driver) => driver.profil.statutVerification,
+    },
+  ]
+  const filteredDrivers = applyAdminFilters(drivers, filters, filterFields)
 
   return (
     <main className="admin-management">
@@ -53,26 +65,10 @@ export function DriversPage({
       />
 
       <section className="admin-panel" aria-label="Liste des chauffeurs">
-        <AdminFilters
-          search={search}
-          onSearchChange={setSearch}
-          searchPlaceholder="Nom, e-mail ou téléphone"
-          filters={[
-            {
-              label: 'Statut du compte',
-              value: accountFilter,
-              onChange: setAccountFilter,
-              options: toFilterOptions(accountStatusLabels),
-              allLabel: 'Tous les statuts',
-            },
-            {
-              label: 'Vérification du profil',
-              value: verificationFilter,
-              onChange: setVerificationFilter,
-              options: toFilterOptions(verificationStatusLabels),
-              allLabel: 'Toutes les vérifications',
-            },
-          ]}
+        <AdminFilterBuilder
+          fields={filterFields}
+          filters={filters}
+          onChange={setFilters}
         />
 
         {loading ? (

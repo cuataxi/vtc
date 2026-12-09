@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { navigateTo } from '../../../routes.jsx'
 import AdminBackButton from '../components/AdminBackButton.jsx'
 import AdminDetailList from '../components/AdminDetailList.jsx'
-import AdminFilters from '../components/AdminFilters.jsx'
+import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
 import AdminPageHeader from '../components/AdminPageHeader.jsx'
 import AdminStateMessage from '../components/AdminStateMessage.jsx'
 import AdminStatusBadge from '../components/AdminStatusBadge.jsx'
+import { applyAdminFilters } from '../components/adminFilterUtils.js'
 import { formatDate, formatFullName, formatYesNo } from '../components/adminFormat.js'
 import { accountStatusLabels, toFilterOptions } from '../components/statusLabels.js'
 import { simulatedClients } from './clients.mock.js'
@@ -16,17 +17,26 @@ export function ClientsPage({
   error = false,
   isSimulated = true,
 }) {
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('')
-  const normalizedSearch = search.trim().toLocaleLowerCase('fr-FR')
-
-  const filteredClients = clients.filter((client) => {
-    const matchesSearch = [client.nom, client.prenom, client.email, client.telephone]
-      .filter(Boolean)
-      .some((value) => value.toLocaleLowerCase('fr-FR').includes(normalizedSearch))
-
-    return matchesSearch && (!statusFilter || client.statutCompte === statusFilter)
-  })
+  const [filters, setFilters] = useState([])
+  const filterFields = [
+    { key: 'nom', label: 'Nom', type: 'text', getValue: (client) => client.nom },
+    { key: 'prenom', label: 'Prénom', type: 'text', getValue: (client) => client.prenom },
+    { key: 'email', label: 'E-mail', type: 'text', getValue: (client) => client.email },
+    {
+      key: 'telephone',
+      label: 'Téléphone',
+      type: 'text',
+      getValue: (client) => client.telephone,
+    },
+    {
+      key: 'statutCompte',
+      label: 'Statut du compte',
+      type: 'select',
+      options: toFilterOptions(accountStatusLabels),
+      getValue: (client) => client.statutCompte,
+    },
+  ]
+  const filteredClients = applyAdminFilters(clients, filters, filterFields)
 
   return (
     <main className="admin-management">
@@ -37,19 +47,10 @@ export function ClientsPage({
       />
 
       <section className="admin-panel" aria-label="Liste des clients">
-        <AdminFilters
-          search={search}
-          onSearchChange={setSearch}
-          searchPlaceholder="Nom, e-mail ou téléphone"
-          filters={[
-            {
-              label: 'Statut du compte',
-              value: statusFilter,
-              onChange: setStatusFilter,
-              options: toFilterOptions(accountStatusLabels),
-              allLabel: 'Tous les statuts',
-            },
-          ]}
+        <AdminFilterBuilder
+          fields={filterFields}
+          filters={filters}
+          onChange={setFilters}
         />
 
         {loading ? (
