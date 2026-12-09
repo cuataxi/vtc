@@ -24,23 +24,6 @@
   font-weight: 600;
 }
 
-.transactions-sort-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0;
-  border: 0;
-  color: inherit;
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-}
-
-.transactions-sort-button:focus-visible {
-  outline: 2px solid var(--color-primary-dark);
-  outline-offset: 3px;
-}
-
 .admin-transactions .transactions-table th:first-child {
   border-top-left-radius: 8px;
 }

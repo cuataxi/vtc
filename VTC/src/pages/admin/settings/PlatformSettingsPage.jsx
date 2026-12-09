@@ -1,12 +1,23 @@
 import { useState } from 'react'
 import AdminDemoDataTools from '../components/AdminDemoDataTools.jsx'
 import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
+import AdminSortableHeader from '../components/AdminSortableHeader.jsx'
 import { applyAdminFilters } from '../components/adminFilterUtils.js'
+import { toAdminSortTimestamp } from '../components/adminSortUtils.js'
+import useAdminSorting from '../components/useAdminSorting.js'
 import useAdminDemoData from '../hooks/useAdminDemoData.js'
 import { simulatedSettings } from '../mocks/adminDemoData.js'
 import formatAdminDate from '../utils/formatAdminDate.js'
 import '../components/adminListControls.css'
 import './settings.css'
+
+function getSettingSortValue(setting, key) {
+  if (key === 'key') return setting.key
+  if (key === 'value') return setting.value
+  if (key === 'description') return setting.description
+  if (key === 'modifiedAt') return toAdminSortTimestamp(setting.modifiedAt)
+  return null
+}
 
 export default function PlatformSettingsPage() {
   const [filters, setFilters] = useState([])
@@ -25,6 +36,10 @@ export default function PlatformSettingsPage() {
     },
   ]
   const filteredSettings = applyAdminFilters(items, filters, filterFields)
+  const { sort, sortedRows: sortedSettings, onSort } = useAdminSorting(
+    filteredSettings,
+    getSettingSortValue,
+  )
 
   return (
     <main className="admin-empty-page admin-settings">
@@ -71,14 +86,24 @@ export default function PlatformSettingsPage() {
                 <caption className="visually-hidden">Paramètres de démonstration</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Clé</th>
-                    <th scope="col">Valeur</th>
-                    <th scope="col">Description</th>
-                    <th scope="col">Modifié le</th>
+                    <AdminSortableHeader label="Clé" sortKey="key" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader label="Valeur" sortKey="value" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader
+                      label="Description"
+                      sortKey="description"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <AdminSortableHeader
+                      label="Modifié le"
+                      sortKey="modifiedAt"
+                      sort={sort}
+                      onSort={onSort}
+                    />
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredSettings.map((setting) => (
+                  {sortedSettings.map((setting) => (
                     <tr key={setting.id}>
                       <td className="settings-key">{setting.key}</td>
                       <td className="settings-value">{setting.value}</td>

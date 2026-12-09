@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { navigateTo } from '../../../routes.jsx'
 import formatAdminDate from '../utils/formatAdminDate.js'
+import AdminSortableHeader from '../components/AdminSortableHeader.jsx'
 import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
 import { applyAdminFilters } from '../components/adminFilterUtils.js'
+import { toAdminSortNumber, toAdminSortTimestamp } from '../components/adminSortUtils.js'
+import useAdminSorting from '../components/useAdminSorting.js'
 import '../components/adminListControls.css'
 import { simulatedTransactions } from './transactions.mock.js'
 import './transactions.css'
@@ -81,19 +84,12 @@ function PageMessage({ children, variant = 'empty' }) {
   return <p className={`transaction-message transaction-message--${variant}`} role={role}>{children}</p>
 }
 
-function getSortValue(transaction, key) {
+function getTransactionSortValue(transaction, key) {
   if (key === 'dateTransaction') {
-    const value = new Date(transaction.dateTransaction).getTime()
-    return Number.isFinite(value) ? value : null
+    return toAdminSortTimestamp(transaction.dateTransaction)
   }
 
-  if (key === 'amount') {
-    if (transaction.amount === null || transaction.amount === undefined || transaction.amount === '') {
-      return null
-    }
-    const value = Number(transaction.amount)
-    return Number.isFinite(value) ? value : null
-  }
+  if (key === 'amount') return toAdminSortNumber(transaction.amount)
 
   const value = key === 'paymentMode'
     ? paymentModeLabels[transaction.paymentMode] ?? transaction.paymentMode
@@ -106,39 +102,6 @@ function getSortValue(transaction, key) {
   return typeof value === 'string' ? value : null
 }
 
-function sortTransactions(transactions, sort) {
-  return [...transactions].sort((left, right) => {
-    const leftValue = getSortValue(left, sort.key)
-    const rightValue = getSortValue(right, sort.key)
-
-    if (leftValue === null) return rightValue === null ? 0 : 1
-    if (rightValue === null) return -1
-
-    const comparison = typeof leftValue === 'number'
-      ? leftValue - rightValue
-      : leftValue.localeCompare(rightValue, 'fr', { sensitivity: 'base' })
-
-    return sort.direction === 'ascending' ? comparison : -comparison
-  })
-}
-
-function SortableHeader({ label, sortKey, sort, onSort }) {
-  const active = sort.key === sortKey
-
-  return (
-    <th scope="col" aria-sort={active ? sort.direction : 'none'}>
-      <button
-        type="button"
-        className="transactions-sort-button"
-        onClick={() => onSort(sortKey)}
-      >
-        {label}
-        <span aria-hidden="true">{active ? (sort.direction === 'ascending' ? '↑' : '↓') : '↕'}</span>
-      </button>
-    </th>
-  )
-}
-
 export function TransactionsPage({
   transactions = simulatedTransactions,
   loading = false,
@@ -146,7 +109,6 @@ export function TransactionsPage({
   isSimulated = true,
 }) {
   const [filters, setFilters] = useState([])
-  const [sort, setSort] = useState({ key: 'dateTransaction', direction: 'descending' })
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
 
@@ -217,7 +179,15 @@ export function TransactionsPage({
     ? []
     : applyAdminFilters(transactions, filters, filterFields)
 
-  const sortedTransactions = sortTransactions(filteredTransactions, sort)
+  const {
+    sort,
+    sortedRows: sortedTransactions,
+    onSort: changeSort,
+  } = useAdminSorting(
+    filteredTransactions,
+    getTransactionSortValue,
+    { key: 'dateTransaction', direction: 'descending' },
+  )
   const pageCount = Math.max(1, Math.ceil(sortedTransactions.length / pageSize))
   const currentPage = Math.min(page, pageCount)
   const visibleTransactions = sortedTransactions.slice(
@@ -226,15 +196,6 @@ export function TransactionsPage({
   )
   const firstVisible = sortedTransactions.length ? (currentPage - 1) * pageSize + 1 : 0
   const lastVisible = Math.min(currentPage * pageSize, sortedTransactions.length)
-  function changeSort(key) {
-    setSort((current) => ({
-      key,
-      direction: current.key === key && current.direction === 'ascending'
-        ? 'descending'
-        : 'ascending',
-    }))
-  }
-
   return (
     <main className="admin-transactions">
       <header className="transactions-header">
@@ -287,12 +248,12 @@ export function TransactionsPage({
                 <caption className="visually-hidden">Transactions et paiements</caption>
                 <thead>
                   <tr>
-                    <SortableHeader label="Référence" sortKey="referenceTransaction" sort={sort} onSort={changeSort} />
-                    <SortableHeader label="Type" sortKey="typeTransaction" sort={sort} onSort={changeSort} />
-                    <SortableHeader label="Date" sortKey="dateTransaction" sort={sort} onSort={changeSort} />
-                    <SortableHeader label="Moyen" sortKey="paymentMode" sort={sort} onSort={changeSort} />
-                    <SortableHeader label="Montant" sortKey="amount" sort={sort} onSort={changeSort} />
-                    <SortableHeader label="Statut" sortKey="status" sort={sort} onSort={changeSort} />
+                    <AdminSortableHeader label="Référence" sortKey="referenceTransaction" sort={sort} onSort={changeSort} />
+                    <AdminSortableHeader label="Type" sortKey="typeTransaction" sort={sort} onSort={changeSort} />
+                    <AdminSortableHeader label="Date" sortKey="dateTransaction" sort={sort} onSort={changeSort} />
+                    <AdminSortableHeader label="Moyen" sortKey="paymentMode" sort={sort} onSort={changeSort} />
+                    <AdminSortableHeader label="Montant" sortKey="amount" sort={sort} onSort={changeSort} />
+                    <AdminSortableHeader label="Statut" sortKey="status" sort={sort} onSort={changeSort} />
                     <th scope="col"><span className="visually-hidden">Détail</span></th>
                   </tr>
                 </thead>

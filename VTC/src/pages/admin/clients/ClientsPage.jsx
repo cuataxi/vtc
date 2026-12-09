@@ -4,12 +4,25 @@ import AdminBackButton from '../components/AdminBackButton.jsx'
 import AdminDetailList from '../components/AdminDetailList.jsx'
 import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
 import AdminPageHeader from '../components/AdminPageHeader.jsx'
+import AdminSortableHeader from '../components/AdminSortableHeader.jsx'
 import AdminStateMessage from '../components/AdminStateMessage.jsx'
 import AdminStatusBadge from '../components/AdminStatusBadge.jsx'
 import { applyAdminFilters } from '../components/adminFilterUtils.js'
 import { formatDate, formatFullName, formatYesNo } from '../components/adminFormat.js'
+import { toAdminSortTimestamp } from '../components/adminSortUtils.js'
+import useAdminSorting from '../components/useAdminSorting.js'
 import { accountStatusLabels, toFilterOptions } from '../components/statusLabels.js'
 import { simulatedClients } from './clients.mock.js'
+
+function getClientSortValue(client, key) {
+  if (key === 'client') return formatFullName(client)
+  if (key === 'telephone') return client.telephone
+  if (key === 'statutCompte') {
+    return accountStatusLabels[client.statutCompte] ?? client.statutCompte
+  }
+  if (key === 'dateCreation') return toAdminSortTimestamp(client.dateCreation)
+  return null
+}
 
 export function ClientsPage({
   clients = simulatedClients,
@@ -37,6 +50,10 @@ export function ClientsPage({
     },
   ]
   const filteredClients = applyAdminFilters(clients, filters, filterFields)
+  const { sort, sortedRows: sortedClients, onSort } = useAdminSorting(
+    filteredClients,
+    getClientSortValue,
+  )
 
   return (
     <main className="admin-management">
@@ -66,17 +83,27 @@ export function ClientsPage({
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th scope="col">Client</th>
-                  <th scope="col">Téléphone</th>
-                  <th scope="col">Statut du compte</th>
-                  <th scope="col">Inscription</th>
+                  <AdminSortableHeader label="Client" sortKey="client" sort={sort} onSort={onSort} />
+                  <AdminSortableHeader label="Téléphone" sortKey="telephone" sort={sort} onSort={onSort} />
+                  <AdminSortableHeader
+                    label="Statut du compte"
+                    sortKey="statutCompte"
+                    sort={sort}
+                    onSort={onSort}
+                  />
+                  <AdminSortableHeader
+                    label="Inscription"
+                    sortKey="dateCreation"
+                    sort={sort}
+                    onSort={onSort}
+                  />
                   <th scope="col">
                     <span className="visually-hidden">Fiche</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {filteredClients.map((client) => (
+                {sortedClients.map((client) => (
                   <tr key={client.id}>
                     <td>
                       <span className="admin-table__main">{formatFullName(client)}</span>

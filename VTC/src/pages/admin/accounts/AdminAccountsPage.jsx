@@ -1,11 +1,20 @@
 import { useState } from 'react'
 import AdminDemoDataTools from '../components/AdminDemoDataTools.jsx'
 import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
+import AdminSortableHeader from '../components/AdminSortableHeader.jsx'
 import { applyAdminFilters } from '../components/adminFilterUtils.js'
+import useAdminSorting from '../components/useAdminSorting.js'
 import useAdminDemoData from '../hooks/useAdminDemoData.js'
 import { simulatedAdminData } from '../mocks/adminDemoData.js'
 import '../components/adminListControls.css'
 import './accounts.css'
+
+function getAccountSortValue(account, key) {
+  if (key === 'compte') return `${account.name ?? ''} ${account.email ?? ''}`
+  if (key === 'role') return account.role
+  if (key === 'status') return account.status
+  return null
+}
 
 export default function AdminAccountsPage() {
   const [accountFilters, setAccountFilters] = useState([])
@@ -41,6 +50,10 @@ export default function AdminAccountsPage() {
     { key: 'code', label: 'Code', type: 'text', getValue: (permission) => permission.code },
   ]
   const filteredAccounts = applyAdminFilters(accounts, accountFilters, accountFilterFields)
+  const { sort: accountSort, sortedRows: sortedAccounts, onSort: onAccountSort } = useAdminSorting(
+    filteredAccounts,
+    getAccountSortValue,
+  )
   const filteredPermissions = applyAdminFilters(
     permissions,
     permissionFilters,
@@ -98,13 +111,28 @@ export default function AdminAccountsPage() {
                           <caption className="visually-hidden">Comptes administrateurs simulés</caption>
                           <thead>
                             <tr>
-                              <th scope="col">Compte</th>
-                              <th scope="col">Rôle</th>
-                              <th scope="col">Statut</th>
+                              <AdminSortableHeader
+                                label="Compte"
+                                sortKey="compte"
+                                sort={accountSort}
+                                onSort={onAccountSort}
+                              />
+                              <AdminSortableHeader
+                                label="Rôle"
+                                sortKey="role"
+                                sort={accountSort}
+                                onSort={onAccountSort}
+                              />
+                              <AdminSortableHeader
+                                label="Statut"
+                                sortKey="status"
+                                sort={accountSort}
+                                onSort={onAccountSort}
+                              />
                             </tr>
                           </thead>
                           <tbody>
-                            {filteredAccounts.map((account) => (
+                            {sortedAccounts.map((account) => (
                               <tr key={account.id}>
                                 <td>
                                   <span className="account-name">{account.name || 'Non disponible'}</span>
