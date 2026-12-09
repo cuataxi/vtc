@@ -71,6 +71,28 @@
   background: var(--color-primary-soft);
 }
 
+.admin-transactions .transaction-link,
+.admin-transactions .transaction-back {
+  border: 1px solid var(--color-primary-dark);
+  color: var(--color-text);
+  background: var(--color-primary);
+}
+
+.admin-transactions .transaction-link:hover {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-dark);
+}
+
+.admin-transactions .transaction-back {
+  border-color: var(--color-border);
+  background: var(--color-background);
+}
+
+.admin-transactions .transaction-back:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
 .transactions-pagination,
 .transactions-pagination__actions {
   display: flex;

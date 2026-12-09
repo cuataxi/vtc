@@ -21,10 +21,10 @@
   min-width: 0;
   min-height: 46px;
   padding: 0 12px;
-  border: 1px solid #d9dde3;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  color: #252525;
-  background-color: #fff;
+  color: var(--color-text);
+  background-color: var(--color-background);
   font: inherit;
   font-size: 14px;
 }
@@ -32,7 +32,7 @@
 .admin-list-control input:focus-visible,
 .admin-list-control select:focus-visible,
 .admin-list-control__reset:focus-visible {
-  border-color: #e99d00;
+  border-color: var(--color-primary-dark);
   outline: 3px solid rgba(245, 169, 0, 0.22);
   outline-offset: 1px;
 }
@@ -47,10 +47,10 @@
   align-items: center;
   justify-content: center;
   padding: 0 14px;
-  border: 1px solid #d9dde3;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  color: #252525;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-background);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -58,13 +58,13 @@
 }
 
 .admin-list-control__reset:hover:not(:disabled) {
-  border-color: #e99d00;
-  background: #fff8e8;
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .admin-list-control__reset:disabled {
-  color: #737d8a;
-  background: #f3f4f6;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
   cursor: not-allowed;
 }
 

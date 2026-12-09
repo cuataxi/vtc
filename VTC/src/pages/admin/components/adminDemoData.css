@@ -50,32 +50,50 @@
   gap: 8px;
 }
 
-.admin-demo-tools__actions button {
+.admin-demo-tools__button {
   min-height: 40px;
   padding: 8px 13px;
-  border: 1px solid #d9dde3;
+  border: 1px solid var(--color-border);
   border-radius: 9px;
-  color: #252525;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-background);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
 
-.admin-demo-tools__actions button:hover:not(:disabled) {
-  border-color: #e99d00;
-  background: #fff8e8;
+.admin-demo-tools__button--primary {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary);
 }
 
-.admin-demo-tools__actions button:focus-visible {
+.admin-demo-tools__button--danger {
+  border-color: #edcccc;
+  color: #8a3030;
+  background: #f8eaea;
+}
+
+.admin-demo-tools__button:hover:not(:disabled) {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-dark);
+}
+
+.admin-demo-tools__button--danger:hover:not(:disabled) {
+  border-color: #8a3030;
+  color: #742626;
+  background: #f1dada;
+}
+
+.admin-demo-tools__button:focus-visible {
   outline: 3px solid rgba(245, 169, 0, 0.35);
   outline-offset: 2px;
 }
 
-.admin-demo-tools__actions button:disabled {
-  color: #737d8a;
-  background: #f3f4f6;
+.admin-demo-tools__button:disabled {
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
   cursor: not-allowed;
 }
 

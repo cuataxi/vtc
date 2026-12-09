@@ -62,10 +62,10 @@
 .admin-filter-builder__add {
   min-height: 48px;
   padding: 0 20px;
-  border: 1px solid #f2a900;
+  border: 1px solid var(--color-primary-dark);
   border-radius: 999px;
-  color: #111216;
-  background: #ffb900;
+  color: var(--color-text);
+  background: var(--color-primary);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -74,13 +74,13 @@
 }
 
 .admin-filter-builder__add:hover:not(:disabled) {
-  background: #f2a900;
+  background: var(--color-primary-dark);
 }
 
 .admin-filter-builder__add:disabled {
-  border-color: #e8e9ed;
-  color: #6f7280;
-  background: #f4f5f8;
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
   cursor: not-allowed;
 }
 
@@ -97,18 +97,21 @@
 }
 
 .admin-filter-builder__active-heading button {
-  padding: 4px 0;
-  border: 0;
-  color: #6f7280;
-  background: transparent;
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text-secondary);
+  background: var(--color-background);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
 }
 
 .admin-filter-builder__active-heading button:hover {
-  color: #111216;
-  text-decoration: underline;
+  border-color: var(--color-primary);
+  color: var(--color-text);
+  background: var(--color-primary-soft);
 }
 
 .admin-filter-builder__chips {
@@ -158,7 +161,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: #6f7280;
+  color: var(--color-text-secondary);
   background: transparent;
   font: inherit;
   font-size: 18px;
@@ -167,8 +170,8 @@
 }
 
 .admin-filter-builder__chip button:hover {
-  color: #111216;
-  background: #f5e8c9;
+  color: var(--color-text);
+  background: var(--color-primary-soft);
 }
 
 @media (max-width: 760px) {

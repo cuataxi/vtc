@@ -16,10 +16,20 @@ export default function AdminDemoDataTools({
         {message && <p className="admin-demo-tools__message" role="status">{message}</p>}
       </div>
       <div className="admin-demo-tools__actions">
-        <button type="button" onClick={onClear} disabled={count === 0}>
+        <button
+          type="button"
+          className="admin-demo-tools__button admin-demo-tools__button--danger"
+          onClick={onClear}
+          disabled={count === 0}
+        >
           Tout effacer
         </button>
-        <button type="button" onClick={onRestore} disabled={count > 0}>
+        <button
+          type="button"
+          className="admin-demo-tools__button admin-demo-tools__button--primary"
+          onClick={onRestore}
+          disabled={count > 0}
+        >
           Recharger les exemples
         </button>
       </div>
