@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import './adminLayout.css'
 
 const navigationItems = [
-  {label: 'Dashboard', href: '/admin/', icon: 'dashboard'},
-  {label: 'Chauffeur', href: '/driver/', icon: 'dashboard'},
-  {label: 'Client', href: '/client/', icon: 'dashboard'},
+  { label: 'Dashboard', href: '/admin', icon: 'dashboard' },
+  { label: 'Chauffeur', href: '/admin/drivers', icon: 'drivers' },
+  { label: 'Client', href: '/admin/clients', icon: 'clients' },
   { label: 'Transactions', href: '/admin/transactions', icon: 'transactions' },
   { label: 'Rapports', href: '/admin/reports', icon: 'reports' },
   {
@@ -26,6 +26,35 @@ function NavigationIcon({ name }) {
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
     'aria-hidden': true,
+  }
+
+  if (name === 'dashboard') {
+    return (
+      <svg {...commonProps}>
+        <rect x="3" y="3" width="8" height="8" rx="1.5" />
+        <rect x="13" y="3" width="8" height="5" rx="1.5" />
+        <rect x="13" y="10" width="8" height="11" rx="1.5" />
+        <rect x="3" y="13" width="8" height="8" rx="1.5" />
+      </svg>
+    )
+  }
+
+  if (name === 'drivers') {
+    return (
+      <svg {...commonProps}>
+        <path d="m5 16 1.4-5.8a2 2 0 0 1 1.9-1.5h7.4a2 2 0 0 1 1.9 1.5L19 16v3H5v-3Z" />
+        <path d="M5.5 13h13M7 16h.01M17 16h.01" />
+      </svg>
+    )
+  }
+
+  if (name === 'clients') {
+    return (
+      <svg {...commonProps}>
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5 20a7 7 0 0 1 14 0" />
+      </svg>
+    )
   }
 
   if (name === 'transactions') {
@@ -158,8 +187,8 @@ export default function Sidebar({
       >
         <a
           className="admin-brand"
-          href="/admin/transactions"
-          onClick={(event) => onNavigate(event, '/admin/transactions')}
+          href="/admin"
+          onClick={(event) => onNavigate(event, '/admin')}
         >
           <BrandCar />
           <span>VTC</span>
@@ -167,9 +196,9 @@ export default function Sidebar({
 
         <nav className="admin-sidebar-navigation" aria-label="Administration">
           {navigationItems.map(({ label, href, icon }) => {
-            const isActive =
-              pathname === href ||
-              (href === '/admin/transactions' && pathname.startsWith(`${href}/`))
+            const isActive = href === '/admin'
+              ? pathname === '/admin' || pathname === '/admin/'
+              : pathname === href || pathname.startsWith(`${href}/`)
 
             return (
               <a
