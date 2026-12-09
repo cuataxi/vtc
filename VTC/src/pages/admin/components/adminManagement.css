@@ -120,6 +120,17 @@
   overflow-x: auto;
 }
 
+.admin-table-scroll:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 3px;
+}
+
+.admin-result-count {
+  margin: 0 0 12px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
 .admin-table {
   width: 100%;
   border-collapse: separate;

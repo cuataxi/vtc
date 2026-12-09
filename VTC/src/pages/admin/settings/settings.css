@@ -17,6 +17,11 @@
   border-radius: 10px;
 }
 
+.settings-list:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 3px;
+}
+
 .settings-table {
   min-width: 640px;
 }

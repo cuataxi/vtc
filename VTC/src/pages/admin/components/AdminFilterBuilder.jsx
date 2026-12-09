@@ -123,7 +123,7 @@ export default function AdminFilterBuilder({ fields, filters, onChange }) {
                     <span>{getFilterValueLabel(field, filter.value)}</span>
                     <button
                       type="button"
-                      aria-label={`Supprimer le filtre ${field.label}`}
+                      aria-label={`Supprimer le filtre ${field.label} ${filterOperator?.label ?? ''} ${getFilterValueLabel(field, filter.value)}`}
                       onClick={() => onChange(filters.filter((item) => item.id !== filter.id))}
                     >
                       <span aria-hidden="true">×</span>

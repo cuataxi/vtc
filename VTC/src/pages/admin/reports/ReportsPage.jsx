@@ -99,7 +99,12 @@ export default function ReportsPage() {
                 {rows.length === 0 ? (
                   <p className="reports-empty-inline">Aucune donnée à afficher.</p>
                 ) : (
-                  <div className="reports-chart-scroll">
+                  <div
+                    className="reports-chart-scroll"
+                    role="region"
+                    aria-label={`Graphique : ${activeReport.title}`}
+                    tabIndex={0}
+                  >
                     <ol className="reports-chart" aria-label={activeReport.title}>
                       {rows.map((row, index) => {
                         const value = values[index]

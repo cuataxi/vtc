@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import AdminDashboardPage from '../dashboard/AdminDashboardPage.jsx'
 import AdminNotificationsPage from '../notifications/AdminNotificationsPage.jsx'
 import AdminProfilePage from '../profile/AdminProfilePage.jsx'
 import PlatformSettingsPage from '../settings/PlatformSettingsPage.jsx'
@@ -7,7 +6,6 @@ import { NavigationIcon } from './Sidebar.jsx'
 import './adminFloatingNav.css'
 
 const quickLinks = [
-  { label: 'Dashboard', href: '/admin', icon: 'dashboard', Page: AdminDashboardPage },
   { label: 'Notifications', href: '/admin/notifications', icon: 'notifications', Page: AdminNotificationsPage },
   { label: 'Profil', href: '/admin/profile', icon: 'profile', Page: AdminProfilePage },
   { label: 'Paramètres', href: '/admin/settings', icon: 'settings', Page: PlatformSettingsPage },
@@ -83,6 +81,7 @@ export default function AdminFloatingNav({ pathname, onNavigate }) {
               aria-label={`Afficher ${label}`}
               aria-expanded={expanded}
               aria-controls={expanded ? panelId : undefined}
+              data-tooltip={label}
               onClick={() => setOpenPanel((current) => (
                 current?.href === href && current.pathname === pathname
                   ? null

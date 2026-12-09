@@ -108,7 +108,12 @@ export default function AdminDashboardPage({
             {summary.recentRides.length === 0 ? (
               <AdminStateMessage>Aucune course récente.</AdminStateMessage>
             ) : (
-              <div className="admin-table-scroll">
+              <div
+                className="admin-table-scroll"
+                role="region"
+                aria-label="Tableau des dernières courses"
+                tabIndex={0}
+              >
                 <table className="admin-table">
                   <thead>
                     <tr>

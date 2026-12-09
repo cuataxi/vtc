@@ -14,6 +14,7 @@
 }
 
 .admin-floating-nav__link {
+  position: relative;
   display: grid;
   width: 46px;
   height: 46px;
@@ -24,6 +25,57 @@
   background: transparent;
   cursor: pointer;
   transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.admin-floating-nav__link::after {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  color: var(--color-text);
+  background: var(--color-background);
+  box-shadow: var(--shadow-floating);
+  content: attr(data-tooltip);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 120ms ease, transform 120ms ease, visibility 120ms ease;
+}
+
+.admin-floating-nav__link:hover::after,
+.admin-floating-nav__link:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.admin-floating-nav__link:first-child::after {
+  left: 0;
+  transform: translateY(4px);
+}
+
+.admin-floating-nav__link:first-child:hover::after,
+.admin-floating-nav__link:first-child:focus-visible::after {
+  transform: translateY(0);
+}
+
+.admin-floating-nav__link:last-child::after {
+  right: 0;
+  left: auto;
+  transform: translateY(4px);
+}
+
+.admin-floating-nav__link:last-child:hover::after,
+.admin-floating-nav__link:last-child:focus-visible::after {
+  transform: translateY(0);
 }
 
 .admin-floating-nav__link:hover {
@@ -147,9 +199,10 @@
   }
 
   .admin-floating-nav__panel {
+    left: 12px;
     right: 12px;
     bottom: 76px;
-    width: calc(100vw - 24px);
+    width: auto;
     max-height: min(72vh, calc(100vh - 96px));
     padding: 16px;
   }
@@ -165,7 +218,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .admin-floating-nav__link {
+  .admin-floating-nav__link,
+  .admin-floating-nav__link::after {
     transition: none;
   }
 }

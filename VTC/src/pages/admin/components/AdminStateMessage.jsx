@@ -6,6 +6,7 @@ export default function AdminStateMessage({ variant = 'empty', children, onRetry
     <div
       className={`admin-state admin-state--${variant}`}
       role={variant === 'error' ? 'alert' : 'status'}
+      aria-busy={variant === 'loading' ? 'true' : undefined}
     >
       <p>{children}</p>
       {onRetry && (

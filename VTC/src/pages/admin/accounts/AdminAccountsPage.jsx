@@ -106,7 +106,12 @@ export default function AdminAccountsPage() {
                       <p className="admin-list-count" aria-live="polite">
                         {filteredAccounts.length} compte{filteredAccounts.length > 1 ? 's' : ''}
                       </p>
-                      <div className="accounts-card__table-scroll">
+                      <div
+                        className="accounts-card__table-scroll"
+                        role="region"
+                        aria-label="Tableau des comptes administrateurs"
+                        tabIndex={0}
+                      >
                         <table className="accounts-table">
                           <caption className="visually-hidden">Comptes administrateurs simulés</caption>
                           <thead>

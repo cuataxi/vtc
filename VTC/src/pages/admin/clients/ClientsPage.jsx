@@ -77,57 +77,71 @@ export function ClientsPage({
             Une erreur est survenue. Veuillez réessayer.
           </AdminStateMessage>
         ) : filteredClients.length === 0 ? (
-          <AdminStateMessage>Aucun résultat à afficher.</AdminStateMessage>
+          <AdminStateMessage>
+            {clients.length === 0
+              ? 'Aucun client à afficher.'
+              : 'Aucun client ne correspond aux filtres.'}
+          </AdminStateMessage>
         ) : (
-          <div className="admin-table-scroll">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <AdminSortableHeader label="Client" sortKey="client" sort={sort} onSort={onSort} />
-                  <AdminSortableHeader label="Téléphone" sortKey="telephone" sort={sort} onSort={onSort} />
-                  <AdminSortableHeader
-                    label="Statut du compte"
-                    sortKey="statutCompte"
-                    sort={sort}
-                    onSort={onSort}
-                  />
-                  <AdminSortableHeader
-                    label="Inscription"
-                    sortKey="dateCreation"
-                    sort={sort}
-                    onSort={onSort}
-                  />
-                  <th scope="col">
-                    <span className="visually-hidden">Fiche</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {sortedClients.map((client) => (
-                  <tr key={client.id}>
-                    <td>
-                      <span className="admin-table__main">{formatFullName(client)}</span>
-                      <span className="admin-table__sub">{client.email ?? 'E-mail non renseigné'}</span>
-                    </td>
-                    <td>{client.telephone}</td>
-                    <td>
-                      <AdminStatusBadge status={client.statutCompte} labels={accountStatusLabels} />
-                    </td>
-                    <td>{formatDate(client.dateCreation)}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="admin-button"
-                        onClick={() => navigateTo(`/admin/clients/${client.id}`)}
-                      >
-                        Voir la fiche
-                      </button>
-                    </td>
+          <>
+            <p className="admin-result-count" aria-live="polite">
+              {filteredClients.length} client{filteredClients.length > 1 ? 's' : ''}
+            </p>
+            <div
+              className="admin-table-scroll"
+              role="region"
+              aria-label="Tableau des clients"
+              tabIndex={0}
+            >
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <AdminSortableHeader label="Client" sortKey="client" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader label="Téléphone" sortKey="telephone" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader
+                      label="Statut du compte"
+                      sortKey="statutCompte"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <AdminSortableHeader
+                      label="Inscription"
+                      sortKey="dateCreation"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <th scope="col">
+                      <span className="visually-hidden">Fiche</span>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {sortedClients.map((client) => (
+                    <tr key={client.id}>
+                      <td>
+                        <span className="admin-table__main">{formatFullName(client)}</span>
+                        <span className="admin-table__sub">{client.email ?? 'E-mail non renseigné'}</span>
+                      </td>
+                      <td>{client.telephone}</td>
+                      <td>
+                        <AdminStatusBadge status={client.statutCompte} labels={accountStatusLabels} />
+                      </td>
+                      <td>{formatDate(client.dateCreation)}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="admin-button"
+                          onClick={() => navigateTo(`/admin/clients/${client.id}`)}
+                        >
+                          Voir la fiche
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </main>

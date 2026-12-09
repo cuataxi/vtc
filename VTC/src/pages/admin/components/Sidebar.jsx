@@ -78,7 +78,7 @@ export function NavigationIcon({ name }) {
     return (
       <svg {...commonProps}>
         <circle cx="12" cy="12" r="3" />
-        <path d="m19.4 15 .1.1 1.1.9-1.1 1.9-1.4-.5a8 8 0 0 1-1.4.8l-.3 1.5h-2.2l-.3-1.5a8 8 0 0 1-1.4-.8l-1.4.5-1.1-1.9 1.1-.9a7 7 0 0 1 0-1.6l-1.1-.9 1.1-1.9 1.4.5a8 8 0 0 1 1.4-.8l.3-1.5h2.2l.3 1.5a8 8 0 0 1 1.4.8l1.4-.5 1.1 1.9-1.1.9a7 7 0 0 1 0 1.6Z" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33h-.08a1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82v-.08a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1v-.08a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
       </svg>
     )
   }
@@ -216,17 +216,6 @@ export default function Sidebar({
         </nav>
 
         <div className="admin-sidebar-bottom">
-          <a
-            className={`admin-sidebar-settings__link${pathname === '/admin/settings' ? ' active' : ''}`}
-            href="/admin/settings"
-            aria-label="Paramètres"
-            aria-current={pathname === '/admin/settings' ? 'page' : undefined}
-            title="Paramètres"
-            onClick={(event) => onNavigate(event, '/admin/settings')}
-          >
-            <NavigationIcon name="settings" />
-          </a>
-
           <div className="admin-sidebar-profile" ref={profileRef}>
             <button
               ref={profileButtonRef}

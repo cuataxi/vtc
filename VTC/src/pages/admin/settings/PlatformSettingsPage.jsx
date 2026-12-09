@@ -82,7 +82,12 @@ export default function PlatformSettingsPage({ isFloatingPanel = false }) {
             <p className="admin-list-count" aria-live="polite">
               {filteredSettings.length} paramètre{filteredSettings.length > 1 ? 's' : ''}
             </p>
-            <div className="settings-list">
+            <div
+              className="settings-list"
+              role="region"
+              aria-label="Tableau des paramètres"
+              tabIndex={0}
+            >
               <table className="settings-table">
                 <caption className="visually-hidden">Paramètres de démonstration</caption>
                 <thead>

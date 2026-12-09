@@ -81,7 +81,15 @@ function StatusBadge({ status, labels }) {
 
 function PageMessage({ children, variant = 'empty' }) {
   const role = variant === 'error' ? 'alert' : 'status'
-  return <p className={`transaction-message transaction-message--${variant}`} role={role}>{children}</p>
+  return (
+    <p
+      className={`transaction-message transaction-message--${variant}`}
+      role={role}
+      aria-busy={variant === 'loading' ? 'true' : undefined}
+    >
+      {children}
+    </p>
+  )
 }
 
 function getTransactionSortValue(transaction, key) {
@@ -243,7 +251,12 @@ export function TransactionsPage({
           </PageMessage>
         ) : (
           <>
-            <div className="transactions-table-scroll">
+            <div
+              className="transactions-table-scroll"
+              role="region"
+              aria-label="Tableau des transactions"
+              tabIndex={0}
+            >
               <table className="transactions-table">
                 <caption className="visually-hidden">Transactions et paiements</caption>
                 <thead>
