@@ -1,37 +1,50 @@
 import { useState } from 'react'
 import AdminDemoDataTools from '../components/AdminDemoDataTools.jsx'
+import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
+import { applyAdminFilters } from '../components/adminFilterUtils.js'
 import useAdminDemoData from '../hooks/useAdminDemoData.js'
 import { simulatedAdminData } from '../mocks/adminDemoData.js'
 import '../components/adminListControls.css'
 import './accounts.css'
 
 export default function AdminAccountsPage() {
-  const [accountSearch, setAccountSearch] = useState('')
-  const [roleFilter, setRoleFilter] = useState('')
-  const [statusFilter, setStatusFilter] = useState('')
-  const [permissionSearch, setPermissionSearch] = useState('')
+  const [accountFilters, setAccountFilters] = useState([])
+  const [permissionFilters, setPermissionFilters] = useState([])
   const { items, error, message, clear, restore } = useAdminDemoData(
     'vtc.admin.demo.accounts.v1',
     simulatedAdminData,
   )
   const accounts = items.filter(({ kind }) => kind === 'account')
   const permissions = items.filter(({ kind }) => kind === 'permission')
-  const normalizedAccountSearch = accountSearch.trim().toLocaleLowerCase('fr-FR')
-  const normalizedPermissionSearch = permissionSearch.trim().toLocaleLowerCase('fr-FR')
   const roles = [...new Set(accounts.map(({ role }) => role).filter(Boolean))]
   const statuses = [...new Set(accounts.map(({ status }) => status).filter(Boolean))]
-  const filteredAccounts = accounts.filter((account) => {
-    const matchesSearch = [account.name, account.email]
-      .filter(Boolean)
-      .some((value) => String(value).toLocaleLowerCase('fr-FR').includes(normalizedAccountSearch))
-    return matchesSearch &&
-      (!roleFilter || account.role === roleFilter) &&
-      (!statusFilter || account.status === statusFilter)
-  })
-  const filteredPermissions = permissions.filter((permission) =>
-    [permission.name, permission.code]
-      .filter(Boolean)
-      .some((value) => String(value).toLocaleLowerCase('fr-FR').includes(normalizedPermissionSearch)),
+  const accountFilterFields = [
+    { key: 'name', label: 'Nom', type: 'text', getValue: (account) => account.name },
+    { key: 'email', label: 'E-mail', type: 'text', getValue: (account) => account.email },
+    {
+      key: 'role',
+      label: 'Rôle',
+      type: 'select',
+      options: roles.map((role) => ({ value: role, label: role })),
+      getValue: (account) => account.role,
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      type: 'select',
+      options: statuses.map((status) => ({ value: status, label: status })),
+      getValue: (account) => account.status,
+    },
+  ]
+  const permissionFilterFields = [
+    { key: 'name', label: 'Nom', type: 'text', getValue: (permission) => permission.name },
+    { key: 'code', label: 'Code', type: 'text', getValue: (permission) => permission.code },
+  ]
+  const filteredAccounts = applyAdminFilters(accounts, accountFilters, accountFilterFields)
+  const filteredPermissions = applyAdminFilters(
+    permissions,
+    permissionFilters,
+    permissionFilterFields,
   )
 
   return (
@@ -66,43 +79,11 @@ export default function AdminAccountsPage() {
                 <p className="accounts-empty">Aucun exemple de compte.</p>
               ) : (
                 <>
-                  <div className="admin-list-controls">
-                    <label className="admin-list-control">
-                      <span>Rechercher un compte</span>
-                      <input
-                        type="search"
-                        value={accountSearch}
-                        onChange={(event) => setAccountSearch(event.target.value)}
-                        placeholder="Nom ou adresse e-mail"
-                      />
-                    </label>
-                    <label className="admin-list-control">
-                      <span>Rôle</span>
-                      <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)}>
-                        <option value="">Tous les rôles</option>
-                        {roles.map((role) => <option key={role} value={role}>{role}</option>)}
-                      </select>
-                    </label>
-                    <label className="admin-list-control">
-                      <span>Statut</span>
-                      <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-                        <option value="">Tous les statuts</option>
-                        {statuses.map((status) => <option key={status} value={status}>{status}</option>)}
-                      </select>
-                    </label>
-                    <button
-                      type="button"
-                      className="admin-list-control__reset"
-                      onClick={() => {
-                        setAccountSearch('')
-                        setRoleFilter('')
-                        setStatusFilter('')
-                      }}
-                      disabled={!accountSearch && !roleFilter && !statusFilter}
-                    >
-                      Réinitialiser
-                    </button>
-                  </div>
+                  <AdminFilterBuilder
+                    fields={accountFilterFields}
+                    filters={accountFilters}
+                    onChange={setAccountFilters}
+                  />
                   {filteredAccounts.length === 0 ? (
                     <p className="admin-list-empty" role="status">
                       Aucun compte ne correspond aux filtres.
@@ -153,25 +134,11 @@ export default function AdminAccountsPage() {
                 <p className="accounts-empty">Aucun exemple de permission.</p>
               ) : (
                 <>
-                  <div className="admin-list-controls">
-                    <label className="admin-list-control">
-                      <span>Rechercher une permission</span>
-                      <input
-                        type="search"
-                        value={permissionSearch}
-                        onChange={(event) => setPermissionSearch(event.target.value)}
-                        placeholder="Nom ou code"
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      className="admin-list-control__reset"
-                      onClick={() => setPermissionSearch('')}
-                      disabled={!permissionSearch}
-                    >
-                      Effacer la recherche
-                    </button>
-                  </div>
+                  <AdminFilterBuilder
+                    fields={permissionFilterFields}
+                    filters={permissionFilters}
+                    onChange={setPermissionFilters}
+                  />
                   {filteredPermissions.length === 0 ? (
                     <p className="admin-list-empty" role="status">
                       Aucune permission ne correspond à la recherche.

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { navigateTo } from '../../../routes.jsx'
 import formatAdminDate from '../utils/formatAdminDate.js'
+import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
+import { applyAdminFilters } from '../components/adminFilterUtils.js'
 import '../components/adminListControls.css'
 import { simulatedTransactions } from './transactions.mock.js'
 import './transactions.css'
@@ -143,49 +145,77 @@ export function TransactionsPage({
   error = false,
   isSimulated = true,
 }) {
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('')
-  const [modeFilter, setModeFilter] = useState('')
-  const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState('')
+  const [filters, setFilters] = useState([])
   const [sort, setSort] = useState({ key: 'dateTransaction', direction: 'descending' })
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
 
   const statuses = [...new Set(transactions.map(({ status }) => status).filter(Boolean))]
   const modes = [...new Set(transactions.map(({ paymentMode }) => paymentMode).filter(Boolean))]
-  const dateRangeError = Boolean(startDate && endDate && startDate > endDate)
+  const types = [...new Set(transactions.map(({ typeTransaction }) => typeTransaction).filter(Boolean))]
+  const filterFields = [
+    {
+      key: 'referenceTransaction',
+      label: 'Référence de transaction',
+      type: 'text',
+      getValue: (transaction) => transaction.referenceTransaction,
+    },
+    {
+      key: 'paymentReference',
+      label: 'Référence de paiement',
+      type: 'text',
+      getValue: (transaction) => transaction.paymentReference,
+    },
+    {
+      key: 'typeTransaction',
+      label: 'Type',
+      type: 'select',
+      options: types.map((type) => ({
+        value: type,
+        label: getLabel(type, transactionTypeLabels),
+      })),
+      getValue: (transaction) => transaction.typeTransaction,
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      type: 'select',
+      options: statuses.map((status) => ({
+        value: status,
+        label: getLabel(status, transactionStatusLabels),
+      })),
+      getValue: (transaction) => transaction.status,
+    },
+    {
+      key: 'paymentMode',
+      label: 'Moyen de paiement',
+      type: 'select',
+      options: modes.map((mode) => ({
+        value: mode,
+        label: getLabel(mode, paymentModeLabels),
+      })),
+      getValue: (transaction) => transaction.paymentMode,
+    },
+    {
+      key: 'dateTransaction',
+      label: 'Date de transaction',
+      type: 'date',
+      getValue: (transaction) => transaction.dateTransaction,
+    },
+  ]
+  const startDates = filters
+    .filter((filter) => filter.field === 'dateTransaction' && filter.operator === 'from')
+    .map(({ value }) => value)
+  const endDates = filters
+    .filter((filter) => filter.field === 'dateTransaction' && filter.operator === 'through')
+    .map(({ value }) => value)
+  const dateRangeError = startDates.some((startDate) =>
+    endDates.some((endDate) => startDate > endDate),
+  )
 
-  const filteredTransactions = transactions.filter((transaction) => {
-    const normalizedSearch = search.trim().toLocaleLowerCase('fr-FR')
-    const searchableValues = [
-      transaction.referenceTransaction,
-      transaction.paymentReference,
-      transaction.typeTransaction,
-      transactionTypeLabels[transaction.typeTransaction],
-    ]
-    const matchesSearch = !normalizedSearch || searchableValues
-      .filter(Boolean)
-      .some((value) => String(value).toLocaleLowerCase('fr-FR').includes(normalizedSearch))
-    const matchesStatus = !statusFilter || transaction.status === statusFilter
-    const matchesMode = !modeFilter || transaction.paymentMode === modeFilter
-
-    let matchesDateRange = !dateRangeError
-    if (matchesDateRange && (startDate || endDate)) {
-      const timestamp = new Date(transaction.dateTransaction).getTime()
-      matchesDateRange = Number.isFinite(timestamp)
-
-      if (matchesDateRange && startDate) {
-        matchesDateRange = timestamp >= new Date(`${startDate}T00:00:00`).getTime()
-      }
-
-      if (matchesDateRange && endDate) {
-        matchesDateRange = timestamp <= new Date(`${endDate}T23:59:59.999`).getTime()
-      }
-    }
-
-    return matchesSearch && matchesStatus && matchesMode && matchesDateRange
-  })
+  const filteredTransactions = dateRangeError
+    ? []
+    : applyAdminFilters(transactions, filters, filterFields)
 
   const sortedTransactions = sortTransactions(filteredTransactions, sort)
   const pageCount = Math.max(1, Math.ceil(sortedTransactions.length / pageSize))
@@ -196,8 +226,6 @@ export function TransactionsPage({
   )
   const firstVisible = sortedTransactions.length ? (currentPage - 1) * pageSize + 1 : 0
   const lastVisible = Math.min(currentPage * pageSize, sortedTransactions.length)
-  const hasFilters = Boolean(search || statusFilter || modeFilter || startDate || endDate)
-
   function changeSort(key) {
     setSort((current) => ({
       key,
@@ -205,22 +233,6 @@ export function TransactionsPage({
         ? 'descending'
         : 'ascending',
     }))
-  }
-
-  function clearFilters() {
-    setSearch('')
-    setStatusFilter('')
-    setModeFilter('')
-    setStartDate('')
-    setEndDate('')
-    setPage(1)
-  }
-
-  function updateFilter(setter) {
-    return (event) => {
-      setter(event.target.value)
-      setPage(1)
-    }
   }
 
   return (
@@ -237,70 +249,14 @@ export function TransactionsPage({
       </header>
 
       <section className="transactions-panel" aria-label="Liste des transactions">
-        <div className="admin-list-controls admin-list-controls--transactions">
-          <label className="admin-list-control admin-list-control--search">
-            <span>Rechercher</span>
-            <input
-              type="search"
-              value={search}
-              onChange={updateFilter(setSearch)}
-              placeholder="Référence ou type"
-            />
-          </label>
-
-          <label className="admin-list-control">
-            <span>Statut</span>
-            <select value={statusFilter} onChange={updateFilter(setStatusFilter)}>
-              <option value="">Tous les statuts</option>
-              {statuses.map((status) => (
-                <option key={status} value={status}>
-                  {getLabel(status, transactionStatusLabels)}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="admin-list-control">
-            <span>Moyen de paiement</span>
-            <select value={modeFilter} onChange={updateFilter(setModeFilter)}>
-              <option value="">Tous les moyens</option>
-              {modes.map((mode) => (
-                <option key={mode} value={mode}>
-                  {getLabel(mode, paymentModeLabels)}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="admin-list-control">
-            <span>Date de début</span>
-            <input
-              type="date"
-              value={startDate}
-              max={endDate || undefined}
-              onChange={updateFilter(setStartDate)}
-            />
-          </label>
-
-          <label className="admin-list-control">
-            <span>Date de fin</span>
-            <input
-              type="date"
-              value={endDate}
-              min={startDate || undefined}
-              onChange={updateFilter(setEndDate)}
-            />
-          </label>
-
-          <button
-            type="button"
-            className="admin-list-control__reset"
-            onClick={clearFilters}
-            disabled={!hasFilters}
-          >
-            Réinitialiser
-          </button>
-        </div>
+        <AdminFilterBuilder
+          fields={filterFields}
+          filters={filters}
+          onChange={(nextFilters) => {
+            setFilters(nextFilters)
+            setPage(1)
+          }}
+        />
 
         {dateRangeError && (
           <p className="admin-list-validation" role="alert">

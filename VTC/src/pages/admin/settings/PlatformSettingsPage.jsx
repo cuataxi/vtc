@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import AdminDemoDataTools from '../components/AdminDemoDataTools.jsx'
+import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
+import { applyAdminFilters } from '../components/adminFilterUtils.js'
 import useAdminDemoData from '../hooks/useAdminDemoData.js'
 import { simulatedSettings } from '../mocks/adminDemoData.js'
 import formatAdminDate from '../utils/formatAdminDate.js'
@@ -7,17 +9,22 @@ import '../components/adminListControls.css'
 import './settings.css'
 
 export default function PlatformSettingsPage() {
-  const [search, setSearch] = useState('')
+  const [filters, setFilters] = useState([])
   const { items, error, message, clear, restore } = useAdminDemoData(
     'vtc.admin.demo.settings.v1',
     simulatedSettings,
   )
-  const normalizedSearch = search.trim().toLocaleLowerCase('fr-FR')
-  const filteredSettings = items.filter((setting) =>
-    [setting.key, setting.value, setting.description]
-      .filter(Boolean)
-      .some((value) => String(value).toLocaleLowerCase('fr-FR').includes(normalizedSearch)),
-  )
+  const filterFields = [
+    { key: 'key', label: 'Clé', type: 'text', getValue: (setting) => setting.key },
+    { key: 'value', label: 'Valeur', type: 'text', getValue: (setting) => setting.value },
+    {
+      key: 'description',
+      label: 'Description',
+      type: 'text',
+      getValue: (setting) => setting.description,
+    },
+  ]
+  const filteredSettings = applyAdminFilters(items, filters, filterFields)
 
   return (
     <main className="admin-empty-page admin-settings">
@@ -39,25 +46,11 @@ export default function PlatformSettingsPage() {
         />
 
         {items.length > 0 && (
-          <div className="admin-list-controls">
-            <label className="admin-list-control">
-              <span>Rechercher un paramètre</span>
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Clé, valeur ou description"
-              />
-            </label>
-            <button
-              type="button"
-              className="admin-list-control__reset"
-              onClick={() => setSearch('')}
-              disabled={!search}
-            >
-              Effacer la recherche
-            </button>
-          </div>
+          <AdminFilterBuilder
+            fields={filterFields}
+            filters={filters}
+            onChange={setFilters}
+          />
         )}
 
         {items.length === 0 ? (
