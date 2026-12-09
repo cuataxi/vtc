@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import './adminLayout.css'
 
 const navigationItems = [
+  {label: 'Dashboard', href: '/admin/', icon: 'dashboard'},
   { label: 'Transactions', href: '/admin/transactions', icon: 'transactions' },
   { label: 'Rapports', href: '/admin/reports', icon: 'reports' },
   {
