@@ -85,6 +85,8 @@ export default function AdminDashboardPage({
             <IndicatorCard
               label="Dossiers chauffeurs en attente"
               value={summary.pendingDriverFilesCount}
+              linkLabel="Voir les dossiers"
+              href="/admin/drivers"
             />
           </section>
 
