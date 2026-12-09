@@ -114,6 +114,12 @@
   min-height: 40px;
 }
 
+@media (min-width: 1200px) {
+  .transactions-pagination__actions {
+    margin-right: 234px;
+  }
+}
+
 @media (max-width: 760px) {
   .transactions-pagination {
     align-items: flex-start;

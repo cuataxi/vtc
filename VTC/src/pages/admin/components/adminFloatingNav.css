@@ -1,0 +1,68 @@
+.admin-floating-nav {
+  position: fixed;
+  z-index: 18;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-background);
+  box-shadow: var(--shadow-floating);
+}
+
+.admin-floating-nav__link {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.admin-floating-nav__link:hover {
+  color: var(--color-text);
+  background: var(--color-primary-soft);
+}
+
+.admin-floating-nav__link.active {
+  border-color: rgba(242, 169, 0, 0.3);
+  color: var(--color-text);
+  background: var(--color-primary-soft);
+}
+
+.admin-floating-nav__link:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+.admin-app-shell .admin-page-content {
+  padding-bottom: 84px;
+}
+
+@media (max-width: 650px) {
+  .admin-floating-nav {
+    right: 12px;
+    bottom: 12px;
+    gap: 3px;
+    padding: 5px;
+    border-radius: 15px;
+  }
+
+  .admin-floating-nav__link {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-floating-nav__link {
+    transition: none;
+  }
+}

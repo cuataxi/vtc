@@ -15,7 +15,7 @@ const navigationItems = [
   { label: 'Notifications', href: '/admin/notifications', icon: 'notifications' },
 ]
 
-function NavigationIcon({ name }) {
+export function NavigationIcon({ name }) {
   const commonProps = {
     width: 21,
     height: 21,
