@@ -1,64 +1,194 @@
 /* Tableau de bord de l'administration */
+/* Variables réutilisées : --color-primary, --color-primary-contrast,
+   --color-border, --color-background, --color-surface,
+   --color-text, --color-text-secondary */
 
-.dashboard-indicators {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-  width: 100%;
-  max-width: 1280px;
-  margin: 0 auto 24px;
-}
-
-.dashboard-card {
-  display: grid;
-  align-content: space-between;
-  gap: 12px;
-  padding: 20px;
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: var(--color-background);
-}
-
-.dashboard-card__label {
-  color: var(--color-text-secondary);
-  font-size: 14px;
-}
-
-.dashboard-card__value {
-  color: var(--color-text);
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.dashboard-card .admin-button {
-  justify-self: start;
-}
-
-.dashboard-status-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dashboard-status-grid li {
-  display: grid;
-  gap: 6px;
-  padding: 16px;
-  border-radius: 10px;
-  background: var(--color-surface);
-}
-
-.dashboard-status-grid__label {
-  color: var(--color-text-secondary);
-  font-size: 13px;
-}
-
-.dashboard-status-grid__value {
-  color: var(--color-text);
-  font-size: 22px;
-  font-weight: 700;
-}
+   .dashboard-indicators {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto 24px;
+  }
+  
+  /* ---------- Cartes d'indicateurs ---------- */
+  
+  .dashboard-card {
+    --card-accent: var(--color-text); /* à remplacer par la couleur d'accent de la charte si elle existe */
+  
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 28px 28px 28px 32px;
+    border: 1px solid color-mix(in srgb, var(--card-accent) 14%, var(--color-border));
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--card-accent) 3%, var(--color-background));
+  }
+  
+  /* Barre verticale d'accent, décalée à l'intérieur de la carte */
+  .dashboard-card::before {
+    content: "";
+    position: absolute;
+    top: 28px;
+    bottom: 28px;
+    left: 14px;
+    width: 4px;
+    border-radius: 999px;
+    background: var(--card-accent);
+  }
+  
+  .dashboard-card__label {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  
+  .dashboard-card__value {
+    margin: 0;
+    color: var(--color-text);
+  }
+  
+  /* Bouton toujours en bas de la carte */
+  .dashboard-card .admin-button {
+    margin-top: auto;
+    padding: 12px 22px;
+    border: 1px solid color-mix(in srgb, var(--card-accent) 25%, var(--color-border));
+    border-radius: 999px;
+    background: var(--color-background);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  
+  .dashboard-card .admin-button:hover {
+    border-color: var(--card-accent);
+    background: color-mix(in srgb, var(--card-accent) 8%, var(--color-background));
+  }
+  
+  .dashboard-card .admin-button:focus-visible {
+    outline: 2px solid var(--card-accent);
+    outline-offset: 2px;
+  }
+  
+  /* ---------- Panneaux ---------- */
+  
+  .admin-panel[aria-label="Courses par statut"],
+  .admin-panel[aria-label="Dernières courses"] {
+    padding: 32px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-background);
+  }
+  
+  .admin-panel[aria-label="Courses par statut"] h2,
+  .admin-panel[aria-label="Dernières courses"] h2 {
+    margin: 0 0 24px;
+    color: var(--color-text);
+  }
+  
+  /* ---------- Courses par statut ---------- */
+  
+  .dashboard-status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  .dashboard-status-grid li {
+    display: grid;
+    gap: 8px;
+    padding: 18px 20px;
+    border: 1px solid transparent;
+    border-left: 3px solid var(--color-primary);
+    border-radius: 14px;
+    background: var(--color-surface);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  
+  .dashboard-status-grid li:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+    border-left-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  }
+  
+  .dashboard-status-grid__label {
+    color: var(--color-text-secondary);
+  }
+  
+  .dashboard-status-grid__value {
+    color: var(--color-text);
+  }
+  
+  /* ---------- Tableau des dernières courses ---------- */
+  
+  .admin-panel[aria-label="Dernières courses"] .admin-table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+  }
+  
+  .admin-panel[aria-label="Dernières courses"] .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .admin-panel[aria-label="Dernières courses"] .admin-table thead th {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+    color: var(--color-text-secondary);
+    text-align: left;
+  }
+  
+  .admin-panel[aria-label="Dernières courses"] .admin-table tbody td {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+    vertical-align: middle;
+  }
+  
+  .admin-panel[aria-label="Dernières courses"] .admin-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  
+  .admin-panel[aria-label="Dernières courses"] .admin-table tbody tr:hover td {
+    background: color-mix(in srgb, var(--color-primary) 5%, var(--color-background));
+  }
+  
+  .admin-panel[aria-label="Dernières courses"] .admin-table__main {
+    color: var(--color-text);
+  }
+  
+  /* ---------- Responsive ---------- */
+  
+  @media (max-width: 640px) {
+    .dashboard-indicators {
+      gap: 16px;
+    }
+  
+    .dashboard-card {
+      padding: 20px 20px 20px 28px;
+      border-radius: 16px;
+    }
+  
+    .dashboard-card::before {
+      top: 20px;
+      bottom: 20px;
+    }
+  
+    .admin-panel[aria-label="Courses par statut"],
+    .admin-panel[aria-label="Dernières courses"] {
+      padding: 20px;
+      border-radius: 16px;
+    }
+  
+    .admin-panel[aria-label="Dernières courses"] .admin-table thead th,
+    .admin-panel[aria-label="Dernières courses"] .admin-table tbody td {
+      padding: 14px 16px;
+    }
+  }
