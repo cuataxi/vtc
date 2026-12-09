@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FiEye, FiEyeOff } from 'react-icons/fi';
 
 function Register() {
   const [showPassword, setShowPassword] = useState(false);
@@ -7,6 +8,17 @@ function Register() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
+  const [pfpPreview, setPfpPreview] = useState('');
+  const [pfpName, setPfpName] = useState('');
+
+  const handlePfpChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (pfpPreview) URL.revokeObjectURL(pfpPreview);
+    setPfpPreview(URL.createObjectURL(file));
+    setPfpName(file.name);
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -83,6 +95,65 @@ function Register() {
 
         .auth-register .auth-input {
           height: 47px;
+        }
+
+        .auth-register .auth-pfp-wrap {
+          position: relative;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-height: 47px;
+        }
+
+        .auth-register .auth-pfp-preview {
+          width: 47px;
+          height: 47px;
+          flex: 0 0 47px;
+          display: grid;
+          place-items: center;
+          overflow: hidden;
+          color: #748091;
+          background: #edf1f5;
+          border: 1px solid #d9dde3;
+          border-radius: 50%;
+          font-size: 18px;
+          font-weight: 700;
+        }
+
+        .auth-register .auth-pfp-preview img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+
+        .auth-register .auth-pfp-input {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        .auth-register .auth-pfp-label {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          width: 100%;
+          min-height: 47px;
+          padding: 0 13px;
+          color: #748091;
+          background: #fff;
+          border: 1px solid #d9dde3;
+          border-radius: 9px;
+          font-size: 13px;
+          cursor: pointer;
+        }
+
+        .auth-register .auth-pfp-label strong {
+          color: #293442;
+          font-size: 12px;
+          font-weight: 700;
         }
 
         .auth-register .auth-submit {
@@ -174,6 +245,33 @@ function Register() {
               </p>
 
               <form className="auth-form" onSubmit={handleSubmit}>
+                <div className="auth-field">
+                  <label htmlFor="profile-pfp">Photo de profil</label>
+
+                  <div className="auth-pfp-wrap">
+                    <div className="auth-pfp-preview" aria-hidden="true">
+                      {pfpPreview ? (
+                        <img src={pfpPreview} alt="" />
+                      ) : (
+                        'V'
+                      )}
+                    </div>
+
+                    <label className="auth-pfp-label" htmlFor="register-pfp">
+                      <span>{pfpName || 'Choisir une image'}</span>
+                      <strong>Parcourir</strong>
+                    </label>
+
+                    <input
+                      className="auth-pfp-input"
+                      type="file"
+                      id="register-pfp"
+                      name="profile_picture"
+                      accept="image/*"
+                      onChange={handlePfpChange}
+                    />
+                  </div>
+                </div>
 
                 <div className="auth-field">
                   <label htmlFor="register-name">Nom complet</label>
@@ -204,6 +302,21 @@ function Register() {
                 </div>
 
                 <div className="auth-field">
+                  <label htmlFor="register-phone">Numéro de téléphone</label>
+
+                  <input
+                    className="auth-input"
+                    type="tel"
+                    id="register-phone"
+                    name="phone"
+                    placeholder="+261 XX XX XXX XX"
+                    autoComplete="tel"
+                    required
+                  />
+                </div>
+
+
+                <div className="auth-field">
                   <label htmlFor="register-password">
                     Mot de passe
                   </label>
@@ -231,7 +344,7 @@ function Register() {
                           : 'Afficher le mot de passe'
                       }
                     >
-                      {showPassword ? 'Masquer' : 'Afficher'}
+                      {showPassword ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
@@ -267,7 +380,7 @@ function Register() {
                           : 'Afficher la confirmation'
                       }
                     >
-                      {showConfirmPassword ? 'Masquer' : 'Afficher'}
+                      {showConfirmPassword ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
                     </button>
                   </div>
 

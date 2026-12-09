@@ -274,19 +274,26 @@ const authStyles = `
   }
 
   .auth-input.has-action {
-    padding-right: 76px;
+    padding-right: 48px;
   }
 
   .auth-password-toggle {
     position: absolute;
     right: 10px;
-    padding: 6px;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    padding: 7px;
     color: #748091;
     background: transparent;
     border: 0;
-    font-size: 11px;
-    font-weight: 650;
     cursor: pointer;
+  }
+
+  .auth-password-toggle svg {
+    width: 18px;
+    height: 18px;
   }
 
   .auth-password-toggle:hover {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FiEye, FiEyeOff } from 'react-icons/fi';
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -104,7 +105,7 @@ function Login() {
                           : 'Afficher le mot de passe'
                       }
                     >
-                      {showPassword ? 'Masquer' : 'Afficher'}
+                      {showPassword ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
