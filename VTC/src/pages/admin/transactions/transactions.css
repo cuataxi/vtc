@@ -5,67 +5,80 @@
   box-shadow: none;
 }
 
-.admin-list-controls--transactions {
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  margin-bottom: 18px;
-}
-
 .admin-transactions .transactions-table-scroll {
   overflow-x: auto;
-  border-radius: 12px;
-  background: #fff;
+  border-radius: 10px;
+}
+
+.admin-transactions .transactions-table-scroll:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 3px;
 }
 
 .admin-transactions .transactions-table {
   border-collapse: separate;
-  border-spacing: 0;
+  border-spacing: 0 8px;
 }
 
 .admin-transactions .transactions-table th {
-  padding: 15px 16px;
-  border-bottom: 1px solid #e3e6eb;
-  color: #536071;
-  background: #f3f4f6;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
   font-size: 12px;
   font-weight: 600;
 }
 
-.transactions-sort-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0;
-  border: 0;
-  color: inherit;
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-}
-
-.transactions-sort-button:focus-visible {
-  outline: 2px solid #e99d00;
-  outline-offset: 3px;
-}
-
 .admin-transactions .transactions-table th:first-child {
-  border-top-left-radius: 12px;
+  border-top-left-radius: 8px;
 }
 
 .admin-transactions .transactions-table th:last-child {
-  border-top-right-radius: 12px;
+  border-top-right-radius: 8px;
 }
 
 .admin-transactions .transactions-table td {
-  padding: 17px 16px;
-  border-bottom: 1px solid #eceef1;
+  padding: 13px 14px;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+  transition: background-color 120ms ease;
 }
 
-.admin-transactions .transactions-table tbody tr:hover {
-  background: #fff8e8;
+.admin-transactions .transactions-table td:first-child {
+  border-left: 1px solid var(--color-border);
+  border-radius: 8px 0 0 8px;
 }
 
-.admin-transactions .transactions-table tbody tr:last-child td {
-  border-bottom: 0;
+.admin-transactions .transactions-table td:last-child {
+  border-right: 1px solid var(--color-border);
+  border-radius: 0 8px 8px 0;
+}
+
+.admin-transactions .transactions-table tbody tr:hover td {
+  background: var(--color-primary-soft);
+}
+
+.admin-transactions .transaction-link,
+.admin-transactions .transaction-back {
+  border: 1px solid var(--color-primary-dark);
+  color: var(--color-text);
+  background: var(--color-primary);
+}
+
+.admin-transactions .transaction-link:hover {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-dark);
+}
+
+.admin-transactions .transaction-back {
+  border-color: var(--color-border);
+  background: var(--color-background);
+}
+
+.admin-transactions .transaction-back:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .transactions-pagination,
@@ -106,13 +119,27 @@
   min-height: 40px;
 }
 
+@media (min-width: 1200px) {
+  .transactions-pagination__actions {
+    margin-right: 234px;
+  }
+}
+
 @media (max-width: 760px) {
   .transactions-pagination {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .admin-transactions .transactions-table td {
+  .admin-transactions .transactions-table tbody tr:hover {
+    background: var(--color-primary-soft);
+  }
+
+  .admin-transactions .transactions-table tbody td,
+  .admin-transactions .transactions-table tbody tr:hover td {
+    padding: 0;
     border: 0;
+    background: transparent;
+    white-space: normal;
   }
 }

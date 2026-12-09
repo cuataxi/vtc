@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import './adminLayout.css'
 
 const navigationItems = [
-  {label: 'Dashboard', href: '/admin/', icon: 'dashboard'},
-  {label: 'Chauffeur', href: '/admin/drivers/', icon: 'dashboard'},
-  {label: 'Client', href: '/admin/clients/', icon: 'dashboard'},
+
+  { label: 'Dashboard', href: '/admin', icon: 'dashboard' },
+  { label: 'Chauffeur', href: '/admin/drivers', icon: 'drivers' },
+  { label: 'Client', href: '/admin/clients', icon: 'clients' },
   { label: 'Transactions', href: '/admin/transactions', icon: 'transactions' },
   { label: 'Rapports', href: '/admin/reports', icon: 'reports' },
   {
@@ -15,7 +16,7 @@ const navigationItems = [
   { label: 'Notifications', href: '/admin/notifications', icon: 'notifications' },
 ]
 
-function NavigationIcon({ name }) {
+export function NavigationIcon({ name }) {
   const commonProps = {
     width: 21,
     height: 21,
@@ -26,6 +27,35 @@ function NavigationIcon({ name }) {
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
     'aria-hidden': true,
+  }
+
+  if (name === 'dashboard') {
+    return (
+      <svg {...commonProps}>
+        <rect x="3" y="3" width="8" height="8" rx="1.5" />
+        <rect x="13" y="3" width="8" height="5" rx="1.5" />
+        <rect x="13" y="10" width="8" height="11" rx="1.5" />
+        <rect x="3" y="13" width="8" height="8" rx="1.5" />
+      </svg>
+    )
+  }
+
+  if (name === 'drivers') {
+    return (
+      <svg {...commonProps}>
+        <path d="m5 16 1.4-5.8a2 2 0 0 1 1.9-1.5h7.4a2 2 0 0 1 1.9 1.5L19 16v3H5v-3Z" />
+        <path d="M5.5 13h13M7 16h.01M17 16h.01" />
+      </svg>
+    )
+  }
+
+  if (name === 'clients') {
+    return (
+      <svg {...commonProps}>
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5 20a7 7 0 0 1 14 0" />
+      </svg>
+    )
   }
 
   if (name === 'transactions') {
@@ -49,7 +79,7 @@ function NavigationIcon({ name }) {
     return (
       <svg {...commonProps}>
         <circle cx="12" cy="12" r="3" />
-        <path d="m19.4 15 .1.1 1.1.9-1.1 1.9-1.4-.5a8 8 0 0 1-1.4.8l-.3 1.5h-2.2l-.3-1.5a8 8 0 0 1-1.4-.8l-1.4.5-1.1-1.9 1.1-.9a7 7 0 0 1 0-1.6l-1.1-.9 1.1-1.9 1.4.5a8 8 0 0 1 1.4-.8l.3-1.5h2.2l.3 1.5a8 8 0 0 1 1.4.8l1.4-.5 1.1 1.9-1.1.9a7 7 0 0 1 0 1.6Z" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33h-.08a1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82v-.08a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1v-.08a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
       </svg>
     )
   }
@@ -158,8 +188,8 @@ export default function Sidebar({
       >
         <a
           className="admin-brand"
-          href="/admin/transactions"
-          onClick={(event) => onNavigate(event, '/admin/transactions')}
+          href="/admin"
+          onClick={(event) => onNavigate(event, '/admin')}
         >
           <BrandCar />
           <span>VTC</span>
@@ -167,9 +197,9 @@ export default function Sidebar({
 
         <nav className="admin-sidebar-navigation" aria-label="Administration">
           {navigationItems.map(({ label, href, icon }) => {
-            const isActive =
-              pathname === href ||
-              (href === '/admin/transactions' && pathname.startsWith(`${href}/`))
+            const isActive = href === '/admin'
+              ? pathname === '/admin' || pathname === '/admin/'
+              : pathname === href || pathname.startsWith(`${href}/`)
 
             return (
               <a
@@ -187,17 +217,6 @@ export default function Sidebar({
         </nav>
 
         <div className="admin-sidebar-bottom">
-          <a
-            className={`admin-sidebar-settings__link${pathname === '/admin/settings' ? ' active' : ''}`}
-            href="/admin/settings"
-            aria-label="Paramètres"
-            aria-current={pathname === '/admin/settings' ? 'page' : undefined}
-            title="Paramètres"
-            onClick={(event) => onNavigate(event, '/admin/settings')}
-          >
-            <NavigationIcon name="settings" />
-          </a>
-
           <div className="admin-sidebar-profile" ref={profileRef}>
             <button
               ref={profileButtonRef}

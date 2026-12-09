@@ -120,32 +120,73 @@
   overflow-x: auto;
 }
 
+.admin-table-scroll:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 3px;
+}
+
+.admin-result-count {
+  margin: 0 0 12px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
 .admin-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 8px;
   font-size: 14px;
 }
 
 .admin-table th,
 .admin-table td {
-  padding: 16px 14px;
-  border-bottom: 1px solid var(--color-border);
+  padding: 13px 14px;
   text-align: left;
   white-space: nowrap;
 }
 
 .admin-table th {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
   color: var(--color-text-secondary);
+  background: var(--color-surface);
   font-size: 12px;
   font-weight: 600;
 }
 
-.admin-table tbody tr:hover {
-  background: #fffdf6;
+.admin-table th:first-child {
+  border-top-left-radius: 8px;
 }
 
-.admin-table tbody tr:last-child td {
-  border-bottom: 0;
+.admin-table th:last-child {
+  border-top-right-radius: 8px;
+}
+
+.admin-table td {
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+  transition: background-color 120ms ease;
+}
+
+.admin-table td:first-child {
+  border-left: 1px solid var(--color-border);
+  border-radius: 8px 0 0 8px;
+}
+
+.admin-table td:last-child {
+  border-right: 1px solid var(--color-border);
+  border-radius: 0 8px 8px 0;
+}
+
+.admin-table tbody tr:hover td {
+  background: var(--color-primary-soft);
+}
+
+.admin-table td .admin-button {
+  min-height: 38px;
+  padding: 6px 12px;
 }
 
 .admin-table__main,
@@ -200,10 +241,10 @@
   justify-content: center;
   gap: 8px;
   padding: 8px 16px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-primary-dark);
   border-radius: var(--radius-button);
   color: var(--color-text);
-  background: var(--color-background);
+  background: var(--color-primary);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -211,6 +252,16 @@
 }
 
 .admin-button:hover {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-dark);
+}
+
+.admin-button--secondary {
+  border-color: var(--color-border);
+  background: var(--color-background);
+}
+
+.admin-button--secondary:hover {
   border-color: var(--color-primary);
   background: var(--color-primary-soft);
 }

@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import AdminDemoDataTools from '../components/AdminDemoDataTools.jsx'
+import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
+import { applyAdminFilters } from '../components/adminFilterUtils.js'
 import useAdminDemoData from '../hooks/useAdminDemoData.js'
 import { simulatedNotifications } from '../mocks/adminDemoData.js'
 import formatAdminDate from '../utils/formatAdminDate.js'
@@ -44,36 +46,42 @@ function StatusBadge({ status, label, prefix }) {
   )
 }
 
-export default function AdminNotificationsPage() {
-  const [search, setSearch] = useState('')
-  const [deliveryFilter, setDeliveryFilter] = useState('')
-  const [readFilter, setReadFilter] = useState('')
+export default function AdminNotificationsPage({ isFloatingPanel = false }) {
+  const PageContainer = isFloatingPanel ? 'div' : 'main'
+  const [filters, setFilters] = useState([])
   const { items, error, message, clear, restore } = useAdminDemoData(
     'vtc.admin.demo.notifications.v1',
     simulatedNotifications,
   )
 
   const statuses = [...new Set(items.map(getDeliveryStatus).filter(Boolean))]
-  const normalizedSearch = search.trim().toLocaleLowerCase('fr-FR')
-  const filteredNotifications = items
-    .filter((notification) => {
-      const searchableValues = [
-        notification.title,
-        notification.message,
-        notification.type,
-        notification.channel,
-      ]
-      const matchesSearch = !normalizedSearch || searchableValues
-        .filter(Boolean)
-        .some((value) => String(value).toLocaleLowerCase('fr-FR').includes(normalizedSearch))
-      const matchesDelivery = !deliveryFilter || getDeliveryStatus(notification) === deliveryFilter
-      const readState = getReadState(notification)
-      const matchesRead = !readFilter ||
-        (readFilter === 'LUE' && readState === 'LUE') ||
-        (readFilter === 'NON_LUE' && readState === 'NON_LUE')
-
-      return matchesSearch && matchesDelivery && matchesRead
-    })
+  const filterFields = [
+    { key: 'title', label: 'Titre', type: 'text', getValue: (item) => item.title },
+    { key: 'message', label: 'Contenu', type: 'text', getValue: (item) => item.message },
+    { key: 'type', label: 'Type', type: 'text', getValue: (item) => item.type },
+    { key: 'channel', label: 'Canal', type: 'text', getValue: (item) => item.channel },
+    {
+      key: 'deliveryStatus',
+      label: 'État d’envoi',
+      type: 'select',
+      options: statuses.map((status) => ({
+        value: status,
+        label: notificationStatusLabels[status] ?? status,
+      })),
+      getValue: getDeliveryStatus,
+    },
+    {
+      key: 'readState',
+      label: 'Lecture',
+      type: 'select',
+      options: [
+        { value: 'LUE', label: 'Lue' },
+        { value: 'NON_LUE', label: 'Non lue' },
+      ],
+      getValue: getReadState,
+    },
+  ]
+  const filteredNotifications = applyAdminFilters(items, filters, filterFields)
     .sort((left, right) => {
       const leftTime = Date.parse(left.createdAt)
       const rightTime = Date.parse(right.createdAt)
@@ -84,16 +92,8 @@ export default function AdminNotificationsPage() {
       return rightTime - leftTime
     })
 
-  const hasFilters = Boolean(search || deliveryFilter || readFilter)
-
-  function clearFilters() {
-    setSearch('')
-    setDeliveryFilter('')
-    setReadFilter('')
-  }
-
   return (
-    <main className="admin-empty-page admin-notifications">
+    <PageContainer className="admin-empty-page admin-notifications">
       <header className="admin-empty-page__header">
         <p className="admin-empty-page__eyebrow">Administration</p>
         <h1>Notifications administratives</h1>
@@ -112,47 +112,11 @@ export default function AdminNotificationsPage() {
         />
 
         {items.length > 0 && (
-          <div className="admin-list-controls">
-            <label className="admin-list-control">
-              <span>Rechercher une notification</span>
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Titre, contenu, type ou canal"
-              />
-            </label>
-            <label className="admin-list-control">
-              <span>État d’envoi</span>
-              <select
-                value={deliveryFilter}
-                onChange={(event) => setDeliveryFilter(event.target.value)}
-              >
-                <option value="">Tous les états</option>
-                {statuses.map((status) => (
-                  <option key={status} value={status}>
-                    {notificationStatusLabels[status] ?? status}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="admin-list-control">
-              <span>Lecture</span>
-              <select value={readFilter} onChange={(event) => setReadFilter(event.target.value)}>
-                <option value="">Tous les états de lecture</option>
-                <option value="LUE">Lues</option>
-                <option value="NON_LUE">Non lues</option>
-              </select>
-            </label>
-            <button
-              type="button"
-              className="admin-list-control__reset"
-              onClick={clearFilters}
-              disabled={!hasFilters}
-            >
-              Réinitialiser
-            </button>
-          </div>
+          <AdminFilterBuilder
+            fields={filterFields}
+            filters={filters}
+            onChange={setFilters}
+          />
         )}
 
         {items.length === 0 ? (
@@ -216,6 +180,6 @@ export default function AdminNotificationsPage() {
           </>
         )}
       </div>
-    </main>
+    </PageContainer>
   )
 }

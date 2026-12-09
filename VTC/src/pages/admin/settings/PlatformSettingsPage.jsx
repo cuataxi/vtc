@@ -1,26 +1,49 @@
 import { useState } from 'react'
 import AdminDemoDataTools from '../components/AdminDemoDataTools.jsx'
+import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
+import AdminSortableHeader from '../components/AdminSortableHeader.jsx'
+import { applyAdminFilters } from '../components/adminFilterUtils.js'
+import { toAdminSortTimestamp } from '../components/adminSortUtils.js'
+import useAdminSorting from '../components/useAdminSorting.js'
 import useAdminDemoData from '../hooks/useAdminDemoData.js'
 import { simulatedSettings } from '../mocks/adminDemoData.js'
 import formatAdminDate from '../utils/formatAdminDate.js'
 import '../components/adminListControls.css'
 import './settings.css'
 
-export default function PlatformSettingsPage() {
-  const [search, setSearch] = useState('')
+function getSettingSortValue(setting, key) {
+  if (key === 'key') return setting.key
+  if (key === 'value') return setting.value
+  if (key === 'description') return setting.description
+  if (key === 'modifiedAt') return toAdminSortTimestamp(setting.modifiedAt)
+  return null
+}
+
+export default function PlatformSettingsPage({ isFloatingPanel = false }) {
+  const PageContainer = isFloatingPanel ? 'div' : 'main'
+  const [filters, setFilters] = useState([])
   const { items, error, message, clear, restore } = useAdminDemoData(
     'vtc.admin.demo.settings.v1',
     simulatedSettings,
   )
-  const normalizedSearch = search.trim().toLocaleLowerCase('fr-FR')
-  const filteredSettings = items.filter((setting) =>
-    [setting.key, setting.value, setting.description]
-      .filter(Boolean)
-      .some((value) => String(value).toLocaleLowerCase('fr-FR').includes(normalizedSearch)),
+  const filterFields = [
+    { key: 'key', label: 'Clé', type: 'text', getValue: (setting) => setting.key },
+    { key: 'value', label: 'Valeur', type: 'text', getValue: (setting) => setting.value },
+    {
+      key: 'description',
+      label: 'Description',
+      type: 'text',
+      getValue: (setting) => setting.description,
+    },
+  ]
+  const filteredSettings = applyAdminFilters(items, filters, filterFields)
+  const { sort, sortedRows: sortedSettings, onSort } = useAdminSorting(
+    filteredSettings,
+    getSettingSortValue,
   )
 
   return (
-    <main className="admin-empty-page admin-settings">
+    <PageContainer className="admin-empty-page admin-settings">
       <header className="admin-empty-page__header">
         <p className="admin-empty-page__eyebrow">Administration</p>
         <h1>Paramètres de la plateforme</h1>
@@ -39,25 +62,11 @@ export default function PlatformSettingsPage() {
         />
 
         {items.length > 0 && (
-          <div className="admin-list-controls">
-            <label className="admin-list-control">
-              <span>Rechercher un paramètre</span>
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Clé, valeur ou description"
-              />
-            </label>
-            <button
-              type="button"
-              className="admin-list-control__reset"
-              onClick={() => setSearch('')}
-              disabled={!search}
-            >
-              Effacer la recherche
-            </button>
-          </div>
+          <AdminFilterBuilder
+            fields={filterFields}
+            filters={filters}
+            onChange={setFilters}
+          />
         )}
 
         {items.length === 0 ? (
@@ -73,19 +82,34 @@ export default function PlatformSettingsPage() {
             <p className="admin-list-count" aria-live="polite">
               {filteredSettings.length} paramètre{filteredSettings.length > 1 ? 's' : ''}
             </p>
-            <div className="settings-list">
+            <div
+              className="settings-list"
+              role="region"
+              aria-label="Tableau des paramètres"
+              tabIndex={0}
+            >
               <table className="settings-table">
                 <caption className="visually-hidden">Paramètres de démonstration</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Clé</th>
-                    <th scope="col">Valeur</th>
-                    <th scope="col">Description</th>
-                    <th scope="col">Modifié le</th>
+                    <AdminSortableHeader label="Clé" sortKey="key" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader label="Valeur" sortKey="value" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader
+                      label="Description"
+                      sortKey="description"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <AdminSortableHeader
+                      label="Modifié le"
+                      sortKey="modifiedAt"
+                      sort={sort}
+                      onSort={onSort}
+                    />
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredSettings.map((setting) => (
+                  {sortedSettings.map((setting) => (
                     <tr key={setting.id}>
                       <td className="settings-key">{setting.key}</td>
                       <td className="settings-value">{setting.value}</td>
@@ -99,6 +123,6 @@ export default function PlatformSettingsPage() {
           </>
         )}
       </div>
-    </main>
+    </PageContainer>
   )
 }

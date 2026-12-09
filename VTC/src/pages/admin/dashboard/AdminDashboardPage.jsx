@@ -1,11 +1,22 @@
 import { navigateTo } from '../../../routes.jsx'
 import AdminPageHeader from '../components/AdminPageHeader.jsx'
+import AdminSortableHeader from '../components/AdminSortableHeader.jsx'
 import AdminStateMessage from '../components/AdminStateMessage.jsx'
 import AdminStatusBadge from '../components/AdminStatusBadge.jsx'
 import { formatDate, formatNumber } from '../components/adminFormat.js'
+import { toAdminSortTimestamp } from '../components/adminSortUtils.js'
 import { rideStatusLabels } from '../components/statusLabels.js'
+import useAdminSorting from '../components/useAdminSorting.js'
 import { simulatedDashboardSummary } from './dashboard.mock.js'
 import './dashboard.css'
+
+function getRideSortValue(ride, key) {
+  if (key === 'reference') return ride.reference
+  if (key === 'trajet') return `${ride.adresseDepart} ${ride.adresseDestination}`
+  if (key === 'date') return toAdminSortTimestamp(ride.dateCreation)
+  if (key === 'statut') return rideStatusLabels[ride.statut] ?? ride.statut
+  return null
+}
 
 function IndicatorCard({ label, value, linkLabel, href }) {
   return (
@@ -26,9 +37,16 @@ export default function AdminDashboardPage({
   loading = false,
   error = false,
   isSimulated = true,
+  isFloatingPanel = false,
 }) {
+  const PageContainer = isFloatingPanel ? 'div' : 'main'
+  const { sort, sortedRows: sortedRides, onSort } = useAdminSorting(
+    summary?.recentRides ?? [],
+    getRideSortValue,
+  )
+
   return (
-    <main className="admin-management">
+    <PageContainer className="admin-management">
       <AdminPageHeader
         title="Tableau de bord"
         description="Vue d’ensemble de l’activité de la plateforme."
@@ -92,18 +110,23 @@ export default function AdminDashboardPage({
             {summary.recentRides.length === 0 ? (
               <AdminStateMessage>Aucune course récente.</AdminStateMessage>
             ) : (
-              <div className="admin-table-scroll">
+              <div
+                className="admin-table-scroll"
+                role="region"
+                aria-label="Tableau des dernières courses"
+                tabIndex={0}
+              >
                 <table className="admin-table">
                   <thead>
                     <tr>
-                      <th scope="col">Référence</th>
-                      <th scope="col">Trajet</th>
-                      <th scope="col">Date</th>
-                      <th scope="col">Statut</th>
+                      <AdminSortableHeader label="Référence" sortKey="reference" sort={sort} onSort={onSort} />
+                      <AdminSortableHeader label="Trajet" sortKey="trajet" sort={sort} onSort={onSort} />
+                      <AdminSortableHeader label="Date" sortKey="date" sort={sort} onSort={onSort} />
+                      <AdminSortableHeader label="Statut" sortKey="statut" sort={sort} onSort={onSort} />
                     </tr>
                   </thead>
                   <tbody>
-                    {summary.recentRides.map((ride) => (
+                    {sortedRides.map((ride) => (
                       <tr key={ride.id}>
                         <td>
                           <span className="admin-table__main">{ride.reference}</span>
@@ -124,6 +147,6 @@ export default function AdminDashboardPage({
           </section>
         </>
       )}
-    </main>
+    </PageContainer>
   )
 }

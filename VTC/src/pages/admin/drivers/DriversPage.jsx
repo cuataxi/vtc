@@ -2,16 +2,20 @@ import { useState } from 'react'
 import { navigateTo } from '../../../routes.jsx'
 import AdminBackButton from '../components/AdminBackButton.jsx'
 import AdminDetailList from '../components/AdminDetailList.jsx'
-import AdminFilters from '../components/AdminFilters.jsx'
+import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
 import AdminPageHeader from '../components/AdminPageHeader.jsx'
+import AdminSortableHeader from '../components/AdminSortableHeader.jsx'
 import AdminStateMessage from '../components/AdminStateMessage.jsx'
 import AdminStatusBadge from '../components/AdminStatusBadge.jsx'
+import { applyAdminFilters } from '../components/adminFilterUtils.js'
 import {
   formatDate,
   formatFullName,
   formatNumber,
   formatYesNo,
 } from '../components/adminFormat.js'
+import { toAdminSortNumber, toAdminSortTimestamp } from '../components/adminSortUtils.js'
+import useAdminSorting from '../components/useAdminSorting.js'
 import {
   accountStatusLabels,
   documentStatusLabels,
@@ -21,28 +25,83 @@ import {
 } from '../components/statusLabels.js'
 import { simulatedDrivers } from './drivers.mock.js'
 
+function getDriverSortValue(driver, key) {
+  if (key === 'chauffeur') return formatFullName(driver)
+  if (key === 'telephone') return driver.telephone
+  if (key === 'compte') return accountStatusLabels[driver.statutCompte] ?? driver.statutCompte
+  if (key === 'verification') {
+    const status = driver.profil.statutVerification
+    return verificationStatusLabels[status] ?? status
+  }
+  if (key === 'vehicules') return toAdminSortNumber(driver.vehicles.length)
+  if (key === 'note') return toAdminSortNumber(driver.profil.noteMoyenne)
+  if (key === 'courses') return toAdminSortNumber(driver.profil.nombreCourses)
+  return null
+}
+
+function getDocumentSortValue(document, key) {
+  if (key === 'document') return document.typeDocument
+  if (key === 'concerne') return document.subject
+  if (key === 'depot') return toAdminSortTimestamp(document.dateDepot)
+  if (key === 'expiration') return toAdminSortTimestamp(document.dateExpiration)
+  if (key === 'statut') {
+    return documentStatusLabels[document.statutVerification] ?? document.statutVerification
+  }
+  if (key === 'motif') return document.motifRefus
+  return null
+}
+
+function getVehicleSortValue(vehicle, key) {
+  if (key === 'vehicule') {
+    return `${vehicle.marque} ${vehicle.modele} ${vehicle.immatriculation}`
+  }
+  if (key === 'categorie') return vehicle.categorie
+  if (key === 'places') return toAdminSortNumber(vehicle.nombrePlaces)
+  if (key === 'annee') return toAdminSortNumber(vehicle.annee)
+  if (key === 'couleur') return vehicle.couleur
+  if (key === 'statut') {
+    return vehicleStatusLabels[vehicle.statutValidation] ?? vehicle.statutValidation
+  }
+  return null
+}
+
 export function DriversPage({
   drivers = simulatedDrivers,
   loading = false,
   error = false,
   isSimulated = true,
 }) {
-  const [search, setSearch] = useState('')
-  const [accountFilter, setAccountFilter] = useState('')
-  const [verificationFilter, setVerificationFilter] = useState('')
-  const normalizedSearch = search.trim().toLocaleLowerCase('fr-FR')
-
-  const filteredDrivers = drivers.filter((driver) => {
-    const matchesSearch = [driver.nom, driver.prenom, driver.email, driver.telephone]
-      .filter(Boolean)
-      .some((value) => value.toLocaleLowerCase('fr-FR').includes(normalizedSearch))
-
-    return (
-      matchesSearch &&
-      (!accountFilter || driver.statutCompte === accountFilter) &&
-      (!verificationFilter || driver.profil.statutVerification === verificationFilter)
-    )
-  })
+  const [filters, setFilters] = useState([])
+  const filterFields = [
+    { key: 'nom', label: 'Nom', type: 'text', getValue: (driver) => driver.nom },
+    { key: 'prenom', label: 'Prénom', type: 'text', getValue: (driver) => driver.prenom },
+    { key: 'email', label: 'E-mail', type: 'text', getValue: (driver) => driver.email },
+    {
+      key: 'telephone',
+      label: 'Téléphone',
+      type: 'text',
+      getValue: (driver) => driver.telephone,
+    },
+    {
+      key: 'statutCompte',
+      label: 'Statut du compte',
+      type: 'select',
+      options: toFilterOptions(accountStatusLabels),
+      getValue: (driver) => driver.statutCompte,
+    },
+    {
+      key: 'statutVerification',
+      label: 'Vérification du profil',
+      type: 'select',
+      options: toFilterOptions(verificationStatusLabels),
+      getValue: (driver) => driver.profil.statutVerification,
+    },
+  ]
+  const filteredDrivers = applyAdminFilters(drivers, filters, filterFields)
+  const { sort, sortedRows: sortedDrivers, onSort } = useAdminSorting(
+    filteredDrivers,
+    getDriverSortValue,
+  )
 
   return (
     <main className="admin-management">
@@ -53,26 +112,10 @@ export function DriversPage({
       />
 
       <section className="admin-panel" aria-label="Liste des chauffeurs">
-        <AdminFilters
-          search={search}
-          onSearchChange={setSearch}
-          searchPlaceholder="Nom, e-mail ou téléphone"
-          filters={[
-            {
-              label: 'Statut du compte',
-              value: accountFilter,
-              onChange: setAccountFilter,
-              options: toFilterOptions(accountStatusLabels),
-              allLabel: 'Tous les statuts',
-            },
-            {
-              label: 'Vérification du profil',
-              value: verificationFilter,
-              onChange: setVerificationFilter,
-              options: toFilterOptions(verificationStatusLabels),
-              allLabel: 'Toutes les vérifications',
-            },
-          ]}
+        <AdminFilterBuilder
+          fields={filterFields}
+          filters={filters}
+          onChange={setFilters}
         />
 
         {loading ? (
@@ -82,58 +125,92 @@ export function DriversPage({
             Une erreur est survenue. Veuillez réessayer.
           </AdminStateMessage>
         ) : filteredDrivers.length === 0 ? (
-          <AdminStateMessage>Aucun résultat à afficher.</AdminStateMessage>
+          <AdminStateMessage>
+            {drivers.length === 0
+              ? 'Aucun chauffeur à afficher.'
+              : 'Aucun chauffeur ne correspond aux filtres.'}
+          </AdminStateMessage>
         ) : (
-          <div className="admin-table-scroll">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th scope="col">Chauffeur</th>
-                  <th scope="col">Téléphone</th>
-                  <th scope="col">Compte</th>
-                  <th scope="col">Vérification</th>
-                  <th scope="col">Véhicules</th>
-                  <th scope="col">Note moyenne</th>
-                  <th scope="col">Courses</th>
-                  <th scope="col">
-                    <span className="visually-hidden">Fiche</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredDrivers.map((driver) => (
-                  <tr key={driver.id}>
-                    <td>
-                      <span className="admin-table__main">{formatFullName(driver)}</span>
-                      <span className="admin-table__sub">{driver.email ?? 'E-mail non renseigné'}</span>
-                    </td>
-                    <td>{driver.telephone}</td>
-                    <td>
-                      <AdminStatusBadge status={driver.statutCompte} labels={accountStatusLabels} />
-                    </td>
-                    <td>
-                      <AdminStatusBadge
-                        status={driver.profil.statutVerification}
-                        labels={verificationStatusLabels}
-                      />
-                    </td>
-                    <td>{driver.vehicles.length}</td>
-                    <td>{formatNumber(driver.profil.noteMoyenne)}</td>
-                    <td>{driver.profil.nombreCourses}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="admin-button"
-                        onClick={() => navigateTo(`/admin/drivers/${driver.id}`)}
-                      >
-                        Voir la fiche
-                      </button>
-                    </td>
+          <>
+            <p className="admin-result-count" aria-live="polite">
+              {filteredDrivers.length} chauffeur{filteredDrivers.length > 1 ? 's' : ''}
+            </p>
+            <div
+              className="admin-table-scroll"
+              role="region"
+              aria-label="Tableau des chauffeurs"
+              tabIndex={0}
+            >
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <AdminSortableHeader label="Chauffeur" sortKey="chauffeur" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader label="Téléphone" sortKey="telephone" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader label="Compte" sortKey="compte" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader
+                      label="Vérification"
+                      sortKey="verification"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <AdminSortableHeader label="Véhicules" sortKey="vehicules" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader label="Note moyenne" sortKey="note" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader label="Courses" sortKey="courses" sort={sort} onSort={onSort} />
+                    <th scope="col">
+                      <span className="visually-hidden">Fiche</span>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {sortedDrivers.map((driver) => (
+                    <tr key={driver.id}>
+                      <td>
+                        <span className="admin-table__main">{formatFullName(driver)}</span>
+                        <span className="admin-table__sub">{driver.email ?? 'E-mail non renseigné'}</span>
+                      </td>
+                      <td>{driver.telephone}</td>
+                      <td>
+                        <AdminStatusBadge status={driver.statutCompte} labels={accountStatusLabels} />
+                      </td>
+                      <td>
+                        <AdminStatusBadge
+                          status={driver.profil.statutVerification}
+                          labels={verificationStatusLabels}
+                        />
+                      </td>
+                      <td>
+                        {driver.vehicles.length === 0 ? (
+                          <span className="admin-table__sub">Aucun véhicule enregistré</span>
+                        ) : (
+                          driver.vehicles.map((vehicle) => (
+                            <div key={vehicle.id}>
+                              <span className="admin-table__main">
+                                {vehicle.marque} {vehicle.modele}
+                              </span>
+                              <span className="admin-table__sub">
+                                {vehicle.immatriculation || 'Immatriculation non renseignée'}
+                              </span>
+                            </div>
+                          ))
+                        )}
+                      </td>
+                      <td>{formatNumber(driver.profil.noteMoyenne)}</td>
+                      <td>{driver.profil.nombreCourses}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="admin-button"
+                          onClick={() => navigateTo(`/admin/drivers/${driver.id}`)}
+                        >
+                          Voir la fiche
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </main>
@@ -141,25 +218,45 @@ export function DriversPage({
 }
 
 function DocumentsTable({ documents }) {
+  const { sort, sortedRows: sortedDocuments, onSort } = useAdminSorting(
+    documents,
+    getDocumentSortValue,
+  )
+
   if (documents.length === 0) {
     return <AdminStateMessage>Aucun document déposé.</AdminStateMessage>
   }
 
   return (
-    <div className="admin-table-scroll">
+    <div
+      className="admin-table-scroll"
+      role="region"
+      aria-label="Tableau des documents du chauffeur et de ses véhicules"
+      tabIndex={0}
+    >
       <table className="admin-table">
         <thead>
           <tr>
-            <th scope="col">Document</th>
-            <th scope="col">Concerne</th>
-            <th scope="col">Dépôt</th>
-            <th scope="col">Expiration</th>
-            <th scope="col">Statut</th>
-            <th scope="col">Motif de refus</th>
+              <AdminSortableHeader label="Document" sortKey="document" sort={sort} onSort={onSort} />
+              <AdminSortableHeader label="Concerne" sortKey="concerne" sort={sort} onSort={onSort} />
+              <AdminSortableHeader label="Dépôt" sortKey="depot" sort={sort} onSort={onSort} />
+              <AdminSortableHeader
+                label="Expiration"
+                sortKey="expiration"
+                sort={sort}
+                onSort={onSort}
+              />
+              <AdminSortableHeader label="Statut" sortKey="statut" sort={sort} onSort={onSort} />
+              <AdminSortableHeader
+                label="Motif de refus"
+                sortKey="motif"
+                sort={sort}
+                onSort={onSort}
+              />
           </tr>
         </thead>
         <tbody>
-          {documents.map((document) => (
+          {sortedDocuments.map((document) => (
             <tr key={document.id}>
               <td>{document.typeDocument}</td>
               <td>{document.subject}</td>
@@ -201,6 +298,10 @@ export function DriverDetailsPage({
         ),
       ]
     : []
+  const { sort: vehicleSort, sortedRows: sortedVehicles, onSort: onVehicleSort } = useAdminSorting(
+    driver?.vehicles ?? [],
+    getVehicleSortValue,
+  )
 
   return (
     <main className="admin-management">
@@ -274,20 +375,35 @@ export function DriverDetailsPage({
             {driver.vehicles.length === 0 ? (
               <AdminStateMessage>Aucun véhicule enregistré.</AdminStateMessage>
             ) : (
-              <div className="admin-table-scroll">
+              <div
+                className="admin-table-scroll"
+                role="region"
+                aria-label="Tableau des véhicules du chauffeur"
+                tabIndex={0}
+              >
                 <table className="admin-table">
                   <thead>
                     <tr>
-                      <th scope="col">Véhicule</th>
-                      <th scope="col">Catégorie</th>
-                      <th scope="col">Places</th>
-                      <th scope="col">Année</th>
-                      <th scope="col">Couleur</th>
-                      <th scope="col">Statut</th>
+                      <AdminSortableHeader
+                        label="Véhicule"
+                        sortKey="vehicule"
+                        sort={vehicleSort}
+                        onSort={onVehicleSort}
+                      />
+                      <AdminSortableHeader
+                        label="Catégorie"
+                        sortKey="categorie"
+                        sort={vehicleSort}
+                        onSort={onVehicleSort}
+                      />
+                      <AdminSortableHeader label="Places" sortKey="places" sort={vehicleSort} onSort={onVehicleSort} />
+                      <AdminSortableHeader label="Année" sortKey="annee" sort={vehicleSort} onSort={onVehicleSort} />
+                      <AdminSortableHeader label="Couleur" sortKey="couleur" sort={vehicleSort} onSort={onVehicleSort} />
+                      <AdminSortableHeader label="Statut" sortKey="statut" sort={vehicleSort} onSort={onVehicleSort} />
                     </tr>
                   </thead>
                   <tbody>
-                    {driver.vehicles.map((vehicle) => (
+                    {sortedVehicles.map((vehicle) => (
                       <tr key={vehicle.id}>
                         <td>
                           <span className="admin-table__main">

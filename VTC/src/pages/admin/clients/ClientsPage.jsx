@@ -2,13 +2,27 @@ import { useState } from 'react'
 import { navigateTo } from '../../../routes.jsx'
 import AdminBackButton from '../components/AdminBackButton.jsx'
 import AdminDetailList from '../components/AdminDetailList.jsx'
-import AdminFilters from '../components/AdminFilters.jsx'
+import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
 import AdminPageHeader from '../components/AdminPageHeader.jsx'
+import AdminSortableHeader from '../components/AdminSortableHeader.jsx'
 import AdminStateMessage from '../components/AdminStateMessage.jsx'
 import AdminStatusBadge from '../components/AdminStatusBadge.jsx'
+import { applyAdminFilters } from '../components/adminFilterUtils.js'
 import { formatDate, formatFullName, formatYesNo } from '../components/adminFormat.js'
+import { toAdminSortTimestamp } from '../components/adminSortUtils.js'
+import useAdminSorting from '../components/useAdminSorting.js'
 import { accountStatusLabels, toFilterOptions } from '../components/statusLabels.js'
 import { simulatedClients } from './clients.mock.js'
+
+function getClientSortValue(client, key) {
+  if (key === 'client') return formatFullName(client)
+  if (key === 'telephone') return client.telephone
+  if (key === 'statutCompte') {
+    return accountStatusLabels[client.statutCompte] ?? client.statutCompte
+  }
+  if (key === 'dateCreation') return toAdminSortTimestamp(client.dateCreation)
+  return null
+}
 
 export function ClientsPage({
   clients = simulatedClients,
@@ -16,17 +30,30 @@ export function ClientsPage({
   error = false,
   isSimulated = true,
 }) {
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('')
-  const normalizedSearch = search.trim().toLocaleLowerCase('fr-FR')
-
-  const filteredClients = clients.filter((client) => {
-    const matchesSearch = [client.nom, client.prenom, client.email, client.telephone]
-      .filter(Boolean)
-      .some((value) => value.toLocaleLowerCase('fr-FR').includes(normalizedSearch))
-
-    return matchesSearch && (!statusFilter || client.statutCompte === statusFilter)
-  })
+  const [filters, setFilters] = useState([])
+  const filterFields = [
+    { key: 'nom', label: 'Nom', type: 'text', getValue: (client) => client.nom },
+    { key: 'prenom', label: 'Prénom', type: 'text', getValue: (client) => client.prenom },
+    { key: 'email', label: 'E-mail', type: 'text', getValue: (client) => client.email },
+    {
+      key: 'telephone',
+      label: 'Téléphone',
+      type: 'text',
+      getValue: (client) => client.telephone,
+    },
+    {
+      key: 'statutCompte',
+      label: 'Statut du compte',
+      type: 'select',
+      options: toFilterOptions(accountStatusLabels),
+      getValue: (client) => client.statutCompte,
+    },
+  ]
+  const filteredClients = applyAdminFilters(clients, filters, filterFields)
+  const { sort, sortedRows: sortedClients, onSort } = useAdminSorting(
+    filteredClients,
+    getClientSortValue,
+  )
 
   return (
     <main className="admin-management">
@@ -37,19 +64,10 @@ export function ClientsPage({
       />
 
       <section className="admin-panel" aria-label="Liste des clients">
-        <AdminFilters
-          search={search}
-          onSearchChange={setSearch}
-          searchPlaceholder="Nom, e-mail ou téléphone"
-          filters={[
-            {
-              label: 'Statut du compte',
-              value: statusFilter,
-              onChange: setStatusFilter,
-              options: toFilterOptions(accountStatusLabels),
-              allLabel: 'Tous les statuts',
-            },
-          ]}
+        <AdminFilterBuilder
+          fields={filterFields}
+          filters={filters}
+          onChange={setFilters}
         />
 
         {loading ? (
@@ -59,47 +77,71 @@ export function ClientsPage({
             Une erreur est survenue. Veuillez réessayer.
           </AdminStateMessage>
         ) : filteredClients.length === 0 ? (
-          <AdminStateMessage>Aucun résultat à afficher.</AdminStateMessage>
+          <AdminStateMessage>
+            {clients.length === 0
+              ? 'Aucun client à afficher.'
+              : 'Aucun client ne correspond aux filtres.'}
+          </AdminStateMessage>
         ) : (
-          <div className="admin-table-scroll">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th scope="col">Client</th>
-                  <th scope="col">Téléphone</th>
-                  <th scope="col">Statut du compte</th>
-                  <th scope="col">Inscription</th>
-                  <th scope="col">
-                    <span className="visually-hidden">Fiche</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredClients.map((client) => (
-                  <tr key={client.id}>
-                    <td>
-                      <span className="admin-table__main">{formatFullName(client)}</span>
-                      <span className="admin-table__sub">{client.email ?? 'E-mail non renseigné'}</span>
-                    </td>
-                    <td>{client.telephone}</td>
-                    <td>
-                      <AdminStatusBadge status={client.statutCompte} labels={accountStatusLabels} />
-                    </td>
-                    <td>{formatDate(client.dateCreation)}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="admin-button"
-                        onClick={() => navigateTo(`/admin/clients/${client.id}`)}
-                      >
-                        Voir la fiche
-                      </button>
-                    </td>
+          <>
+            <p className="admin-result-count" aria-live="polite">
+              {filteredClients.length} client{filteredClients.length > 1 ? 's' : ''}
+            </p>
+            <div
+              className="admin-table-scroll"
+              role="region"
+              aria-label="Tableau des clients"
+              tabIndex={0}
+            >
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <AdminSortableHeader label="Client" sortKey="client" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader label="Téléphone" sortKey="telephone" sort={sort} onSort={onSort} />
+                    <AdminSortableHeader
+                      label="Statut du compte"
+                      sortKey="statutCompte"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <AdminSortableHeader
+                      label="Inscription"
+                      sortKey="dateCreation"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <th scope="col">
+                      <span className="visually-hidden">Fiche</span>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {sortedClients.map((client) => (
+                    <tr key={client.id}>
+                      <td>
+                        <span className="admin-table__main">{formatFullName(client)}</span>
+                        <span className="admin-table__sub">{client.email ?? 'E-mail non renseigné'}</span>
+                      </td>
+                      <td>{client.telephone}</td>
+                      <td>
+                        <AdminStatusBadge status={client.statutCompte} labels={accountStatusLabels} />
+                      </td>
+                      <td>{formatDate(client.dateCreation)}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="admin-button"
+                          onClick={() => navigateTo(`/admin/clients/${client.id}`)}
+                        >
+                          Voir la fiche
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </main>
