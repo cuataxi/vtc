@@ -5,7 +5,7 @@ import { vehicleCategories } from "../data/demoData";
 export function BookingPage({ onNavigate }) {
   const [departure, setDeparture] = useState("");
   const [destination, setDestination] = useState("");
-  const [category, setCategory] = useState("economic");
+  const [category, setCategory] = useState("voiture");
   const [feedback, setFeedback] = useState("");
 
   function handleSubmit(event) {
@@ -26,7 +26,7 @@ export function BookingPage({ onNavigate }) {
           <label className="form-field"><span>Lieu de départ</span><span className="field-control"><Icon name="pin" size={20}/><input value={departure} onChange={(event) => setDeparture(event.target.value)} placeholder="Indiquez le départ"/></span></label>
           <label className="form-field"><span>Destination</span><span className="field-control"><Icon name="flag" size={20}/><input value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="Indiquez la destination"/></span></label>
 
-          <fieldset className="category-fieldset"><legend>Catégorie de véhicule</legend><div className="category-options">{vehicleCategories.map((item) => <button type="button" key={item.id} className={`category-option ${category === item.id ? "selected" : ""}`} onClick={() => setCategory(item.id)} aria-pressed={category === item.id}><span className="category-option-icon"><Icon name="car" size={22}/></span><span><strong>{item.name}</strong><small>{item.description}</small></span>{category === item.id && <span className="selection-check"><Icon name="check" size={12}/></span>}</button>)}</div></fieldset>
+          <fieldset className="category-fieldset"><legend>Type de véhicule</legend><div className="category-options">{vehicleCategories.map((item) => <button type="button" key={item.id} className={`category-option ${category === item.id ? "selected" : ""}`} onClick={() => setCategory(item.id)} aria-pressed={category === item.id}><span className="category-option-icon"><img src={item.image} alt=""/></span><span><strong>{item.name}</strong><small>{item.description}</small></span>{category === item.id && <span className="selection-check"><Icon name="check" size={12}/></span>}</button>)}</div></fieldset>
 
           <div className="trip-summary"><span>Estimation</span><strong>Disponible après vérification du trajet</strong></div>
           {feedback && <p className="inline-feedback" role="status">{feedback}</p>}

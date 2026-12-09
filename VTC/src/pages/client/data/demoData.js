@@ -1,7 +1,9 @@
+import voitureImage from "../../../assets/img/Voiture jaune en mouvement.png";
+import motoImage from "../../../assets/img/Moto moderne jaune et noire en profil.png";
+
 export const vehicleCategories = [
-  { id: "economic", name: "Économique", description: "Pour les trajets simples" },
-  { id: "comfort", name: "Confort", description: "Plus d'espace pour vos trajets" },
-  { id: "family", name: "Familiale", description: "Voyagez en groupe" },
+  { id: "voiture", name: "Voiture", description: "Un trajet confortable en voiture", image: voitureImage },
+  { id: "moto", name: "Moto", description: "Un trajet rapide à moto", image: motoImage },
 ];
 
 export const recentTrips = [
@@ -15,5 +17,5 @@ export const tripHistory = [
 ];
 
 export const activeTrips = [
-  { id: "course-4", from: "Ambodivona", to: "Soarano", date: "Aujourd’hui à 16:20", status: "Chauffeur en route", category: "Confort" },
+  { id: "course-4", from: "Ambodivona", to: "Soarano", date: "Aujourd’hui à 16:20", status: "Chauffeur en route", category: "Voiture" },
 ];

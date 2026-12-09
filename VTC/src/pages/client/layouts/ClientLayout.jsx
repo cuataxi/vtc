@@ -2,19 +2,17 @@ import { useState } from "react";
 import "../styles/client-app.css";
 import { Icon } from "../components/Icons";
 import { HomePage } from "../pages/HomePage";
-import { BookingPage } from "../pages/BookingPage";
 import { TripsPage } from "../pages/TripsPage";
 import { HistoryPage } from "../pages/HistoryPage";
 import { ProfilePage } from "../pages/ProfilePage";
 import { AssistancePage } from "../pages/AssistancePage";
 
 const navigation = [
-  { label: "Accueil", icon: "home" },
-  { label: "Réserver une course", icon: "car" },
-  { label: "Mes courses", icon: "receipt" },
-  { label: "Historique", icon: "history" },
-  { label: "Profil", icon: "user" },
-  { label: "Assistance", icon: "headset" },
+  { label: "Accueil", icon: "home", description: "Réservez facilement votre trajet en quelques clics." },
+  { label: "Mes courses", icon: "receipt", description: "Consultez vos courses actuelles et récentes." },
+  { label: "Historique", icon: "history", description: "Retrouvez toutes les courses enregistrées." },
+  { label: "Profil", icon: "user", description: "Gérez vos informations personnelles." },
+  { label: "Assistance", icon: "headset", description: "Obtenez de l'aide pour votre compte ou vos courses." },
 ];
 
 export function ClientApp() {
@@ -25,6 +23,8 @@ export function ClientApp() {
     setActivePage(page);
     setMobileOpen(false);
   }
+
+  const activeNavigation = navigation.find((item) => item.label === activePage) || navigation[0];
 
   return (
     <div className="client-shell">
@@ -40,12 +40,11 @@ export function ClientApp() {
       <main className="client-main">
         <header className="topbar">
           <button type="button" className="mobile-menu-button" aria-label="Ouvrir le menu" onClick={() => setMobileOpen(true)}><Icon name="menu" size={22}/></button>
-          <div className="welcome"><h1>Bonjour, bienvenue !</h1><p>Réservez facilement votre trajet en quelques clics.</p></div>
+          <div className="welcome"><h1>{activeNavigation.label}</h1><p>{activeNavigation.description}</p></div>
           <div className="account-actions"><button type="button" className="account-button" onClick={() => navigate("Profil")}><span className="avatar"><Icon name="user" size={27}/></span><span>Client</span><Icon name="chevron" size={16}/></button></div>
         </header>
 
         {activePage === "Accueil" && <HomePage onNavigate={navigate}/>} 
-        {activePage === "Réserver une course" && <BookingPage onNavigate={navigate}/>} 
         {activePage === "Mes courses" && <TripsPage/>} 
         {activePage === "Historique" && <HistoryPage/>} 
         {activePage === "Profil" && <ProfilePage/>} 
