@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../components/Icons";
-import { activeTrips, vehicleCategories, recentTrips } from "../data/demoData";
+import { activeTrips, placeSuggestions, vehicleCategories, recentTrips } from "../data/demoData";
+import voitureCourseImage from "../../../assets/img/Voiture jaune en mouvement.png";
+import voitureLivraisonImage from "../../../assets/img/Voiture jaune avec coffre ouvert et colis.png";
+import motoCourseImage from "../../../assets/img/Moto moderne jaune et noire en profil.png";
+import motoLivraisonImage from "../../../assets/img/Moto de livraison jaune et noire.png";
+import mvolaImage from "../../../assets/img/YAS Logo PNG Vector (PDF) Free Download.png";
+import airtelMoneyImage from "../../../assets/img/airtel money.png";
+import orangeMoneyImage from "../../../assets/img/orange money.png";
+import cashImage from "../../../assets/img/money.png";
 
 function VehicleIllustration({ category }) {
   return (
@@ -53,15 +61,54 @@ function MapIllustration({
         <span className="map-marker map-marker-end"><Icon name="pin" size={26}/></span>
       </div>
       <span className="map-city">{routeLabel}</span>
-      <span className="map-status-note">Glissez sur la carte pour explorer — itinéraire indicatif</span>
+      <span className="map-status-note">Glissez sur la carte pour explorer - itinéraire indicatif</span>
     </div>
   );
+}
+
+const serviceOptions = [
+  { id: "course", name: "Course", description: "Déplacement de passager" },
+  { id: "livraison", name: "Livraison colis", description: "Envoi rapide de colis" },
+];
+
+const paymentOptions = [
+  "Mvola",
+  "Orange Money",
+  "Airtel Money",
+  "En Espèces",
+];
+
+const paymentImages = {
+  Mvola: mvolaImage,
+  "Orange Money": orangeMoneyImage,
+  "Airtel Money": airtelMoneyImage,
+  "En Espèces": cashImage,
+};
+
+function normalizeText(value) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function getFilteredPlaces(query) {
+  const normalizedQuery = normalizeText(query);
+  if (!normalizedQuery) {
+    return placeSuggestions.slice(0, 6);
+  }
+  return placeSuggestions
+    .filter((place) => normalizeText(place).includes(normalizedQuery))
+    .slice(0, 6);
 }
 
 export function HomePage({ onNavigate }) {
   const [departure, setDeparture] = useState("");
   const [destination, setDestination] = useState("");
-  const [category, setCategory] = useState("voiture");
+  const [activeField, setActiveField] = useState(null);
+  const [category, setCategory] = useState("");
+  const [serviceType, setServiceType] = useState("course");
+  const [paymentMethod, setPaymentMethod] = useState("En Espèces");
+  const [driverInstructions, setDriverInstructions] = useState("");
+  const [recipientPhone, setRecipientPhone] = useState("");
+  const [activeModal, setActiveModal] = useState(null);
   const [feedback, setFeedback] = useState("");
   const [locating, setLocating] = useState(false);
   const [isCardMinimized, setIsCardMinimized] = useState(false);
@@ -79,6 +126,17 @@ export function HomePage({ onNavigate }) {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!activeModal) return;
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setActiveModal(null);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeModal]);
 
   function scheduleShowCard(delay = 650) {
     if (interactionTimerRef.current) {
@@ -146,7 +204,7 @@ export function HomePage({ onNavigate }) {
 
   function handleBookingSubmit(event) {
     event.preventDefault();
-    if (!departure.trim() || !destination.trim()) {
+    if (!departure.trim() || !destination.trim() || !category) {
       setFeedback("Vérifiez les informations saisies.");
       return;
     }
@@ -182,7 +240,7 @@ export function HomePage({ onNavigate }) {
             onSubmit={handleBookingSubmit}
           >
             <div className="booking-card-header">
-              <h2 className="booking-title"><Icon name="pin" size={26}/><span>Où souhaitez-vous aller ?</span></h2>
+              <h2 className="booking-title"><Icon name="pin" size={26}/><span>Où souhaitez-vous aller et pour combien ?</span></h2>
               <button
                 type="button"
                 className="booking-minimize-button"
@@ -194,49 +252,122 @@ export function HomePage({ onNavigate }) {
             </div>
 
             <div className="booking-fields">
-              <label className="location-input">
-                <Icon name="pin" size={20}/>
-                <input
-                  value={departure}
-                  onChange={(event) => setDeparture(event.target.value)}
-                  placeholder="Lieu de départ"
-                  aria-label="Lieu de départ"
-                />
-                <button
-                  type="button"
-                  aria-label="Utiliser ma position"
-                  disabled={locating}
-                  onClick={handleUseCurrentLocation}
-                >
-                  <Icon name="target" size={20}/>
-                </button>
-              </label>
+              <div className="location-field-wrapper">
+                <label className="location-input">
+                  <Icon name="pin" size={20}/>
+                  <input
+                    value={departure}
+                    onFocus={() => setActiveField("departure")}
+                    onBlur={() => setActiveField(null)}
+                    onChange={(event) => {
+                      setDeparture(event.target.value);
+                      setActiveField("departure");
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setActiveField(null);
+                    }}
+                    placeholder="Lieu de départ"
+                    aria-label="Lieu de départ"
+                    aria-expanded={activeField === "departure"}
+                    autoComplete="off"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Utiliser ma position"
+                    disabled={locating}
+                    onClick={handleUseCurrentLocation}
+                  >
+                    <Icon name="target" size={20}/>
+                  </button>
+                </label>
+                {activeField === "departure" && getFilteredPlaces(departure).length > 0 && (
+                  <ul className="location-suggestions" role="listbox" aria-label="Suggestions de lieu de départ">
+                    {getFilteredPlaces(departure).map((place) => (
+                      <li key={place}>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={departure === place}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => {
+                            setDeparture(place);
+                            setActiveField(null);
+                          }}
+                        >
+                          <Icon name="pin" size={16}/>
+                          <span>{place}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
 
-              <label className="location-input">
-                <Icon name="flag" size={20}/>
-                <input
-                  value={destination}
-                  onChange={(event) => setDestination(event.target.value)}
-                  placeholder="Destination"
-                  aria-label="Destination"
-                />
-                <button
-                  type="button"
-                  aria-label="Effacer la destination"
-                  onClick={() => setDestination("")}
-                >
-                  <Icon name="target" size={20}/>
-                </button>
-              </label>
+              <div className="location-field-wrapper">
+                <label className="location-input">
+                  <Icon name="flag" size={20}/>
+                  <input
+                    value={destination}
+                    onFocus={() => setActiveField("destination")}
+                    onBlur={() => setActiveField(null)}
+                    onChange={(event) => {
+                      setDestination(event.target.value);
+                      setActiveField("destination");
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setActiveField(null);
+                    }}
+                    placeholder="Destination"
+                    aria-label="Destination"
+                    aria-expanded={activeField === "destination"}
+                    autoComplete="off"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Effacer la destination"
+                    onClick={() => setDestination("")}
+                  >
+                    <Icon name="target" size={20}/>
+                  </button>
+                </label>
+                {activeField === "destination" && getFilteredPlaces(destination).length > 0 && (
+                  <ul className="location-suggestions" role="listbox" aria-label="Suggestions de destination">
+                    {getFilteredPlaces(destination).map((place) => (
+                      <li key={place}>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={destination === place}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => {
+                            setDestination(place);
+                            setActiveField(null);
+                          }}
+                        >
+                          <Icon name="flag" size={16}/>
+                          <span>{place}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
 
-              <div className="vehicle-grid" role="group" aria-label="Catégories de véhicules">
+              <div
+                className={`vehicle-grid ${category ? "category-selected" : ""}`}
+                role="group"
+                aria-label="Catégories de véhicules"
+              >
                 {vehicleCategories.map((item) => (
                   <button
                     type="button"
                     className={`vehicle-card ${category === item.id ? "selected" : ""}`}
                     key={item.id}
                     aria-pressed={category === item.id}
-                    onClick={() => setCategory(item.id)}
+                    onClick={() => {
+                      setCategory((currentCategory) => currentCategory === item.id ? "" : item.id);
+                      setFeedback("");
+                    }}
                   >
                     <div><h3>{item.name}</h3><p>{item.description}</p></div>
                     <span className="vehicle-view-label" aria-hidden="true">Voir</span>
@@ -246,6 +377,40 @@ export function HomePage({ onNavigate }) {
                 ))}
               </div>
 
+              {category && (
+                <div className="service-grid" role="group" aria-label="Type de service">
+                  {serviceOptions.map((service) => (
+                    <button
+                      type="button"
+                      key={service.id}
+                      className={`service-card ${serviceType === service.id ? "selected" : ""}`}
+                      aria-pressed={serviceType === service.id}
+                      onClick={() => setServiceType(service.id)}
+                    >
+                      <span className="service-card-icon">
+                        {category === "voiture" ? (
+                          <img
+                            src={service.id === "course" ? voitureCourseImage : voitureLivraisonImage}
+                            alt=""
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <img
+                            src={service.id === "course" ? motoCourseImage : motoLivraisonImage}
+                            alt=""
+                            aria-hidden="true"
+                          />
+                        )}
+                      </span>
+                      <span className="service-card-text">
+                        <strong>{service.name}</strong>
+                        <small>{service.description}</small>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div className="trip-summary">
                 <span>Estimation</span>
                 <strong>Disponible après vérification du trajet</strong>
@@ -253,9 +418,30 @@ export function HomePage({ onNavigate }) {
 
               {feedback && <p className="inline-feedback home-feedback" role="status">{feedback}</p>}
 
-              <button type="submit" className="primary-button">
-                Confirmer la demande<Icon name="arrowRight" size={20}/>
-              </button>
+              <div className="booking-actions-row">
+                <button
+                  type="button"
+                  className={`booking-icon-button ${driverInstructions.trim() || recipientPhone.trim() ? "has-value" : ""}`}
+                  aria-label="Réglages de la course"
+                  title="Réglages de la course"
+                  onClick={() => setActiveModal("settings")}
+                >
+                  <Icon name="settings" size={20}/>
+                </button>
+                <button type="submit" className="primary-button booking-submit-button">
+                  <span>Confirmer la demande</span>
+                  <Icon name="arrowRight" size={20}/>
+                </button>
+                <button
+                  type="button"
+                  className="booking-icon-button has-value"
+                  aria-label={`Mode de paiement : ${paymentMethod}`}
+                  title={`Mode de paiement : ${paymentMethod}`}
+                  onClick={() => setActiveModal("payment")}
+                >
+                  <Icon name="money" size={20}/>
+                </button>
+              </div>
             </div>
           </form>
         )}
@@ -312,6 +498,113 @@ export function HomePage({ onNavigate }) {
           </div>
         )}
       </section>
+
+      {activeModal && (
+        <div className="client-modal-backdrop" onClick={() => setActiveModal(null)}>
+          <div
+            className="client-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="home-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="client-modal-header">
+              <h3 id="home-modal-title">
+                {activeModal === "payment" ? "Mode de paiement" : "Réglages de la course"}
+              </h3>
+              <button
+                type="button"
+                className="client-modal-close"
+                aria-label="Fermer"
+                onClick={() => setActiveModal(null)}
+              >
+                <Icon name="close" size={18}/>
+              </button>
+            </div>
+
+            {activeModal === "payment" ? (
+              <div className="client-modal-body">
+                <div className="glass-radio-group-vertical" role="radiogroup" aria-label="Choisir un mode de paiement">
+                  {paymentOptions.map((option) => {
+                    const optionId = `payment-${option.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+                    const optionColor = option === "Mvola"
+                      ? "mvola"
+                      : option === "Orange Money"
+                        ? "orange"
+                        : option === "Airtel Money"
+                          ? "airtel"
+                          : "especes";
+
+                    return (
+                      <div className="glass-radio-option" key={option}>
+                        <input
+                          id={optionId}
+                          type="radio"
+                          name="paymentMethod"
+                          value={option}
+                          checked={paymentMethod === option}
+                          onChange={() => setPaymentMethod(option)}
+                        />
+                        <label htmlFor={optionId} data-color={optionColor}>
+                          <span className="radio-indicator" aria-hidden="true">
+                            <img src={paymentImages[option]} alt="" />
+                            <span className="checkmark">✓</span>
+                          </span>
+                          <span className="label-text">
+                            {option}
+                          </span>
+                        </label>
+                      </div>
+                    );
+                  })}
+                  <div className="glass-glider-vertical" aria-hidden="true" />
+                </div>
+                <div className="client-modal-actions">
+                  <button type="button" className="primary-button" onClick={() => setActiveModal(null)}>
+                    Valider
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="client-modal-body">
+                <label className="modal-field">
+                  <span>Instructions pour le conducteur</span>
+                  <textarea
+                    rows="3"
+                    value={driverInstructions}
+                    onChange={(event) => setDriverInstructions(event.target.value)}
+                    placeholder="Indiquez une précision pour le conducteur"
+                  />
+                </label>
+                <label className="modal-field">
+                  <span>Commander pour quelqu'un d'autre</span>
+                  <input
+                    type="tel"
+                    value={recipientPhone}
+                    onChange={(event) => setRecipientPhone(event.target.value)}
+                    placeholder="Numéro de téléphone du contact"
+                  />
+                </label>
+                <div className="client-modal-actions">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => {
+                      setDriverInstructions("");
+                      setRecipientPhone("");
+                    }}
+                  >
+                    Réinitialiser
+                  </button>
+                  <button type="button" className="primary-button" onClick={() => setActiveModal(null)}>
+                    Enregistrer
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }

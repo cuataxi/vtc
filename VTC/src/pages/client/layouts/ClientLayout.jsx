@@ -8,7 +8,7 @@ import { ProfilePage } from "../pages/ProfilePage";
 import { AssistancePage } from "../pages/AssistancePage";
 
 const navigation = [
-  { label: "Accueil", icon: "home", description: "Réservez facilement votre trajet en quelques clics." },
+  { label: "Accueil", icon: "home" },
   { label: "Mes courses", icon: "receipt", description: "Consultez vos courses actuelles et récentes." },
   { label: "Historique", icon: "history", description: "Retrouvez toutes les courses enregistrées." },
   { label: "Profil", icon: "user", description: "Gérez vos informations personnelles." },

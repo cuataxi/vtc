@@ -19,3 +19,22 @@ export const tripHistory = [
 export const activeTrips = [
   { id: "course-4", from: "Ambodivona", to: "Soarano", date: "Aujourd’hui à 16:20", status: "Chauffeur en route", category: "Voiture" },
 ];
+
+export const placeSuggestions = [
+  "Analakely",
+  "Antananarivo Centre",
+  "Ambohijatovo",
+  "Ankorondrano",
+  "Ivandry",
+  "Ambodivona",
+  "Soarano",
+  "Ambatonakanga",
+  "Isoraka",
+  "Mahamasina",
+  "Anosy",
+  "Behoririka",
+  "Tsaralalàna",
+  "Andraharo",
+  "Tanjombato",
+  "Ivato Aéroport",
+];
