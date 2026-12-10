@@ -3,6 +3,7 @@ import AdminDemoDataTools from '../components/AdminDemoDataTools.jsx'
 import useAdminDemoData from '../hooks/useAdminDemoData.js'
 import { simulatedReports } from '../mocks/adminDemoData.js'
 import { simulatedDashboardSummary } from '../dashboard/dashboard.mock.js'
+import { formatNumber } from '../components/adminFormat.js'
 import '../components/adminListControls.css'
 import './reports.css'
 
@@ -26,9 +27,31 @@ const courseReportStatuses = [
   'ANNULEE',
 ]
 
+const reportBarColors = [
+  '#0e3436',
+  '#d69e2e',
+  '#4a9b8e',
+  '#6f78b7',
+  '#d47a79',
+  '#87a85a',
+  '#9a6b55',
+]
+
+function buildYAxisTicks(maxCount) {
+  const safeMax = Math.max(maxCount, 4)
+  const step = Math.max(1, Math.ceil(safeMax / 4))
+  const niceMax = step * 4
+
+  return {
+    niceMax,
+    ticks: [niceMax, step * 3, step * 2, step, 0],
+  }
+}
+
 export default function ReportsPage() {
   const [activeReportId, setActiveReportId] = useState('report-courses')
   const [selectedPeriod, setSelectedPeriod] = useState('month')
+  const [activeBarId, setActiveBarId] = useState(null)
   const { items, error, message, clear, restore } = useAdminDemoData(
     'vtc.admin.demo.reports.v1',
     simulatedReports,
@@ -46,6 +69,8 @@ export default function ReportsPage() {
     Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0,
   )
   const maxValue = Math.max(1, ...values)
+  const { niceMax, ticks: yAxisTicks } = buildYAxisTicks(maxValue)
+  const totalValue = values.reduce((total, value) => total + value, 0)
   const fallbackUnit = reportUnits[activeReport?.id] ?? {
     singular: 'élément',
     plural: 'éléments',
@@ -137,38 +162,70 @@ export default function ReportsPage() {
                     aria-label={`Graphique : ${activeReport.title}`}
                     tabIndex={0}
                   >
-                    <ol className="reports-chart" aria-label={activeReport.title}>
-                      {rows.map((row, index) => {
-                        const value = values[index]
-                        const unitLabel = value === 1 ? unit.singular : unit.plural
-                        const highlighted = value === maxValue
+                    <div className="reports-overview-chart">
+                      <div className="reports-yaxis" aria-hidden="true">
+                        {yAxisTicks.map((tick) => (
+                          <span key={tick}>{formatNumber(tick)}</span>
+                        ))}
+                      </div>
 
-                        return (
-                          <li
-                            className={`reports-chart__column${highlighted ? ' reports-chart__column--highlight' : ''}`}
-                            key={row.id}
-                          >
-                            <span className="reports-chart__value">{value}</span>
-                            <span
-                              className="reports-chart__track"
-                              role="progressbar"
-                              aria-label={row.label}
-                              aria-valuemin={0}
-                              aria-valuemax={maxValue}
-                              aria-valuenow={value}
-                              aria-valuetext={`${value} ${unitLabel}`}
-                            >
-                              <span
-                                className="reports-chart__bar"
-                                aria-hidden="true"
-                                style={{ '--report-height': `${(value / maxValue) * 100}%` }}
-                              />
-                            </span>
-                            <span className="reports-chart__label">{row.label}</span>
-                          </li>
-                        )
-                      })}
-                    </ol>
+                      <div
+                        className="reports-pill-bars"
+                        role="list"
+                        aria-label={activeReport.title}
+                        style={{ '--reports-columns': rows.length }}
+                      >
+                        {rows.map((row, index) => {
+                          const value = values[index]
+                          const unitLabel = value === 1 ? unit.singular : unit.plural
+                          const heightPct = (value / niceMax) * 100
+                          const visualHeightPct = value > 0 ? Math.max(heightPct, 12) : 0
+                          const percentage = totalValue > 0
+                            ? Math.round((value / totalValue) * 100)
+                            : 0
+                          const isActive = activeBarId === row.id
+
+                          return (
+                            <div className="reports-pill-bars__col" key={row.id} role="listitem">
+                              <button
+                                type="button"
+                                className={`reports-pill-bars__track${isActive ? ' is-active' : ''}`}
+                                aria-label={`${row.label} : ${formatNumber(value)} ${unitLabel} (${percentage} %)`}
+                                style={{ '--report-bar-color': reportBarColors[index % reportBarColors.length] }}
+                                onMouseEnter={() => setActiveBarId(row.id)}
+                                onFocus={() => setActiveBarId(row.id)}
+                                onClick={() => setActiveBarId(row.id)}
+                              >
+                                {isActive && (
+                                  <span
+                                    className="reports-pill-bars__tooltip"
+                                    style={{ bottom: `calc(${visualHeightPct}% + 14px)` }}
+                                  >
+                                    <small>{row.label}</small>
+                                    <strong>
+                                      {formatNumber(value)} {unitLabel}
+                                    </strong>
+                                  </span>
+                                )}
+
+                                {value > 0 && (
+                                  <span
+                                    className="reports-pill-bars__fill"
+                                    style={{ height: `${visualHeightPct}%` }}
+                                  >
+                                    <span
+                                      className="reports-pill-bars__cap"
+                                      aria-hidden="true"
+                                    />
+                                  </span>
+                                )}
+                              </button>
+                              <span className="reports-pill-bars__label">{row.label}</span>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
