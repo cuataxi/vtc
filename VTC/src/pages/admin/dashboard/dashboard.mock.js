@@ -52,4 +52,65 @@ export const simulatedDashboardSummary = {
       adresseDestination: 'Ambohimanarina',
     },
   ],
+  byPeriod: {
+    month: {
+      label: 'Ce mois-ci',
+      clientsCount: simulatedClients.length,
+      driversCount: simulatedDrivers.length,
+      pendingDriverFilesCount: simulatedDrivers.filter(
+        (driver) => driver.profil.statutVerification === 'EN_ATTENTE',
+      ).length,
+      ridesByStatus: {
+        EN_ATTENTE: 3,
+        ACCEPTEE: 2,
+        CHAUFFEUR_EN_ROUTE: 1,
+        CHAUFFEUR_ARRIVE: 0,
+        EN_COURS: 2,
+        TERMINEE: 14,
+        ANNULEE: 3,
+      },
+    },
+    week: {
+      label: 'Cette semaine',
+      clientsCount: simulatedClients.filter(
+        (client) => client.dateCreation >= '2026-12-01T00:00:00Z' || (client.dateDerniereConnexion ?? '') >= '2026-12-01T00:00:00Z',
+      ).length,
+      driversCount: simulatedDrivers.filter(
+        (driver) => driver.dateCreation >= '2026-12-01T00:00:00Z' || (driver.dateDerniereConnexion ?? '') >= '2026-12-01T00:00:00Z',
+      ).length,
+      pendingDriverFilesCount: simulatedDrivers.filter(
+        (driver) => driver.profil.statutVerification === 'EN_ATTENTE',
+      ).length,
+      ridesByStatus: {
+        EN_ATTENTE: 2,
+        ACCEPTEE: 1,
+        CHAUFFEUR_EN_ROUTE: 1,
+        CHAUFFEUR_ARRIVE: 0,
+        EN_COURS: 2,
+        TERMINEE: 6,
+        ANNULEE: 1,
+      },
+    },
+    day: {
+      label: 'Dernières 24 h',
+      clientsCount: simulatedClients.filter(
+        (client) => (client.dateDerniereConnexion ?? '') >= '2026-12-08T00:00:00Z',
+      ).length,
+      driversCount: simulatedDrivers.filter(
+        (driver) => (driver.dateDerniereConnexion ?? '') >= '2026-12-08T00:00:00Z',
+      ).length,
+      pendingDriverFilesCount: simulatedDrivers.filter(
+        (driver) => driver.profil.statutVerification === 'EN_ATTENTE',
+      ).length,
+      ridesByStatus: {
+        EN_ATTENTE: 1,
+        ACCEPTEE: 0,
+        CHAUFFEUR_EN_ROUTE: 0,
+        CHAUFFEUR_ARRIVE: 0,
+        EN_COURS: 1,
+        TERMINEE: 2,
+        ANNULEE: 0,
+      },
+    },
+  },
 }
