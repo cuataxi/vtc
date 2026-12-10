@@ -19,7 +19,7 @@ export function BookingPage({ onNavigate }) {
 
   return (
     <section className="page-layout">
-      <div className="page-heading"><button type="button" className="back-button" aria-label="Retour" onClick={() => onNavigate("Accueil")}><Icon name="arrowLeft" size={20}/></button><div><p>Nouvelle demande</p><h1>Réserver une course</h1></div></div>
+      <div className="page-heading"><button type="button" className="back-button" aria-label="Retour" onClick={() => onNavigate("Accueil")}><Icon name="arrowLeft" size={20}/></button></div>
       <div className="booking-page-grid">
         <form className="booking-form-panel" onSubmit={handleSubmit}>
           <h2>Votre trajet</h2>

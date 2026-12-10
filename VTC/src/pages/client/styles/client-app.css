@@ -585,22 +585,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 .glass-radio-group-vertical:has(#payment-mvola:checked) .glass-glider-vertical {
   transform: translateY(0);
-  background: linear-gradient(135deg, rgba(245,169,0,.25), rgba(245,169,0,.95));
+  background: #f5a900;
   box-shadow: 0 8px 18px rgba(245,169,0,.28);
 }
 .glass-radio-group-vertical:has(#payment-orange-money:checked) .glass-glider-vertical {
   transform: translateY(72px);
-  background: linear-gradient(135deg, rgba(255,122,0,.25), rgba(255,122,0,.95));
+  background: #ff7a00;
   box-shadow: 0 8px 18px rgba(255,122,0,.28);
 }
 .glass-radio-group-vertical:has(#payment-airtel-money:checked) .glass-glider-vertical {
   transform: translateY(144px);
-  background: linear-gradient(135deg, rgba(215,38,56,.25), rgba(215,38,56,.95));
+  background: #d72638;
   box-shadow: 0 8px 18px rgba(215,38,56,.28);
 }
 .glass-radio-group-vertical:has(#payment-en-especes:checked) .glass-glider-vertical {
   transform: translateY(216px);
-  background: linear-gradient(135deg, rgba(45,155,80,.25), rgba(45,155,80,.95));
+  background: #2d9b50;
   box-shadow: 0 8px 18px rgba(45,155,80,.28);
 }
 

@@ -28,13 +28,6 @@ export function NotificationsPage({ onNavigate }) {
 
   return (
     <section className="page-layout">
-      <div className="page-heading">
-        <div>
-          <p>Compte et courses</p>
-          <h1>Notifications</h1>
-        </div>
-      </div>
-
       <div className="list-toolbar notifications-toolbar">
         <div className="filter-tabs" aria-label="Filtrer les notifications">
           {["Toutes", "Non lues"].map((tab) => (

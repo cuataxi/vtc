@@ -15,11 +15,84 @@ export function ProfilePage() {
   }
 
   return (
-    <section className="page-layout"><div className="page-heading"><div><p>Compte client</p><h1>Mon profil</h1></div></div>
-      <div className="profile-layout"><aside className="profile-summary"><div className="profile-avatar"><Icon name="user" size={38}/></div><h2>{name}</h2><p>Compte client</p><button type="button" className="secondary-button" onClick={() => setEditing(true)}><Icon name="edit" size={16}/>Modifier le profil</button></aside>
-        <form className="profile-form" onSubmit={save}><div className="profile-form-heading"><h2>Informations personnelles</h2>{!editing && <button type="button" className="text-link" onClick={() => setEditing(true)}><Icon name="edit" size={16}/>Modifier</button>}</div>
-          <div className="profile-fields"><label><span>Nom complet</span><input value={name} disabled={!editing} onChange={(event) => setName(event.target.value)}/></label><label><span>Téléphone</span><input value={phone} disabled={!editing} onChange={(event) => setPhone(event.target.value)}/></label><label><span>Adresse e-mail</span><input type="email" value={email} disabled={!editing} onChange={(event) => setEmail(event.target.value)} placeholder="Non renseignée"/></label></div>
-          {feedback && <p className="inline-feedback" role="status">{feedback}</p>}{editing && <div className="form-actions"><button type="button" className="secondary-button" onClick={() => setEditing(false)}>Annuler</button><button type="submit" className="primary-button">Enregistrer</button></div>}
+    <section className="page-layout">
+      <div className="profile-layout">
+        <aside className="profile-summary">
+          <div className="profile-avatar">
+            <Icon name="user" size={38} />
+          </div>
+          <h2>{name}</h2>
+          <p>Compte client</p>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => setEditing(true)}
+          >
+            <Icon name="edit" size={16} />
+            Modifier le profil
+          </button>
+        </aside>
+        <form className="profile-form" onSubmit={save}>
+          <div className="profile-form-heading">
+            <h2>Informations personnelles</h2>
+            {!editing && (
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => setEditing(true)}
+              >
+                <Icon name="edit" size={16} />
+                Modifier
+              </button>
+            )}
+          </div>
+          <div className="profile-fields">
+            <label>
+              <span>Nom complet</span>
+              <input
+                value={name}
+                disabled={!editing}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </label>
+            <label>
+              <span>Téléphone</span>
+              <input
+                value={phone}
+                disabled={!editing}
+                onChange={(event) => setPhone(event.target.value)}
+              />
+            </label>
+            <label>
+              <span>Adresse e-mail</span>
+              <input
+                type="email"
+                value={email}
+                disabled={!editing}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="Non renseignée"
+              />
+            </label>
+          </div>
+          {feedback && (
+            <p className="inline-feedback" role="status">
+              {feedback}
+            </p>
+          )}
+          {editing && (
+            <div className="form-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => setEditing(false)}
+              >
+                Annuler
+              </button>
+              <button type="submit" className="primary-button">
+                Enregistrer
+              </button>
+            </div>
+          )}
         </form>
       </div>
     </section>

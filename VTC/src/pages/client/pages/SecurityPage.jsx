@@ -30,13 +30,6 @@ export function SecurityPage() {
 
   return (
     <section className="page-layout">
-      <div className="page-heading">
-        <div>
-          <p>Protection du compte</p>
-          <h1>Sécurité</h1>
-        </div>
-      </div>
-
       <div className="security-layout">
         <section className="security-info-panel">
           <h2>État de sécurité du compte</h2>

@@ -39,13 +39,6 @@ export function SettingsPage() {
 
   return (
     <section className="page-layout">
-      <div className="page-heading">
-        <div>
-          <p>Préférences utilisateur</p>
-          <h1>Paramètres</h1>
-        </div>
-      </div>
-
       <div className="settings-accordion-list">
         {menuItems.map((item) => {
           const isOpen = openAccordion === item.id;

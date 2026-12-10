@@ -81,13 +81,6 @@ export function AddressesPage() {
 
   return (
     <section className="page-layout">
-      <div className="page-heading">
-        <div>
-          <p>Espace client</p>
-          <h1>Mes adresses</h1>
-        </div>
-      </div>
-
       {feedback && <p className="inline-feedback" role="status">{feedback}</p>}
 
       <div className="addresses-layout">

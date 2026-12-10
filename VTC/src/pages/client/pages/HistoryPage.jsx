@@ -15,13 +15,6 @@ export function HistoryPage() {
 
   return (
     <section className="page-layout">
-      <div className="page-heading">
-        <div>
-          <p>Espace client</p>
-          <h1>Historique des courses</h1>
-        </div>
-      </div>
-
       {activeTrips.length > 0 && (
         <section className="active-trip-section" aria-label="Course en cours">
           <h2>Course en cours</h2>
