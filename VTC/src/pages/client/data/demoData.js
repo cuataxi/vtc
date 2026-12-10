@@ -38,3 +38,36 @@ export const placeSuggestions = [
   "Tanjombato",
   "Ivato Aéroport",
 ];
+
+export const initialSavedAddresses = [
+  { id: "addr-home", type: "home", label: "Domicile", address: "Ivandry, Antananarivo" },
+  { id: "addr-work", type: "work", label: "Travail", address: "Ankorondrano, Antananarivo" },
+  { id: "addr-1", type: "other", label: "Chez mes parents", address: "Ambohijatovo, Antananarivo" },
+];
+
+export const initialNotifications = [
+  {
+    id: "notif-1",
+    title: "Chauffeur en route",
+    message: "Votre chauffeur est en route vers Ambodivona.",
+    date: "Aujourd’hui à 16:22",
+    read: false,
+    target: "Historique",
+  },
+  {
+    id: "notif-2",
+    title: "Course terminée",
+    message: "Votre trajet Antananarivo Centre → Ambohijatovo est terminé.",
+    date: "8 déc. 2026 à 14:48",
+    read: true,
+    target: "Historique",
+  },
+  {
+    id: "notif-3",
+    title: "Profil mis à jour",
+    message: "Vérifiez vos informations de contact dans votre espace compte.",
+    date: "2 déc. 2026 à 10:15",
+    read: true,
+    target: "Profil",
+  },
+];

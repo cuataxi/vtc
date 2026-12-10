@@ -451,7 +451,7 @@ export function HomePage({ onNavigate }) {
         <section className="content-section home-active-section" aria-label="Course en cours">
           <div className="section-heading">
             <div className="section-title"><Icon name="pin" size={26}/><h2>Course en cours</h2></div>
-            <button className="text-link" type="button" onClick={() => onNavigate("Mes courses")}>Voir le suivi<Icon name="arrowRight" size={16}/></button>
+            <button className="text-link" type="button" onClick={() => onNavigate("Historique")}>Voir le suivi<Icon name="arrowRight" size={16}/></button>
           </div>
           {activeTrips.map((trip) => (
             <article className="active-trip-card" key={trip.id}>
@@ -467,7 +467,7 @@ export function HomePage({ onNavigate }) {
                 <span className="route-arrow">→</span>
                 <div><Icon name="flag" size={19}/><span>{trip.to}</span></div>
               </div>
-              <button type="button" className="secondary-button" onClick={() => onNavigate("Mes courses")}>Voir le suivi</button>
+              <button type="button" className="secondary-button" onClick={() => onNavigate("Historique")}>Voir le suivi</button>
             </article>
           ))}
         </section>
@@ -492,7 +492,7 @@ export function HomePage({ onNavigate }) {
                 </div>
                 <span className="trip-status"><span className="status-check"><Icon name="check" size={11}/></span>{trip.status}</span>
                 <div className="trip-rating" aria-label="Note : 5 sur 5">★★★★★</div>
-                <button type="button" className="trip-arrow" aria-label="Consulter cette course" onClick={() => onNavigate("Mes courses")}><Icon name="arrow" size={20}/></button>
+                <button type="button" className="trip-arrow" aria-label="Consulter cette course" onClick={() => onNavigate("Historique")}><Icon name="arrow" size={20}/></button>
               </article>
             ))}
           </div>

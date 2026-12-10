@@ -2,15 +2,21 @@ import { useState } from "react";
 import "../styles/client-app.css";
 import { Icon } from "../components/Icons";
 import { HomePage } from "../pages/HomePage";
-import { TripsPage } from "../pages/TripsPage";
 import { HistoryPage } from "../pages/HistoryPage";
+import { AddressesPage } from "../pages/AddressesPage";
+import { NotificationsPage } from "../pages/NotificationsPage";
+import { SettingsPage } from "../pages/SettingsPage";
+import { SecurityPage } from "../pages/SecurityPage";
 import { ProfilePage } from "../pages/ProfilePage";
 import { AssistancePage } from "../pages/AssistancePage";
 
 const navigation = [
-  { label: "Accueil", icon: "home" },
-  { label: "Mes courses", icon: "receipt", description: "Consultez vos courses actuelles et récentes." },
-  { label: "Historique", icon: "history", description: "Retrouvez toutes les courses enregistrées." },
+  { label: "Accueil", icon: "home", description: "Réservez facilement votre trajet en quelques clics." },
+  { label: "Historique", icon: "history", description: "Suivez votre course en cours et retrouvez vos trajets." },
+  { label: "Adresses", icon: "pin", description: "Gérez vos adresses domicile, travail et lieux favoris." },
+  { label: "Notifications", icon: "bell", description: "Consultez vos alertes de compte et de courses." },
+  { label: "Paramètres", icon: "settings", description: "Personnalisez les préférences de l'application." },
+  { label: "Sécurité", icon: "shield", description: "Protégez votre compte et vos accès." },
   { label: "Profil", icon: "user", description: "Gérez vos informations personnelles." },
   { label: "Assistance", icon: "headset", description: "Obtenez de l'aide pour votre compte ou vos courses." },
 ];
@@ -41,12 +47,18 @@ export function ClientApp() {
         <header className="topbar">
           <button type="button" className="mobile-menu-button" aria-label="Ouvrir le menu" onClick={() => setMobileOpen(true)}><Icon name="menu" size={22}/></button>
           <div className="welcome"><h1>{activeNavigation.label}</h1><p>{activeNavigation.description}</p></div>
-          <div className="account-actions"><button type="button" className="account-button" onClick={() => navigate("Profil")}><span className="avatar"><Icon name="user" size={27}/></span><span>Client</span><Icon name="chevron" size={16}/></button></div>
+          <div className="account-actions">
+            <button type="button" className="notification-button" aria-label="Notifications" onClick={() => navigate("Notifications")}><Icon name="bell" size={18}/></button>
+            <button type="button" className="account-button" onClick={() => navigate("Profil")}><span className="avatar"><Icon name="user" size={27}/></span><span>Client</span><Icon name="chevron" size={16}/></button>
+          </div>
         </header>
 
         {activePage === "Accueil" && <HomePage onNavigate={navigate}/>} 
-        {activePage === "Mes courses" && <TripsPage/>} 
         {activePage === "Historique" && <HistoryPage/>} 
+        {activePage === "Adresses" && <AddressesPage/>} 
+        {activePage === "Notifications" && <NotificationsPage onNavigate={navigate}/>} 
+        {activePage === "Paramètres" && <SettingsPage/>} 
+        {activePage === "Sécurité" && <SecurityPage/>} 
         {activePage === "Profil" && <ProfilePage/>} 
         {activePage === "Assistance" && <AssistancePage/>} 
       </main>
