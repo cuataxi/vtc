@@ -38,7 +38,7 @@ button {
 
 button:focus-visible,
 input:focus-visible {
-  outline: 3px solid rgba(245, 169, 0, 0.35);
+  outline: 3px solid color-mix(in srgb, var(--primary) 38%, transparent);
   outline-offset: 2px;
 }
 

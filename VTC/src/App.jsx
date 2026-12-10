@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import './preferences/preferences.css'
 import { roleRoutes, resolveRoute, navigateTo } from './routes.jsx'
 
 function App() {

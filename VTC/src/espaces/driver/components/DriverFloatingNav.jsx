@@ -11,8 +11,141 @@ import {
 } from '../services/driverService.js'
 import { formatDateTime } from '../utils/format.js'
 import { getErrorMessage } from '../utils/messages.js'
+import {
+  DEFAULT_THEME_COLOR,
+  LANGUAGES,
+  THEME_COLORS,
+} from '../../../preferences/preferences.js'
+import { usePreferences } from '../../../preferences/usePreferences.js'
 import DriverLink from './DriverLink.jsx'
 import { icons } from '../icons.js'
+
+function ThemePopover() {
+  const {
+    color,
+    colorMode,
+    customColor,
+    mode,
+    setColor,
+    setCustomColor,
+    setMode,
+    text,
+  } = usePreferences()
+
+  return (
+    <section className="driver-popover__panel driver-preferences" aria-labelledby="driver-theme-title">
+      <header className="driver-popover__header">
+        <h2 id="driver-theme-title">{text.appearance}</h2>
+      </header>
+
+      <h3 className="driver-preferences__label">{text.themeColor}</h3>
+      <div className="driver-theme-colors">
+        {THEME_COLORS.map((themeColor) => {
+          const isSelected = colorMode === 'preset' && color === themeColor.value
+          const isDefault = themeColor.value === DEFAULT_THEME_COLOR
+          return (
+            <button
+              key={themeColor.value}
+              type="button"
+              className={`driver-theme-colors__option${isSelected ? ' is-selected' : ''}`}
+              style={{ '--swatch-color': themeColor.value }}
+              aria-label={[
+                themeColor.label,
+                isDefault ? text.defaultColor : null,
+                isSelected ? text.selected : null,
+              ].filter(Boolean).join(', ')}
+              aria-pressed={isSelected}
+              title={themeColor.label}
+              onClick={() => setColor(themeColor.value)}
+            >
+              {isSelected && <icons.check size={18} />}
+              {isDefault && (
+                <span className="driver-theme-colors__default">{text.defaultColor}</span>
+              )}
+            </button>
+          )
+        })}
+        <div
+          className={`driver-theme-custom${colorMode === 'custom' ? ' is-selected' : ''}`}
+          style={{ '--custom-color': customColor ?? 'transparent' }}
+        >
+          <span className="driver-theme-custom__content" aria-hidden="true">
+            <span className="driver-theme-custom__preview">
+              <icons.droplet size={15} />
+            </span>
+            <span className="driver-theme-custom__label">{text.customizeColor}</span>
+          </span>
+          {colorMode === 'custom' && (
+            <span className="driver-theme-custom__selected" aria-hidden="true">
+              <icons.check size={11} />
+            </span>
+          )}
+          <input
+            type="color"
+            className="driver-theme-custom__input"
+            aria-label={`${text.customizeColor}${colorMode === 'custom' ? `, ${text.selected}` : ''}`}
+            title={text.customizeColor}
+            value={customColor ?? color}
+            onChange={(event) => setCustomColor(event.currentTarget.value)}
+          />
+        </div>
+      </div>
+
+      <h3 className="driver-preferences__label driver-preferences__mode-label">{text.displayMode}</h3>
+      <div className="driver-theme-modes" role="group" aria-label={text.displayMode}>
+        <button
+          type="button"
+          className={`driver-theme-modes__option${mode === 'light' ? ' is-selected' : ''}`}
+          aria-pressed={mode === 'light'}
+          onClick={() => setMode('light')}
+        >
+          <icons.sun size={17} />
+          {text.light}
+        </button>
+        <button
+          type="button"
+          className={`driver-theme-modes__option${mode === 'dark' ? ' is-selected' : ''}`}
+          aria-pressed={mode === 'dark'}
+          onClick={() => setMode('dark')}
+        >
+          <icons.moon size={17} />
+          {text.dark}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+function LanguagePopover() {
+  const { language, setLanguage, text } = usePreferences()
+
+  return (
+    <section className="driver-popover__panel driver-preferences" aria-labelledby="driver-language-title">
+      <header className="driver-popover__header">
+        <h2 id="driver-language-title">{text.language}</h2>
+      </header>
+      <ul className="driver-language-list">
+        {LANGUAGES.map((option) => {
+          const isSelected = language === option.value
+          return (
+            <li key={option.value}>
+              <button
+                type="button"
+                className={`driver-language-list__option${isSelected ? ' is-selected' : ''}`}
+                aria-pressed={isSelected}
+                onClick={() => setLanguage(option.value)}
+              >
+                <span className="driver-language-list__flag" aria-hidden="true">{option.flag}</span>
+                <span>{option.label}</span>
+                {isSelected && <icons.check size={18} aria-hidden="true" />}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
 
 function NotificationsPopover() {
   const notifications = useAsync(getNotifications)
@@ -205,6 +338,7 @@ function MessagesPopover({ onNavigate }) {
 
 export default function DriverFloatingNav() {
   const { data, reload } = useAsync(getInboxSummary)
+  const { text } = usePreferences()
   const [panel, setPanel] = useState(null)
   const [isClosing, setIsClosing] = useState(false)
   const [popoverPosition, setPopoverPosition] = useState(null)
@@ -386,6 +520,30 @@ export default function DriverFloatingNav() {
           </span>
         )}
       </button>
+      <button
+        ref={(element) => { triggerRefs.current.theme = element }}
+        type="button"
+        className="driver-floating-nav__item"
+        aria-label={text.appearance}
+        aria-expanded={panel === 'theme' && !isClosing}
+        aria-controls="driver-floating-nav-popover"
+        title={text.appearance}
+        onClick={() => togglePanel('theme')}
+      >
+        <icons.sliders size={22} />
+      </button>
+      <button
+        ref={(element) => { triggerRefs.current.language = element }}
+        type="button"
+        className="driver-floating-nav__item"
+        aria-label={text.language}
+        aria-expanded={panel === 'language' && !isClosing}
+        aria-controls="driver-floating-nav-popover"
+        title={text.language}
+        onClick={() => togglePanel('language')}
+      >
+        <icons.globe size={22} />
+      </button>
       <DriverLink
         className="driver-floating-nav__item"
         to={DRIVER_PATHS.profile}
@@ -404,18 +562,21 @@ export default function DriverFloatingNav() {
             key={panel}
             className={`driver-popover${isClosing ? ' is-closing' : ''}`}
             role="region"
-            aria-label={
-              panel === 'notifications' ? 'Panneau des notifications' : 'Panneau des messages'
-            }
+            aria-label={panel === 'notifications'
+              ? 'Panneau des notifications'
+              : panel === 'messages'
+                ? 'Panneau des messages'
+                : panel === 'theme'
+                  ? text.appearance
+                  : text.language}
             aria-hidden={isClosing}
             inert={isClosing}
             style={popoverStyle}
           >
-            {panel === 'notifications' ? (
-              <NotificationsPopover />
-            ) : (
-              <MessagesPopover onNavigate={closePanel} />
-            )}
+            {panel === 'notifications' && <NotificationsPopover />}
+            {panel === 'messages' && <MessagesPopover onNavigate={closePanel} />}
+            {panel === 'theme' && <ThemePopover />}
+            {panel === 'language' && <LanguagePopover />}
           </div>,
           document.body,
         )}
