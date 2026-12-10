@@ -1,6 +1,44 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiEye, FiEyeOff } from 'react-icons/fi';
+import {
+  FiAlertCircle,
+  FiCheckCircle,
+  FiEye,
+  FiEyeOff,
+} from 'react-icons/fi';
+import { register } from '../api/auth';
+
+function getRegistrationErrorMessage(error) {
+  const responseData = error?.response?.data;
+  const validationErrors = responseData?.errors;
+  const messages = Array.isArray(validationErrors)
+    ? validationErrors
+    : validationErrors && typeof validationErrors === 'object'
+      ? Object.values(validationErrors).flat()
+      : [];
+  const validationMessage = messages.find(
+    (message) => typeof message === 'string' && message.trim(),
+  );
+
+  if (validationMessage) return validationMessage;
+  if (typeof responseData?.message === 'string' && responseData.message.trim()) {
+    return responseData.message;
+  }
+  if (error?.message === 'VITE_API_URL is not configured.') {
+    return "Le service d'inscription n'est pas configuré. Contactez l'assistance.";
+  }
+  if (!error?.response) {
+    return "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.";
+  }
+  if (error.response.status >= 500) {
+    return 'Le serveur rencontre un problème. Réessayez dans quelques instants.';
+  }
+  if (error.response.status === 429) {
+    return 'Trop de tentatives. Veuillez patienter avant de réessayer.';
+  }
+
+  return "La création du compte a échoué. Vérifiez vos informations et réessayez.";
+}
 
 function Register() {
   const [showPassword, setShowPassword] = useState(false);
@@ -8,6 +46,9 @@ function Register() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
+  const [requestError, setRequestError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [pfpPreview, setPfpPreview] = useState('');
   const [pfpName, setPfpName] = useState('');
 
@@ -20,8 +61,10 @@ function Register() {
     setPfpName(file.name);
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    setRequestError('');
+    setSuccessMessage('');
 
     if (password !== confirmPassword) {
       setPasswordError('Les mots de passe ne correspondent pas.');
@@ -29,7 +72,18 @@ function Register() {
     }
 
     setPasswordError('');
-    // La création du compte sera connectée au backend ultérieurement.
+    setIsSubmitting(true);
+
+    try {
+      await register(new FormData(event.currentTarget));
+      setSuccessMessage(
+        'Votre compte a été créé avec succès. Vous pouvez maintenant vous connecter.',
+      );
+    } catch (error) {
+      setRequestError(getRegistrationErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handlePasswordChange = (event) => {
@@ -159,6 +213,37 @@ function Register() {
         .auth-register .auth-submit {
           min-height: 48px;
           margin-top: 3px;
+        }
+
+        .auth-register .auth-feedback {
+          display: flex;
+          align-items: flex-start;
+          gap: 9px;
+          margin: 0;
+          padding: 11px 13px;
+          border: 1px solid;
+          border-radius: 9px;
+          font-size: 13px;
+          line-height: 1.5;
+        }
+
+        .auth-register .auth-feedback svg {
+          flex: 0 0 17px;
+          width: 17px;
+          height: 17px;
+          margin-top: 1px;
+        }
+
+        .auth-register .auth-feedback-error {
+          color: #a93226;
+          background: #fff1ef;
+          border-color: #f1c5bf;
+        }
+
+        .auth-register .auth-feedback-success {
+          color: #206c46;
+          background: #effaf3;
+          border-color: #b9e3ca;
         }
 
         .auth-register .auth-switch {
@@ -308,7 +393,7 @@ function Register() {
                     className="auth-input"
                     type="tel"
                     id="register-phone"
-                    name="phone"
+                    name="phone_number"
                     placeholder="+261 XX XX XXX XX"
                     autoComplete="tel"
                     required
@@ -385,13 +470,28 @@ function Register() {
                   </div>
 
                   {passwordError && (
-                    <p className="auth-error" role="alert">
+                    <p className="auth-feedback auth-feedback-error" role="alert">
+                      <FiAlertCircle aria-hidden="true" />
                       {passwordError}
                     </p>
                   )}
                 </div>
 
-                <button className="auth-submit" type="submit">
+                {requestError && (
+                  <p className="auth-feedback auth-feedback-error" role="alert">
+                    <FiAlertCircle aria-hidden="true" />
+                    {requestError}
+                  </p>
+                )}
+
+                {successMessage && (
+                  <p className="auth-feedback auth-feedback-success" role="status">
+                    <FiCheckCircle aria-hidden="true" />
+                    {successMessage}
+                  </p>
+                )}
+
+                <button className="auth-submit" type="submit" disabled={isSubmitting}>
                   Créer mon compte
                 </button>
 
