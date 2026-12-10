@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react'
 import './adminLayout.css'
 
 const navigationItems = [
@@ -102,6 +101,14 @@ export function NavigationIcon({ name }) {
     )
   }
 
+  if (name === 'plus') {
+    return (
+      <svg {...commonProps}>
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    )
+  }
+
   return (
     <svg {...commonProps}>
       <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
@@ -133,43 +140,7 @@ export default function Sidebar({
   pathname,
   onNavigate,
   onClose,
-  userName,
 }) {
-  const [profileOpen, setProfileOpen] = useState(false)
-  const profileRef = useRef(null)
-  const profileButtonRef = useRef(null)
-  const profileLabel = userName?.trim() || 'Administrateur'
-
-  useEffect(() => {
-    if (!profileOpen) return
-
-    function closeOnOutsideClick(event) {
-      if (!profileRef.current?.contains(event.target)) {
-        setProfileOpen(false)
-      }
-    }
-
-    function closeOnEscape(event) {
-      if (event.key === 'Escape') {
-        setProfileOpen(false)
-        profileButtonRef.current?.focus()
-      }
-    }
-
-    document.addEventListener('pointerdown', closeOnOutsideClick)
-    document.addEventListener('keydown', closeOnEscape)
-
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsideClick)
-      document.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [profileOpen])
-
-  function navigateFromProfile(event, href) {
-    onNavigate(event, href)
-    setProfileOpen(false)
-  }
-
   return (
     <>
       {isOpen && (
@@ -216,63 +187,6 @@ export default function Sidebar({
           })}
         </nav>
 
-        <div className="admin-sidebar-bottom">
-          <div className="admin-sidebar-profile" ref={profileRef}>
-            <button
-              ref={profileButtonRef}
-              type="button"
-              className={`admin-sidebar-profile__button${profileOpen || pathname === '/admin/profile' ? ' active' : ''}`}
-              aria-label={profileOpen ? 'Fermer le profil' : 'Ouvrir le profil'}
-              aria-expanded={profileOpen}
-              aria-controls="admin-profile-popover"
-              onClick={() => setProfileOpen((open) => !open)}
-            >
-              <NavigationIcon name="profile" />
-            </button>
-
-            <div
-              id="admin-profile-popover"
-              className="admin-profile-popover"
-              role="group"
-              aria-labelledby="admin-profile-popover-name"
-              hidden={!profileOpen}
-            >
-              <div className="admin-profile-popover__identity">
-                <span className="admin-profile-popover__avatar" aria-hidden="true">
-                  <NavigationIcon name="profile" />
-                </span>
-                <p className="admin-profile-popover__eyebrow">Administration VTC</p>
-                <p
-                  id="admin-profile-popover-name"
-                  className="admin-profile-popover__name"
-                >
-                  {profileLabel}
-                </p>
-              </div>
-              <a
-                className="admin-profile-popover__link"
-                href="/admin/profile"
-                aria-current={pathname === '/admin/profile' ? 'page' : undefined}
-                onClick={(event) => navigateFromProfile(event, '/admin/profile')}
-              >
-                <span>Voir le profil</span>
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </a>
-            </div>
-          </div>
-        </div>
       </aside>
     </>
   )

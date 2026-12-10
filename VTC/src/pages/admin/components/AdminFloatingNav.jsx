@@ -11,7 +11,21 @@ const quickLinks = [
   { label: 'Paramètres', href: '/admin/settings', icon: 'settings', Page: PlatformSettingsPage },
 ]
 
+const mobileLinks = [
+  { label: 'Chauffeur', href: '/admin/drivers', icon: 'drivers' },
+  { label: 'Client', href: '/admin/clients', icon: 'clients' },
+]
+
+const moreLinks = [
+  { label: 'Comptes et permissions', href: '/admin/accounts-permissions', icon: 'accounts' },
+  { label: 'Notifications', href: '/admin/notifications', icon: 'notifications' },
+  { label: 'Profil', href: '/admin/profile', icon: 'profile' },
+  { label: 'Paramètres', href: '/admin/settings', icon: 'settings' },
+  { label: 'Rapports', href: '/admin/reports', icon: 'reports' },
+]
+
 const panelId = 'admin-floating-nav-panel'
+const morePanelId = 'admin-mobile-more-panel'
 
 function isActive(href, pathname) {
   if (href === '/admin') {
@@ -27,6 +41,8 @@ export default function AdminFloatingNav({ pathname, onNavigate }) {
   const navRef = useRef(null)
   const panelRef = useRef(null)
   const buttonRefs = useRef({})
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreButtonRef = useRef(null)
   const openLink = quickLinks.find(({ href }) => href === openHref)
 
   useEffect(() => {
@@ -59,12 +75,40 @@ export default function AdminFloatingNav({ pathname, onNavigate }) {
     }
   }, [openHref])
 
+  useEffect(() => {
+    if (!moreOpen) return undefined
+
+    function handleKeyDown(event) {
+      if (event.key !== 'Escape') return
+
+      setMoreOpen(false)
+      moreButtonRef.current?.focus()
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [moreOpen])
+
+  function navigateFromMore(event, href) {
+    setMoreOpen(false)
+    onNavigate(event, href)
+  }
+
   return (
     <>
       {openLink && (
         <div
           className="admin-floating-nav__backdrop"
           aria-hidden="true"
+        />
+      )}
+
+      {moreOpen && (
+        <button
+          type="button"
+          className="admin-mobile-bottom-nav__backdrop"
+          aria-label="Fermer le menu Plus"
+          onClick={() => setMoreOpen(false)}
         />
       )}
 
@@ -100,6 +144,85 @@ export default function AdminFloatingNav({ pathname, onNavigate }) {
           )
         })}
       </nav>
+
+      <nav
+        className={`admin-mobile-bottom-nav${moreOpen ? ' admin-mobile-bottom-nav--open' : ''}`}
+        aria-label="Navigation administrateur"
+      >
+        {mobileLinks.map(({ label, href, icon }) => {
+          const active = isActive(href, pathname)
+
+          return (
+            <a
+              key={href}
+              className={`admin-mobile-bottom-nav__link${active ? ' active' : ''}`}
+              href={href}
+              aria-current={active ? 'page' : undefined}
+              onClick={(event) => onNavigate(event, href)}
+            >
+              <NavigationIcon name={icon} />
+              <span>{label}</span>
+            </a>
+          )
+        })}
+        <a
+          className={`admin-mobile-bottom-nav__link admin-mobile-bottom-nav__link--dashboard${isActive('/admin', pathname) ? ' active' : ''}`}
+          href="/admin"
+          aria-current={isActive('/admin', pathname) ? 'page' : undefined}
+          onClick={(event) => onNavigate(event, '/admin')}
+        >
+          <span className="admin-mobile-bottom-nav__dashboard-icon">
+            <NavigationIcon name="dashboard" />
+          </span>
+          <span>Dashboard</span>
+        </a>
+        <a
+          className={`admin-mobile-bottom-nav__link${isActive('/admin/transactions', pathname) ? ' active' : ''}`}
+          href="/admin/transactions"
+          aria-current={isActive('/admin/transactions', pathname) ? 'page' : undefined}
+          onClick={(event) => onNavigate(event, '/admin/transactions')}
+        >
+          <NavigationIcon name="transactions" />
+          <span>Transactions</span>
+        </a>
+        <button
+          ref={moreButtonRef}
+          type="button"
+          className={`admin-mobile-bottom-nav__link${moreOpen ? ' active' : ''}`}
+          aria-label="Plus"
+          aria-expanded={moreOpen}
+          aria-controls={moreOpen ? morePanelId : undefined}
+          onClick={() => setMoreOpen((open) => !open)}
+        >
+          <NavigationIcon name="plus" />
+          <span>Plus</span>
+        </button>
+      </nav>
+
+      {moreOpen && (
+        <nav
+          id={morePanelId}
+          className="admin-mobile-bottom-nav__panel"
+          aria-label="Autres pages administrateur"
+        >
+          {moreLinks.map(({ label, href, icon }) => {
+            const active = isActive(href, pathname)
+
+            return (
+              <a
+                key={href}
+                className={`admin-mobile-bottom-nav__panel-link${active ? ' active' : ''}`}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                onClick={(event) => navigateFromMore(event, href)}
+              >
+                <NavigationIcon name={icon} />
+                <span>{label}</span>
+              </a>
+            )
+          })}
+        </nav>
+      )}
 
       {openLink && (
         <aside

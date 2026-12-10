@@ -160,6 +160,7 @@
 }
 
 .admin-table th:last-child {
+  position: relative;
   border-top-right-radius: 8px;
 }
 
