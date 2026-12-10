@@ -13,7 +13,6 @@ const navigationItems = [
     href: '/admin/accounts-permissions',
     icon: 'accounts',
   },
-  { label: 'Notifications', href: '/admin/notifications', icon: 'notifications' },
 ]
 
 export function NavigationIcon({ name }) {
