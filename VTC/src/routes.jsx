@@ -1,5 +1,5 @@
-import DriverLayout from './driver/layouts/DriverLayout.jsx'
-import { driverRoutes } from './driver/driverRoutes.jsx'
+import DriverLayout from './espaces/driver/layouts/DriverLayout.jsx'
+import { driverRoutes } from './espaces/driver/driverRoutes.jsx'
 
 export const roleRoutes = {
   client: {

@@ -1,8 +1,0 @@
-/* Base globale : la charte graphique de l'application est définie dans App.css */
-:root {
-  color-scheme: light;
-}
-
-#root {
-  min-height: 100svh;
-}

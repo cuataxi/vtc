@@ -1,0 +1,303 @@
+/* Tableau de bord : accents de couleur, graphique et animations légères */
+
+.dash {
+  --accent-green: #17833b;
+  --accent-blue: #2563eb;
+  --accent-violet: #7c3aed;
+}
+
+.dash-section {
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* Couleurs réutilisées par les indicateurs et les raccourcis */
+.kpi-primary,
+.shortcut-primary {
+  --tone: var(--primary);
+  --tone-soft: #fff5df;
+  --tone-ink: #111820;
+}
+
+.kpi-green,
+.shortcut-green {
+  --tone: var(--accent-green);
+  --tone-soft: #e4f5e9;
+  --tone-ink: #fff;
+}
+
+.kpi-blue,
+.shortcut-blue {
+  --tone: var(--accent-blue);
+  --tone-soft: #e6eefe;
+  --tone-ink: #fff;
+}
+
+.kpi-violet,
+.shortcut-violet {
+  --tone: var(--accent-violet);
+  --tone-soft: #f0e9fd;
+  --tone-ink: #fff;
+}
+
+/* Indicateurs */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpi-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--tone);
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--tone);
+}
+
+.kpi-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--tone-ink);
+  background: var(--tone);
+  border-radius: 12px;
+}
+
+.kpi-card .indicator-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Graphique des 7 derniers jours */
+.week-chart-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.week-chart-value {
+  display: block;
+  color: #111820;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-chart-count {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.week-chart-total {
+  text-align: right;
+}
+
+.week-chart-total strong {
+  color: var(--accent-green);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.week-chart-plot {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  height: 190px;
+}
+
+.week-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+}
+
+.week-bar-track {
+  position: relative;
+  flex: 1;
+  background: var(--background);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.week-bar-fill {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--bar-height);
+  background: var(--accent-blue);
+  border-radius: 10px;
+  opacity: 0.45;
+  transform-origin: bottom;
+  animation: bar-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 70ms);
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.week-bar.is-today .week-bar-fill {
+  background: var(--primary);
+  opacity: 0.85;
+}
+
+.week-bar.is-active .week-bar-fill,
+.week-bar:hover .week-bar-fill {
+  opacity: 1;
+}
+
+.week-bar:not(.is-today).is-active .week-bar-fill,
+.week-bar:not(.is-today):hover .week-bar-fill {
+  background: var(--accent-green);
+}
+
+.week-bar-label {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.week-bar.is-active .week-bar-label {
+  color: #111820;
+  font-weight: 700;
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Raccourcis */
+.dash .shortcut-card {
+  border-top: 3px solid var(--tone);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.dash .shortcut-card .trip-icon {
+  color: var(--tone-ink);
+  background: var(--tone);
+}
+
+.dash .shortcut-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--tone);
+}
+
+.shortcut-arrow {
+  margin-left: auto;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.shortcut-card:hover .shortcut-arrow,
+.shortcut-card:focus-visible .shortcut-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* Dernières courses */
+.dash .trip-card {
+  animation: dash-rise 0.4s ease both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* Chargement */
+.dash-skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.skeleton-block {
+  height: 86px;
+  background: linear-gradient(90deg, #eceff3 25%, #f6f8fa 50%, #eceff3 75%);
+  background-size: 200% 100%;
+  border-radius: 16px;
+  animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+.skeleton-wide {
+  grid-column: 1 / -1;
+  height: 200px;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 1200px) {
+  .kpi-grid,
+  .dash-skeleton {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .kpi-grid,
+  .dash-skeleton {
+    grid-template-columns: 1fr;
+  }
+
+  .week-chart-summary {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .week-chart-total {
+    text-align: left;
+  }
+
+  .week-chart-plot {
+    gap: 6px;
+    height: 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-section,
+  .dash .trip-card,
+  .week-bar-fill,
+  .skeleton-block {
+    animation: none;
+  }
+
+  .kpi-card,
+  .dash .shortcut-card,
+  .shortcut-arrow {
+    transition: none;
+  }
+}
