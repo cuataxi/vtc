@@ -23,7 +23,133 @@ import {
   vehicleStatusLabels,
   verificationStatusLabels,
 } from '../components/statusLabels.js'
+import useAdminDemoData from '../hooks/useAdminDemoData.js'
 import { simulatedDrivers } from './drivers.mock.js'
+import './driverReview.css'
+
+const DRIVER_DEMO_STORAGE_KEY = 'vtc.admin.demo.driver-reviews.v1'
+
+function updateDriverReview(drivers, driverId, review) {
+  return drivers.map((driver) => {
+    if (String(driver.id) !== String(driverId)) return driver
+
+    if (review.type === 'profile') {
+      return {
+        ...driver,
+        profil: {
+          ...driver.profil,
+          statutVerification: review.status,
+          dateValidation: review.status === 'VALIDE' ? new Date().toISOString() : null,
+          motifRefus: review.status === 'REFUSE' ? review.reason || null : null,
+        },
+      }
+    }
+
+    if (review.type === 'vehicle') {
+      return {
+        ...driver,
+        vehicles: driver.vehicles.map((vehicle) => (
+          String(vehicle.id) === String(review.id)
+            ? {
+                ...vehicle,
+                statutValidation: review.status,
+                motifRefus: review.status === 'REFUSE' ? review.reason || null : null,
+              }
+            : vehicle
+        )),
+      }
+    }
+
+    const updateDocuments = (documents) => documents.map((document) => (
+      String(document.id) === String(review.id)
+        ? {
+            ...document,
+            statutVerification: review.status,
+            motifRefus: review.status === 'REFUSE' ? review.reason || null : null,
+          }
+        : document
+    ))
+
+    return {
+      ...driver,
+      documents: updateDocuments(driver.documents),
+      vehicles: driver.vehicles.map((vehicle) => ({
+        ...vehicle,
+        documents: updateDocuments(vehicle.documents),
+      })),
+    }
+  })
+}
+
+function ReviewControls({ label, status, pendingStatuses, onReview, enabled = true }) {
+  const [refusalOpen, setRefusalOpen] = useState(false)
+  const [reason, setReason] = useState('')
+
+  if (!enabled || !pendingStatuses.includes(status)) return null
+
+  function reject(event) {
+    event.preventDefault()
+    onReview('REFUSE', reason.trim())
+    setRefusalOpen(false)
+    setReason('')
+  }
+
+  return (
+    <div className="driver-review-controls" aria-label={`Décision pour ${label}`}>
+      {!refusalOpen ? (
+        <>
+          <button
+            type="button"
+            className="admin-button"
+            onClick={() => onReview('VALIDE', '')}
+            aria-label={`Approuver ${label}`}
+          >
+            Approuver
+          </button>
+          <button
+            type="button"
+            className="admin-button admin-button--secondary"
+            onClick={() => setRefusalOpen(true)}
+            aria-label={`Refuser ${label}`}
+          >
+            Refuser
+          </button>
+        </>
+      ) : (
+        <form
+          className="driver-review-controls__form"
+          onSubmit={reject}
+          aria-label={`Refuser ${label}`}
+        >
+          <label>
+            <span>Motif de refus (facultatif)</span>
+            <textarea
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              maxLength={500}
+              rows={2}
+            />
+          </label>
+          <div className="driver-review-controls__actions">
+            <button type="submit" className="admin-button admin-button--secondary">
+              Confirmer le refus
+            </button>
+            <button
+              type="button"
+              className="admin-button admin-button--secondary"
+              onClick={() => {
+                setRefusalOpen(false)
+                setReason('')
+              }}
+            >
+              Annuler
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  )
+}
 
 function getDriverSortValue(driver, key) {
   if (key === 'chauffeur') return formatFullName(driver)
@@ -66,11 +192,16 @@ function getVehicleSortValue(vehicle, key) {
 }
 
 export function DriversPage({
-  drivers = simulatedDrivers,
+  drivers: providedDrivers,
   loading = false,
   error = false,
   isSimulated = true,
 }) {
+  const { items: demoDrivers } = useAdminDemoData(
+    DRIVER_DEMO_STORAGE_KEY,
+    simulatedDrivers,
+  )
+  const drivers = providedDrivers ?? demoDrivers
   const [filters, setFilters] = useState([])
   const filterFields = [
     { key: 'nom', label: 'Nom', type: 'text', getValue: (driver) => driver.nom },
@@ -217,7 +348,7 @@ export function DriversPage({
   )
 }
 
-function DocumentsTable({ documents }) {
+function DocumentsTable({ documents, onReview, canReview }) {
   const { sort, sortedRows: sortedDocuments, onSort } = useAdminSorting(
     documents,
     getDocumentSortValue,
@@ -253,6 +384,7 @@ function DocumentsTable({ documents }) {
                 sort={sort}
                 onSort={onSort}
               />
+              <th scope="col"><span className="visually-hidden">Décision</span></th>
           </tr>
         </thead>
         <tbody>
@@ -269,6 +401,15 @@ function DocumentsTable({ documents }) {
                 />
               </td>
               <td>{document.motifRefus ?? '—'}</td>
+              <td>
+                <ReviewControls
+                  label={`${document.typeDocument} (${document.subject})`}
+                  status={document.statutVerification}
+                  pendingStatuses={['EN_ATTENTE']}
+                  enabled={canReview}
+                  onReview={(status, reason) => onReview(document, status, reason)}
+                />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -279,12 +420,26 @@ function DocumentsTable({ documents }) {
 
 export function DriverDetailsPage({
   id,
-  drivers = simulatedDrivers,
+  drivers: providedDrivers,
   loading = false,
   error = false,
   isSimulated = true,
 }) {
+  const {
+    items: demoDrivers,
+    error: demoStorageError,
+    message: demoMessage,
+    update,
+  } = useAdminDemoData(DRIVER_DEMO_STORAGE_KEY, simulatedDrivers)
+  const drivers = providedDrivers ?? demoDrivers
   const driver = drivers.find((item) => String(item.id) === String(id))
+
+  function reviewDriver(review) {
+    update(
+      updateDriverReview(demoDrivers, id, review),
+      'Décision de démonstration enregistrée sur cet appareil.',
+    )
+  }
 
   // Documents du chauffeur et de ses véhicules dans un même tableau
   const documents = driver
@@ -323,6 +478,20 @@ export function DriverDetailsPage({
             description="Compte, profil, véhicules et documents du chauffeur."
             isSimulated={isSimulated}
           />
+          {isSimulated && (
+            <p className="driver-review-demo-note">
+              Les décisions modifient uniquement les exemples sur cet appareil. Aucun fichier de
+              document réel n’est disponible dans ces données.
+            </p>
+          )}
+          {isSimulated && demoStorageError && (
+            <p className="driver-review-message driver-review-message--error" role="alert">
+              {demoStorageError}
+            </p>
+          )}
+          {isSimulated && demoMessage && (
+            <p className="driver-review-message" role="status">{demoMessage}</p>
+          )}
 
           <section className="admin-panel" aria-label="Compte du chauffeur">
             <div className="admin-detail-heading">
@@ -367,6 +536,13 @@ export function DriverDetailsPage({
                   : []),
               ]}
             />
+            <ReviewControls
+              label="profil du chauffeur"
+              status={driver.profil.statutVerification}
+              pendingStatuses={['EN_ATTENTE', 'EN_VERIFICATION']}
+              enabled={isSimulated}
+              onReview={(status, reason) => reviewDriver({ type: 'profile', status, reason })}
+            />
           </section>
 
           <section className="admin-panel" aria-label="Véhicules du chauffeur">
@@ -400,6 +576,8 @@ export function DriverDetailsPage({
                       <AdminSortableHeader label="Année" sortKey="annee" sort={vehicleSort} onSort={onVehicleSort} />
                       <AdminSortableHeader label="Couleur" sortKey="couleur" sort={vehicleSort} onSort={onVehicleSort} />
                       <AdminSortableHeader label="Statut" sortKey="statut" sort={vehicleSort} onSort={onVehicleSort} />
+                      <th scope="col">Motif de refus</th>
+                      <th scope="col"><span className="visually-hidden">Décision</span></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -421,6 +599,21 @@ export function DriverDetailsPage({
                             labels={vehicleStatusLabels}
                           />
                         </td>
+                        <td>{vehicle.motifRefus || '—'}</td>
+                        <td>
+                          <ReviewControls
+                            label={`véhicule ${vehicle.immatriculation}`}
+                            status={vehicle.statutValidation}
+                            pendingStatuses={['EN_ATTENTE']}
+                            enabled={isSimulated}
+                            onReview={(status, reason) => reviewDriver({
+                              type: 'vehicle',
+                              id: vehicle.id,
+                              status,
+                              reason,
+                            })}
+                          />
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -431,7 +624,16 @@ export function DriverDetailsPage({
 
           <section className="admin-panel" aria-label="Documents du chauffeur">
             <h2>Documents</h2>
-            <DocumentsTable documents={documents} />
+            <DocumentsTable
+              documents={documents}
+              canReview={isSimulated}
+              onReview={(document, status, reason) => reviewDriver({
+                type: 'document',
+                id: document.id,
+                status,
+                reason,
+              })}
+            />
           </section>
         </>
       )}

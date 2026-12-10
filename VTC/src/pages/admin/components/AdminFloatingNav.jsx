@@ -18,6 +18,7 @@ const mobileLinks = [
 
 const moreLinks = [
   { label: 'Comptes et permissions', href: '/admin/accounts-permissions', icon: 'accounts' },
+  { label: 'Courses', href: '/admin/rides', icon: 'transactions' },
   { label: 'Notifications', href: '/admin/notifications', icon: 'notifications' },
   { label: 'Profil', href: '/admin/profile', icon: 'profile' },
   { label: 'Paramètres', href: '/admin/settings', icon: 'settings' },

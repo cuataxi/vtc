@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react'
 import { navigateTo } from '../../../routes.jsx'
+import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
 import AdminSortableHeader from '../components/AdminSortableHeader.jsx'
 import AdminStateMessage from '../components/AdminStateMessage.jsx'
 import AdminStatusBadge from '../components/AdminStatusBadge.jsx'
+import { applyAdminFilters } from '../components/adminFilterUtils.js'
 import { formatDate, formatNumber } from '../components/adminFormat.js'
-import { getNextAdminSort, sortAdminRows, toAdminSortTimestamp } from '../components/adminSortUtils.js'
-import { rideStatusLabels } from '../components/statusLabels.js'
+import { toAdminSortTimestamp } from '../components/adminSortUtils.js'
+import { rideStatusLabels, toFilterOptions } from '../components/statusLabels.js'
+import useAdminSorting from '../components/useAdminSorting.js'
+import '../components/adminListControls.css'
 import { simulatedDashboardSummary } from './dashboard.mock.js'
 import './dashboard.css'
 
@@ -131,22 +135,6 @@ function DashboardIcon({ name, size = 18 }) {
       <svg {...commonProps}>
         <rect x="3" y="5" width="18" height="16" rx="3" />
         <path d="M16 3v4M8 3v4M3 10h18" />
-      </svg>
-    )
-  }
-
-  if (name === 'filter') {
-    return (
-      <svg {...commonProps}>
-        <path d="M4 6h16l-6 7v5l-4 2v-7L4 6Z" />
-      </svg>
-    )
-  }
-
-  if (name === 'sort') {
-    return (
-      <svg {...commonProps}>
-        <path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" />
       </svg>
     )
   }
@@ -392,9 +380,36 @@ export default function AdminDashboardPage({
 
   const [selectedPeriod, setSelectedPeriod] = useState(periodKeys[0] ?? 'all')
   const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState('ALL')
+  const [rideFilters, setRideFilters] = useState([])
   const [hoveredDonutKey, setHoveredDonutKey] = useState(null)
   const [selectedBarKey, setSelectedBarKey] = useState(null)
+
+  const rideFilterFields = useMemo(
+    () => [
+      { key: 'reference', label: 'Référence', type: 'text', getValue: (ride) => ride.reference },
+      { key: 'adresseDepart', label: 'Départ', type: 'text', getValue: (ride) => ride.adresseDepart },
+      {
+        key: 'adresseDestination',
+        label: 'Destination',
+        type: 'text',
+        getValue: (ride) => ride.adresseDestination,
+      },
+      {
+        key: 'statut',
+        label: 'Statut',
+        type: 'select',
+        options: toFilterOptions(rideStatusLabels),
+        getValue: (ride) => ride.statut,
+      },
+      {
+        key: 'dateCreation',
+        label: 'Date',
+        type: 'date',
+        getValue: (ride) => ride.dateCreation,
+      },
+    ],
+    [],
+  )
 
   const activeSummary = useMemo(() => {
     if (!summary) return null
@@ -407,17 +422,25 @@ export default function AdminDashboardPage({
     return summary
   }, [summary, periodMap, selectedPeriod])
 
+  const startDates = rideFilters
+    .filter((filter) => filter.field === 'dateCreation' && filter.operator === 'from')
+    .map(({ value }) => value)
+  const endDates = rideFilters
+    .filter((filter) => filter.field === 'dateCreation' && filter.operator === 'through')
+    .map(({ value }) => value)
+  const dateRangeError = startDates.some((startDate) =>
+    endDates.some((endDate) => startDate > endDate),
+  )
+
   const filteredRides = useMemo(() => {
     const rides = activeSummary?.recentRides ?? []
+    if (dateRangeError) return []
+
+    const builderFiltered = applyAdminFilters(rides, rideFilters, rideFilterFields)
     const query = searchQuery.trim().toLowerCase()
+    if (!query) return builderFiltered
 
-    return rides.filter((ride) => {
-      if (statusFilter !== 'ALL' && ride.statut !== statusFilter) {
-        return false
-      }
-
-      if (!query) return true
-
+    return builderFiltered.filter((ride) => {
       const statusText = (rideStatusLabels[ride.statut] ?? ride.statut).toLowerCase()
       return [
         ride.reference,
@@ -428,18 +451,12 @@ export default function AdminDashboardPage({
         .filter(Boolean)
         .some((field) => field.toLowerCase().includes(query))
     })
-  }, [activeSummary, searchQuery, statusFilter])
+  }, [activeSummary, dateRangeError, rideFilters, rideFilterFields, searchQuery])
 
-  const [sort, setSort] = useState({ key: null, direction: 'ascending' })
-
-  const sortedRides = useMemo(
-    () => sortAdminRows(filteredRides, sort, getRideSortValue),
-    [filteredRides, sort],
+  const { sort, sortedRows: sortedRides, onSort } = useAdminSorting(
+    filteredRides,
+    getRideSortValue,
   )
-
-  function onSort(key) {
-    setSort((current) => getNextAdminSort(current, key))
-  }
 
   const statusEntries = useMemo(
     () =>
@@ -484,17 +501,6 @@ export default function AdminDashboardPage({
   }, [barEntries])
 
   const activeBarKey = selectedBarKey ?? defaultBarKey
-
-  const sortSelectValue = sort.key ? `${sort.key}:${sort.direction}` : 'default'
-
-  function handleSortSelect(value) {
-    if (value === 'default') {
-      setSort({ key: null, direction: 'ascending' })
-      return
-    }
-    const [key, direction] = value.split(':')
-    setSort({ key, direction })
-  }
 
   return (
     <PageContainer className="admin-management admin-management--dashboard">
@@ -760,126 +766,95 @@ export default function AdminDashboardPage({
             <section className="dashboard-recent" aria-label="Dernières courses">
               <header className="dashboard-recent__header">
                 <h2>Dernières courses</h2>
-
-                <div className="dashboard-recent__controls">
-                  <label className="dashboard-mini-search">
-                    <DashboardIcon name="search" size={14} />
-                    <input
-                      type="search"
-                      value={searchQuery}
-                      onChange={(event) => setSearchQuery(event.target.value)}
-                      placeholder="Rechercher…"
-                      aria-label="Filtrer les dernières courses"
-                    />
-                  </label>
-
-                  <label className="dashboard-pill-select">
-                    <DashboardIcon name="filter" size={14} />
-                    <select
-                      aria-label="Filtrer par statut"
-                      value={statusFilter}
-                      onChange={(event) => setStatusFilter(event.target.value)}
-                    >
-                      <option value="ALL">Filtrer : Tous</option>
-                      {Object.entries(rideStatusLabels).map(([statusKey, statusLabel]) => (
-                        <option key={statusKey} value={statusKey}>
-                          {statusLabel}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="dashboard-pill-select">
-                    <DashboardIcon name="sort" size={14} />
-                    <select
-                      aria-label="Trier les dernières courses"
-                      value={sortSelectValue}
-                      onChange={(event) => handleSortSelect(event.target.value)}
-                    >
-                      <option value="default">Trier par</option>
-                      <option value="date:descending">Plus récentes</option>
-                      <option value="date:ascending">Plus anciennes</option>
-                      <option value="reference:ascending">Référence A–Z</option>
-                      <option value="statut:ascending">Statut</option>
-                    </select>
-                  </label>
-                </div>
               </header>
 
+              <AdminFilterBuilder
+                fields={rideFilterFields}
+                filters={rideFilters}
+                onChange={setRideFilters}
+              />
+
+              {dateRangeError && (
+                <p className="admin-list-validation" role="alert">
+                  La date de début doit être antérieure ou égale à la date de fin.
+                </p>
+              )}
+
               {sortedRides.length === 0 ? (
-                <div className="dashboard-recent__empty">
-                  <AdminStateMessage>
-                    {activeSummary.recentRides.length === 0
-                      ? 'Aucune course récente.'
-                      : 'Aucune course ne correspond aux filtres sélectionnés.'}
-                  </AdminStateMessage>
-                  {(searchQuery || statusFilter !== 'ALL') && (
-                    <button
-                      type="button"
-                      className="dashboard-reset-btn"
-                      onClick={() => {
-                        setSearchQuery('')
-                        setStatusFilter('ALL')
-                      }}
-                    >
-                      Réinitialiser les filtres
-                    </button>
-                  )}
-                </div>
+                <AdminStateMessage>
+                  {activeSummary.recentRides.length === 0
+                    ? 'Aucune course récente.'
+                    : 'Aucune course ne correspond aux filtres.'}
+                </AdminStateMessage>
               ) : (
-                <div
-                  className="admin-table-scroll"
-                  role="region"
-                  aria-label="Tableau des dernières courses"
-                  tabIndex={0}
-                >
-                  <table className="admin-table">
-                    <thead>
-                      <tr>
-                        <AdminSortableHeader
-                          label="Référence"
-                          sortKey="reference"
-                          sort={sort}
-                          onSort={onSort}
-                        />
-                        <AdminSortableHeader
-                          label="Trajet"
-                          sortKey="trajet"
-                          sort={sort}
-                          onSort={onSort}
-                        />
-                        <AdminSortableHeader
-                          label="Date"
-                          sortKey="date"
-                          sort={sort}
-                          onSort={onSort}
-                        />
-                        <AdminSortableHeader
-                          label="Statut"
-                          sortKey="statut"
-                          sort={sort}
-                          onSort={onSort}
-                        />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sortedRides.map((ride) => (
-                        <tr key={ride.id}>
-                          <td>
-                            <span className="admin-table__main">{ride.reference}</span>
-                          </td>
-                          <td>
-                            {ride.adresseDepart} → {ride.adresseDestination}
-                          </td>
-                          <td>{formatDate(ride.dateCreation)}</td>
-                          <td>
-                            <AdminStatusBadge status={ride.statut} labels={rideStatusLabels} />
-                          </td>
+                <>
+                  <p className="admin-result-count" aria-live="polite">
+                    {sortedRides.length} course{sortedRides.length > 1 ? 's' : ''}
+                  </p>
+                  <div
+                    className="admin-table-scroll"
+                    role="region"
+                    aria-label="Tableau des dernières courses"
+                    tabIndex={0}
+                  >
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <AdminSortableHeader
+                            label="Référence"
+                            sortKey="reference"
+                            sort={sort}
+                            onSort={onSort}
+                          />
+                          <AdminSortableHeader
+                            label="Trajet"
+                            sortKey="trajet"
+                            sort={sort}
+                            onSort={onSort}
+                          />
+                          <AdminSortableHeader
+                            label="Date"
+                            sortKey="date"
+                            sort={sort}
+                            onSort={onSort}
+                          />
+                          <AdminSortableHeader
+                            label="Statut"
+                            sortKey="statut"
+                            sort={sort}
+                            onSort={onSort}
+                          />
+                          <th scope="col"><span className="visually-hidden">Fiche</span></th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        {sortedRides.map((ride) => (
+                          <tr key={ride.id}>
+                            <td>
+                              <span className="admin-table__main">{ride.reference}</span>
+                            </td>
+                            <td>
+                              {ride.adresseDepart} → {ride.adresseDestination}
+                            </td>
+                            <td>{formatDate(ride.dateCreation)}</td>
+                            <td>
+                              <AdminStatusBadge status={ride.statut} labels={rideStatusLabels} />
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="admin-button"
+                                onClick={() => navigateTo(`/admin/rides/${encodeURIComponent(ride.id)}`)}
+                              >
+                                Voir la fiche
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </section>
           </>

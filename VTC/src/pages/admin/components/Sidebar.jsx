@@ -5,6 +5,7 @@ const navigationItems = [
   { label: 'Dashboard', href: '/admin', icon: 'dashboard' },
   { label: 'Chauffeur', href: '/admin/drivers', icon: 'drivers' },
   { label: 'Client', href: '/admin/clients', icon: 'clients' },
+  { label: 'Courses', href: '/admin/rides', icon: 'transactions' },
   { label: 'Transactions', href: '/admin/transactions', icon: 'transactions' },
   { label: 'Rapports', href: '/admin/reports', icon: 'reports' },
   {

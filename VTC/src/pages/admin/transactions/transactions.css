@@ -112,11 +112,11 @@
 
 .transactions-pagination__size select {
   width: auto;
-  min-height: 40px;
+  min-height: 36px;
 }
 
 .transactions-pagination__actions .admin-list-control__reset {
-  min-height: 40px;
+  min-height: 36px;
 }
 
 @media (min-width: 1200px) {

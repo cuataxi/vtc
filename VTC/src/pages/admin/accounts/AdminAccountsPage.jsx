@@ -69,6 +69,9 @@ export default function AdminAccountsPage() {
           Consultez les comptes administrateurs, les rôles et les permissions disponibles.
         </p>
       </header>
+      <p className="accounts-readonly-note" role="note">
+        Cette page est en consultation. Elle ne modifie ni les rôles ni les permissions des comptes.
+      </p>
 
       <div className="accounts-content">
         <AdminDemoDataTools

@@ -22,6 +22,52 @@
   outline-offset: 3px;
 }
 
+.settings-demo-warning {
+  margin: -8px 0 20px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.settings-validation-message {
+  margin: 0 0 16px;
+  color: #8a3030;
+  font-size: 13px;
+}
+
+.settings-edit-form {
+  display: grid;
+  min-width: 220px;
+  gap: 10px;
+}
+
+.settings-edit-form input {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  background: var(--color-background);
+  font: inherit;
+}
+
+.settings-edit-form input:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+.settings-edit-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-edit-form__actions .admin-button,
+.settings-action .admin-button {
+  min-height: 38px;
+  padding: 6px 11px;
+}
+
 .settings-table {
   min-width: 640px;
 }
@@ -146,14 +192,36 @@
 
   .settings-table td {
     min-width: 0;
+    display: grid;
+    gap: 4px;
     padding: 0;
     border: 0;
     background: transparent;
     overflow-wrap: anywhere;
   }
 
+  .settings-table td::before {
+    color: var(--color-text-secondary);
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
   .settings-table td:first-child,
   .settings-table td:nth-child(3) {
     grid-column: 1 / -1;
+  }
+
+  .settings-table .settings-action {
+    grid-column: 1 / -1;
+    justify-items: start;
+  }
+
+  .settings-table .settings-action::before {
+    content: '';
+  }
+
+  .settings-edit-form {
+    min-width: 0;
   }
 }

@@ -10,6 +10,7 @@ import AdminProfilePage from './pages/admin/profile/AdminProfilePage.jsx'
 import AdminDashboardPage from './pages/admin/dashboard/AdminDashboardPage.jsx'
 import { ClientDetailsPage, ClientsPage } from './pages/admin/clients/ClientsPage.jsx'
 import { DriverDetailsPage, DriversPage } from './pages/admin/drivers/DriversPage.jsx'
+import { RideDetailsPage, RidesPage } from './pages/admin/rides/RidesPage.jsx'
 
 
 export const roleRoutes = {
@@ -43,6 +44,14 @@ export const roleRoutes = {
       {
         path: '/admin/drivers',
         element: DriversPage,
+      },
+      {
+        path: '/admin/rides/:id',
+        element: RideDetailsPage,
+      },
+      {
+        path: '/admin/rides',
+        element: RidesPage,
       },
       {
         path: '/admin/transactions/:id',

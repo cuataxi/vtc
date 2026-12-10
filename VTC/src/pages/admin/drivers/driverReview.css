@@ -1,0 +1,72 @@
+.driver-review-demo-note,
+.driver-review-message {
+  max-width: 1280px;
+  margin: 0 auto 16px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.driver-review-message {
+  color: #365d3d;
+}
+
+.driver-review-message--error {
+  color: #8a3030;
+}
+
+.driver-review-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 180px;
+}
+
+.driver-review-controls .admin-button {
+  min-height: 38px;
+  padding: 6px 11px;
+}
+
+.driver-review-controls__form {
+  display: grid;
+  gap: 8px;
+  min-width: min(250px, 70vw);
+}
+
+.driver-review-controls__form label {
+  display: grid;
+  gap: 5px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  white-space: normal;
+}
+
+.driver-review-controls__form textarea {
+  min-height: 64px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  background: var(--color-background);
+  font: inherit;
+  resize: vertical;
+}
+
+.driver-review-controls__form textarea:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+.driver-review-controls__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 650px) {
+  .driver-review-controls,
+  .driver-review-controls__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

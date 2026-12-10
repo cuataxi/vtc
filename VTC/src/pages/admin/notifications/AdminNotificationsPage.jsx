@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { navigateTo, resolveRoute } from '../../../routes.jsx'
 import AdminDemoDataTools from '../components/AdminDemoDataTools.jsx'
 import AdminFilterBuilder from '../components/AdminFilterBuilder.jsx'
 import { applyAdminFilters } from '../components/adminFilterUtils.js'
@@ -32,6 +33,20 @@ function getReadStateLabel(notification) {
   if (state === 'LUE') return 'Lue'
   if (state === 'NON_LUE') return 'Non lue'
   return 'Non applicable'
+}
+
+function getAdminTarget(notification) {
+  const { targetPath } = notification
+  if (typeof targetPath !== 'string' || !/^\/admin(?:\/|$)/.test(targetPath)) {
+    return null
+  }
+
+  try {
+    return resolveRoute(targetPath)?.role === 'admin' ? targetPath : null
+  } catch (error) {
+    if (error instanceof URIError) return null
+    throw error
+  }
 }
 
 function StatusBadge({ status, label, prefix }) {
@@ -135,6 +150,7 @@ export default function AdminNotificationsPage({ isFloatingPanel = false }) {
             {filteredNotifications.map((notification) => {
               const deliveryStatus = getDeliveryStatus(notification)
               const readState = getReadState(notification)
+              const targetPath = getAdminTarget(notification)
 
               return (
                 <article className="notification-card" key={notification.id}>
@@ -155,6 +171,18 @@ export default function AdminNotificationsPage({ isFloatingPanel = false }) {
                   <div className="notification-card__body">
                     <h2>{notification.title || 'Notification sans titre'}</h2>
                     <p>{notification.message || 'Contenu non disponible.'}</p>
+                    {targetPath && (
+                      <a
+                        className="notification-card__target"
+                        href={targetPath}
+                        onClick={(event) => {
+                          event.preventDefault()
+                          navigateTo(targetPath)
+                        }}
+                      >
+                        Ouvrir l’élément concerné
+                      </a>
+                    )}
                     <div className="notification-card__meta">
                       <span>{notification.type || 'Type non disponible'}</span>
                       <span>{notification.channel || 'Canal non disponible'}</span>

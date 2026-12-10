@@ -14,9 +14,34 @@
 }
 
 .reports-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 14px;
+  color: #0f2425;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.reports-period select {
+  position: relative;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #e1ecec;
+  border-radius: 999px;
+  color: #0f2425;
+  background: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reports-period select:focus-visible {
+  border-color: #9ec0c0;
+  outline: 2px solid rgba(14, 52, 54, 0.08);
+  outline-offset: 2px;
 }
 
 .reports-chart-card {

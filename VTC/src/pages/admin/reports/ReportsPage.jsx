@@ -2,6 +2,7 @@ import { useState } from 'react'
 import AdminDemoDataTools from '../components/AdminDemoDataTools.jsx'
 import useAdminDemoData from '../hooks/useAdminDemoData.js'
 import { simulatedReports } from '../mocks/adminDemoData.js'
+import { simulatedDashboardSummary } from '../dashboard/dashboard.mock.js'
 import '../components/adminListControls.css'
 import './reports.css'
 
@@ -15,14 +16,32 @@ const reportUnits = {
   'report-payments': { singular: 'paiement', plural: 'paiements' },
 }
 
+const courseReportStatuses = [
+  'EN_ATTENTE',
+  'ACCEPTEE',
+  'CHAUFFEUR_EN_ROUTE',
+  'CHAUFFEUR_ARRIVE',
+  'EN_COURS',
+  'TERMINEE',
+  'ANNULEE',
+]
+
 export default function ReportsPage() {
   const [activeReportId, setActiveReportId] = useState('report-courses')
+  const [selectedPeriod, setSelectedPeriod] = useState('month')
   const { items, error, message, clear, restore } = useAdminDemoData(
     'vtc.admin.demo.reports.v1',
     simulatedReports,
   )
   const activeReport = items.find(({ id }) => id === activeReportId) ?? items[0]
-  const rows = Array.isArray(activeReport?.rows) ? activeReport.rows : []
+  const reportRows = Array.isArray(activeReport?.rows) ? activeReport.rows : []
+  const periodData = simulatedDashboardSummary.byPeriod?.[selectedPeriod]
+  const rows = activeReport?.id === 'report-courses' && periodData
+    ? reportRows.map((row, index) => ({
+        ...row,
+        value: periodData.ridesByStatus[courseReportStatuses[index]] ?? 0,
+      }))
+    : reportRows
   const values = rows.map(({ value }) =>
     Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0,
   )
@@ -54,10 +73,6 @@ export default function ReportsPage() {
           onClear={clear}
           onRestore={restore}
         />
-        <p className="reports-period">
-          Période non renseignée dans les exemples de démonstration.
-        </p>
-
         {items.length === 0 ? (
           <section className="reports-empty" aria-live="polite">
             <h2>Aucun exemple de rapport</h2>
@@ -88,6 +103,23 @@ export default function ReportsPage() {
 
             {activeReport && (
               <div className="reports-chart-content">
+                {activeReport.id === 'report-courses' && periodData ? (
+                  <label className="reports-period">
+                    <span>Période des courses</span>
+                    <select
+                      value={selectedPeriod}
+                      onChange={(event) => setSelectedPeriod(event.target.value)}
+                    >
+                      {Object.entries(simulatedDashboardSummary.byPeriod).map(([key, period]) => (
+                        <option key={key} value={key}>{period.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <p className="reports-period" role="note">
+                    La période n’est pas renseignée pour ce rapport dans les exemples.
+                  </p>
+                )}
                 <header className="reports-chart-header">
                   <div>
                     <h2>{activeReport.title}</h2>

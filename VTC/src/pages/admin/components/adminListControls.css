@@ -19,22 +19,23 @@
 .admin-list-control select {
   width: 100%;
   min-width: 0;
-  min-height: 46px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  color: var(--color-text);
-  background-color: var(--color-background);
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #e1ecec;
+  border-radius: 999px;
+  color: #0f2425;
+  background-color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 12.5px;
+  font-weight: 600;
 }
 
 .admin-list-control input:focus-visible,
 .admin-list-control select:focus-visible,
 .admin-list-control__reset:focus-visible {
-  border-color: var(--color-primary-dark);
-  outline: 3px solid rgba(245, 169, 0, 0.22);
-  outline-offset: 1px;
+  border-color: #9ec0c0;
+  outline: 2px solid rgba(14, 52, 54, 0.08);
+  outline-offset: 2px;
 }
 
 .admin-list-control select {
@@ -43,16 +44,16 @@
 
 .admin-list-control__reset {
   display: inline-flex;
-  min-height: 46px;
+  min-height: 36px;
   align-items: center;
   justify-content: center;
   padding: 0 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  color: var(--color-text);
-  background: var(--color-background);
+  border: 1px solid #e1ecec;
+  border-radius: 999px;
+  color: #0f2425;
+  background: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
 }

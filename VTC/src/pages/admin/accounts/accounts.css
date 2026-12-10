@@ -13,6 +13,14 @@
   margin: 0 auto;
 }
 
+.accounts-readonly-note {
+  max-width: 1280px;
+  margin: 0 auto 16px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .accounts-card {
   min-width: 0;
   padding: 22px;

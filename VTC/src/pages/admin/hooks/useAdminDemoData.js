@@ -60,13 +60,16 @@ export default function useAdminDemoData(storageKey, initialData) {
       window.dispatchEvent(new CustomEvent(DEMO_DATA_CHANGE_EVENT, {
         detail: { storageKey, ...nextState },
       }))
+      return true
     } catch {
       setState((current) => ({ ...current, error: STORAGE_ERROR }))
+      return false
     }
   }
 
   return {
     ...state,
+    update: save,
     clear: () => save([], 'Les données de démonstration ont été effacées sur cet appareil.'),
     restore: () => save(initialData, 'Les exemples ont été rechargés sur cet appareil.'),
   }

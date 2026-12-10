@@ -1,0 +1,62 @@
+.admin-rides .admin-rides-note {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto 16px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-rides .admin-table td:nth-child(2) {
+  min-width: 220px;
+  white-space: normal;
+}
+
+.admin-rides-pagination,
+.admin-rides-pagination__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-rides-pagination {
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.admin-rides-pagination .admin-result-count {
+  margin: 0;
+}
+
+.admin-rides-pagination__actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.admin-rides-pagination .admin-list-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-rides-pagination .admin-list-control select {
+  width: auto;
+  min-height: 36px;
+}
+
+.admin-rides-pagination .admin-list-control__reset {
+  min-height: 36px;
+}
+
+@media (max-width: 760px) {
+  .admin-rides-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-rides-pagination__actions {
+    justify-content: flex-start;
+  }
+}

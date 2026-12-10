@@ -792,88 +792,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 18px;
-}
-
-.dashboard-recent__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.dashboard-mini-search {
-  display: inline-flex;
-  min-width: 185px;
-  min-height: 36px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 13px;
-  border: 1px solid var(--dash-border);
-  border-radius: 999px;
-  color: var(--dash-muted);
-  background: var(--dash-soft);
-}
-
-.dashboard-mini-search input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  color: var(--dash-ink);
-  background: transparent;
-  font-size: 12.5px;
-  outline: none;
-}
-
-.dashboard-mini-search input::placeholder {
-  color: #8b9d9e;
-}
-
-.dashboard-pill-select {
-  display: inline-flex;
-  min-height: 36px;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 6px;
-  padding: 0 12px;
-  border: 1px solid var(--dash-border);
-  border-radius: 999px;
-  color: var(--dash-ink);
-  background: var(--dash-card);
-  font-size: 12.5px;
-  font-weight: 550;
-  white-space: nowrap;
-}
-
-.dashboard-pill-select select {
-  border: 0;
-  color: var(--dash-ink);
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-  outline: none;
-}
-
-.dashboard-recent__empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-}
-
-.dashboard-reset-btn {
-  min-height: 36px;
-  padding: 6px 14px;
-  border: 1px solid var(--dash-border);
-  border-radius: 999px;
-  color: var(--dash-ink);
-  background: var(--dash-soft);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.dashboard-reset-btn:hover {
-  background: #e5f1f1;
+  margin-bottom: 16px;
 }
 
 .dashboard-recent .admin-table-scroll {
@@ -928,10 +847,7 @@
 .dashboard-icon-circle:focus-visible,
 .dashboard-legend__item:focus-visible,
 .dashboard-pill-bars__track:focus-visible,
-.dashboard-reset-btn:focus-visible,
-.dashboard-period-select:focus-within,
-.dashboard-pill-select:focus-within,
-.dashboard-mini-search:focus-within {
+.dashboard-period-select:focus-within {
   outline: 2px solid var(--dash-teal);
   outline-offset: 2px;
 }
@@ -1029,14 +945,6 @@
 
   .dashboard-pill-bars__label {
     font-size: 10px;
-  }
-
-  .dashboard-recent__controls {
-    width: 100%;
-  }
-
-  .dashboard-mini-search {
-    flex: 1 1 100%;
   }
 
   .dashboard-recent .admin-table thead th,

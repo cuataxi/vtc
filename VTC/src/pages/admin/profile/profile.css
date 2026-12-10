@@ -1,28 +1,8 @@
-.admin-profile-empty {
-  gap: 12px;
-  padding: clamp(32px, 6vw, 56px) 24px;
-}
-
-.admin-profile-empty__icon {
-  display: grid;
-  width: 58px;
-  height: 58px;
-  place-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
+.admin-profile-demo-note {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
   color: var(--color-text-secondary);
-  background: var(--color-surface);
-}
-
-.admin-profile-empty h2 {
-  margin: 0;
-  color: var(--color-text);
-  font-size: 18px;
-}
-
-.admin-profile-empty p {
-  max-width: 460px;
-  color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.5;
 }
