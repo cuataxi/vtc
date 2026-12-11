@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { Icon } from "../components/Icons";
 import { activeTrips, placeSuggestions, vehicleCategories, recentTrips } from "../data/demoData";
 import voitureCourseImage from "../../../assets/img/Voiture jaune en mouvement.png";
@@ -100,6 +101,8 @@ function getFilteredPlaces(query) {
 }
 
 export function HomePage({ onNavigate }) {
+  const outletContext = useOutletContext();
+  const routerNavigate = useNavigate();
   const [departure, setDeparture] = useState("");
   const [destination, setDestination] = useState("");
   const [activeField, setActiveField] = useState(null);
@@ -137,6 +140,17 @@ export function HomePage({ onNavigate }) {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeModal]);
+
+  function navigatePage(destination) {
+    const routes = {
+      Accueil: "/client/accueil",
+      Historique: "/client/historique",
+    };
+    const target = destination.startsWith("/") ? destination : routes[destination] || "/client/accueil";
+    if (onNavigate) onNavigate(destination);
+    else if (outletContext?.navigate) outletContext.navigate(destination);
+    else routerNavigate(target);
+  }
 
   function scheduleShowCard(delay = 650) {
     if (interactionTimerRef.current) {
@@ -421,12 +435,16 @@ export function HomePage({ onNavigate }) {
               <div className="booking-actions-row">
                 <button
                   type="button"
-                  className={`booking-icon-button ${driverInstructions.trim() || recipientPhone.trim() ? "has-value" : ""}`}
-                  aria-label="Réglages de la course"
-                  title="Réglages de la course"
+                  className={`booking-option-button ${driverInstructions.trim() || recipientPhone.trim() ? "has-value" : ""}`}
+                  aria-label="Options de la course — Personnaliser ma course"
+                  title="Options de la course"
                   onClick={() => setActiveModal("settings")}
                 >
-                  <Icon name="settings" size={20}/>
+                  <span className="booking-option-icon" aria-hidden="true"><Icon name="slidersHorizontal" size={21}/></span>
+                  <span className="booking-option-copy">
+                    <strong>Options de la course</strong>
+                    <small>Personnaliser ma course</small>
+                  </span>
                 </button>
                 <button type="submit" className="primary-button booking-submit-button">
                   <span>Confirmer la demande</span>
@@ -434,12 +452,17 @@ export function HomePage({ onNavigate }) {
                 </button>
                 <button
                   type="button"
-                  className="booking-icon-button has-value"
-                  aria-label={`Mode de paiement : ${paymentMethod}`}
-                  title={`Mode de paiement : ${paymentMethod}`}
+                  className="booking-option-button payment-option-button has-value"
+                  aria-label={`Paiement — ${paymentMethod}. Choisir comment payer`}
+                  title={`Paiement : ${paymentMethod}`}
                   onClick={() => setActiveModal("payment")}
                 >
-                  <Icon name="money" size={20}/>
+                  <span className="booking-option-icon" aria-hidden="true"><Icon name="wallet" size={21}/></span>
+                  <span className="booking-option-copy">
+                    <strong>Paiement</strong>
+                    <small>Choisir comment payer</small>
+                    <span className="selected-payment">{paymentMethod}</span>
+                  </span>
                 </button>
               </div>
             </div>
@@ -451,7 +474,7 @@ export function HomePage({ onNavigate }) {
         <section className="content-section home-active-section" aria-label="Course en cours">
           <div className="section-heading">
             <div className="section-title"><Icon name="pin" size={26}/><h2>Course en cours</h2></div>
-            <button className="text-link" type="button" onClick={() => onNavigate("Historique")}>Voir le suivi<Icon name="arrowRight" size={16}/></button>
+            <button className="text-link" type="button" onClick={() => navigatePage("Historique")}>Voir le suivi<Icon name="arrowRight" size={16}/></button>
           </div>
           {activeTrips.map((trip) => (
             <article className="active-trip-card" key={trip.id}>
@@ -467,14 +490,14 @@ export function HomePage({ onNavigate }) {
                 <span className="route-arrow">→</span>
                 <div><Icon name="flag" size={19}/><span>{trip.to}</span></div>
               </div>
-              <button type="button" className="secondary-button" onClick={() => onNavigate("Historique")}>Voir le suivi</button>
+              <button type="button" className="secondary-button" onClick={() => navigatePage("Historique")}>Voir le suivi</button>
             </article>
           ))}
         </section>
       )}
 
       <section className="content-section recent-section">
-        <div className="section-heading"><div className="section-title"><Icon name="clock" size={28}/><h2>Vos dernières courses</h2></div><button className="text-link" type="button" onClick={() => onNavigate("Historique")}>Voir tout l'historique<Icon name="arrowRight" size={16}/></button></div>
+        <div className="section-heading"><div className="section-title"><Icon name="clock" size={28}/><h2>Vos dernières courses</h2></div><button className="text-link" type="button" onClick={() => navigatePage("Historique")}>Voir tout l'historique<Icon name="arrowRight" size={16}/></button></div>
         {recentTrips.length === 0 ? (
           <div className="empty-state home-empty-state">
             <Icon name="history" size={30}/>
@@ -492,7 +515,7 @@ export function HomePage({ onNavigate }) {
                 </div>
                 <span className="trip-status"><span className="status-check"><Icon name="check" size={11}/></span>{trip.status}</span>
                 <div className="trip-rating" aria-label="Note : 5 sur 5">★★★★★</div>
-                <button type="button" className="trip-arrow" aria-label="Consulter cette course" onClick={() => onNavigate("Historique")}><Icon name="arrow" size={20}/></button>
+                <button type="button" className="trip-arrow" aria-label="Consulter cette course" onClick={() => navigatePage("Historique")}><Icon name="arrow" size={20}/></button>
               </article>
             ))}
           </div>

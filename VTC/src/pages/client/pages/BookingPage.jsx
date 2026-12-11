@@ -1,8 +1,11 @@
 import { useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { Icon } from "../components/Icons";
 import { vehicleCategories } from "../data/demoData";
 
 export function BookingPage({ onNavigate }) {
+  const outletContext = useOutletContext();
+  const routerNavigate = useNavigate();
   const [departure, setDeparture] = useState("");
   const [destination, setDestination] = useState("");
   const [category, setCategory] = useState("voiture");
@@ -19,7 +22,7 @@ export function BookingPage({ onNavigate }) {
 
   return (
     <section className="page-layout">
-      <div className="page-heading"><button type="button" className="back-button" aria-label="Retour" onClick={() => onNavigate("Accueil")}><Icon name="arrowLeft" size={20}/></button></div>
+      <div className="page-heading"><button type="button" className="back-button" aria-label="Retour" onClick={() => onNavigate ? onNavigate("Accueil") : outletContext?.navigate ? outletContext.navigate("Accueil") : routerNavigate("/client/accueil") }><Icon name="arrowLeft" size={20}/></button></div>
       <div className="booking-page-grid">
         <form className="booking-form-panel" onSubmit={handleSubmit}>
           <h2>Votre trajet</h2>

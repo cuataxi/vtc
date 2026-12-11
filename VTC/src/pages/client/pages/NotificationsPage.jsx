@@ -1,8 +1,11 @@
 import { useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { Icon } from "../components/Icons";
 import { initialNotifications } from "../data/demoData";
 
 export function NotificationsPage({ onNavigate }) {
+  const outletContext = useOutletContext();
+  const routerNavigate = useNavigate();
   const [notifications, setNotifications] = useState(initialNotifications);
   const [filter, setFilter] = useState("Toutes");
 
@@ -21,8 +24,13 @@ export function NotificationsPage({ onNavigate }) {
 
   function openNotification(item) {
     markAsRead(item.id);
-    if (item.target && onNavigate) {
-      onNavigate(item.target);
+    if (item.target) {
+      if (onNavigate) onNavigate(item.target);
+      else if (outletContext?.navigate) outletContext.navigate(item.target);
+      else {
+        const routes = { Historique: "/client/historique", Profil: "/client/profil", Accueil: "/client/accueil" };
+        routerNavigate(routes[item.target] || "/client/accueil");
+      }
     }
   }
 

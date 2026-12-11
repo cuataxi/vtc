@@ -1,7 +1,16 @@
 export const roleRoutes = {
   client: {
     prefix: '/client',
-    routes: [],
+    routes: [
+      { path: '/client/accueil', label: 'Accueil' },
+      { path: '/client/historique', label: 'Historique' },
+      { path: '/client/profil', label: 'Profil' },
+      { path: '/client/assistance', label: 'Assistance' },
+      { path: '/client/adresses', label: 'Adresses' },
+      { path: '/client/notifications', label: 'Notifications' },
+      { path: '/client/parametres', label: 'Paramètres' },
+      { path: '/client/securite', label: 'Sécurité' },
+    ],
   },
   driver: {
     prefix: '/driver',
