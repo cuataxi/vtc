@@ -1,62 +1,34 @@
-.login-container {
-  max-width: 400px;
-  margin: 50px auto;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: var(--shadow);
-  background-color: var(--bg);
+.auth-login.auth-page {
+  background:
+    radial-gradient(
+      circle at 12% 18%,
+      rgba(245, 169, 0, 0.13),
+      transparent 26rem
+    ),
+    linear-gradient(135deg, #dce6f2 0%, #c8d7e9 100%);
 }
 
-.login-container h1 {
-  font-size: 24px;
-  margin-bottom: 20px;
-  color: var(--text-h);
-}
-
-.login-container form {
+.auth-login .auth-feedback {
   display: flex;
-  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
-.login-container label {
-  margin-bottom: 8px;
-  font-weight: bold;
-  color: var(--text);
+.auth-login .auth-feedback svg {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
 }
 
-.login-container input {
-  padding: 10px;
-  margin-bottom: 20px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font-size: 16px;
-}
-
-.login-container button {
-  padding: 10px;
-  background-color: var(--accent);
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.login-container button:hover {
-  background-color: var(--accent-border);
-}
-
-.login-container p {
-  margin-top: 10px;
-  color: var(--text);
-}
-
-.login-container a {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.login-container a:hover {
-  text-decoration: underline;
+.auth-login .auth-feedback-error {
+  color: #a93226;
+  background: #fff1ef;
+  border-color: #f1c5bf;
 }
