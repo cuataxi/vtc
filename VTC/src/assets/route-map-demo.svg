@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" role="img" aria-labelledby="title desc">
+  <title id="title">Carte de démonstration d'un trajet VTC</title>
+  <desc id="desc">Plan simple reliant un point de prise en charge a une destination.</desc>
+  <rect width="760" height="420" rx="18" fill="#eef1f4"/>
+  <g fill="none" stroke="#d5dae0" stroke-width="16">
+    <path d="M-30 92 C180 48 282 148 790 58"/>
+    <path d="M-20 250 C190 180 520 330 790 235"/>
+    <path d="M120-20 C180 120 86 300 138 440"/>
+    <path d="M360-20 C300 120 420 300 360 440"/>
+    <path d="M600-20 C540 130 660 300 590 440"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="16 12">
+    <path d="M-20 92 C180 48 282 148 790 58"/>
+    <path d="M-20 250 C190 180 520 330 790 235"/>
+  </g>
+  <path d="M150 315 C190 286 220 245 272 238 C330 230 342 170 398 158 C470 142 520 184 610 132" fill="none" stroke="#171717" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <g>
+    <circle cx="150" cy="315" r="22" fill="#fff"/>
+    <circle cx="150" cy="315" r="14" fill="#ffb900"/>
+    <circle cx="610" cy="132" r="22" fill="#fff"/>
+    <circle cx="610" cy="132" r="14" fill="#ffb900"/>
+  </g>
+</svg>

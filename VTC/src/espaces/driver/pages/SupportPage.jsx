@@ -2,26 +2,38 @@ import { useState } from 'react'
 import DriverLink from '../components/DriverLink.jsx'
 import FeedbackMessage from '../components/FeedbackMessage.jsx'
 import { icons } from '../icons.js'
-import { submitReclamation } from '../services/driverService.js'
+import { getActiveRide, getRideHistory, submitReclamation } from '../services/driverService.js'
+import { useAsync } from '../hooks/useAsync.js'
 import { getErrorMessage } from '../utils/messages.js'
 import { DRIVER_PATHS } from '../navigation.js'
 
 function SupportPage() {
   const [feedback, setFeedback] = useState(null)
   const [submitting, setSubmitting] = useState(false)
-  const [form, setForm] = useState({ sujet: '', description: '', priorite: 'NORMALE' })
+  const [form, setForm] = useState(() => ({
+    sujet: '',
+    description: '',
+    priorite: 'NORMALE',
+    id_course: new URLSearchParams(window.location.search).get('course') || '',
+  }))
+  const activeRide = useAsync(getActiveRide)
+  const history = useAsync(getRideHistory)
+
 
   async function handleSubmit(event) {
     event.preventDefault()
     setSubmitting(true)
     setFeedback(null)
     try {
-      const reclamation = await submitReclamation(form)
+      const reclamation = await submitReclamation({
+        ...form,
+        id_course: form.id_course || null,
+      })
       setFeedback({
         type: 'success',
         message: `Réclamation enregistrée (${reclamation.id_reclamation}). Statut : ${reclamation.statut}.`,
       })
-      setForm({ sujet: '', description: '', priorite: 'NORMALE' })
+      setForm({ sujet: '', description: '', priorite: 'NORMALE', id_course: '' })
     } catch (error) {
       console.error('Création de la réclamation impossible', error)
       setFeedback({ type: 'error', message: getErrorMessage(error) })
@@ -62,6 +74,25 @@ function SupportPage() {
           <label>
             Sujet
             <input value={form.sujet} onChange={(event) => setForm((current) => ({ ...current, sujet: event.target.value }))} required />
+          </label>
+          <label>
+            Course concernée
+            <select
+              value={form.id_course}
+              onChange={(event) => setForm((current) => ({ ...current, id_course: event.target.value }))}
+            >
+              <option value="">Aucune course particulière</option>
+              {activeRide.status === 'success' && activeRide.data && (
+                <option value={activeRide.data.id_course}>
+                  Course active — {activeRide.data.reference}
+                </option>
+              )}
+              {history.status === 'success' && history.data.map((ride) => (
+                <option key={ride.id_course} value={ride.id_course}>
+                  {ride.reference} — {ride.adresse_depart} → {ride.adresse_destination}
+                </option>
+              ))}
+            </select>
           </label>
           <label>
             Priorité

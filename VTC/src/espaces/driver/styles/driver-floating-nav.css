@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 25;
   right: 28px;
-  bottom: 26px;
+  bottom: calc(var(--driver-floating-nav-bottom) + env(safe-area-inset-bottom, 0px));
   display: flex;
   align-items: center;
   gap: 8px;
@@ -103,9 +103,13 @@
 }
 
 @media (max-width: 650px) {
+  :root {
+    --driver-floating-nav-height: 56px;
+    --driver-floating-nav-bottom: 14px;
+  }
+
   .driver-floating-nav {
     right: 14px;
-    bottom: 14px;
     gap: 5px;
     padding: 6px;
     border-radius: 16px;

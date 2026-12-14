@@ -53,6 +53,20 @@ export const mockDriverVehicles = [
     statut_validation: 'VALIDE',
     date_validation: ago(18 * DAY),
   },
+  {
+    id_vehicule: 22,
+    id_profil: 11,
+    marque: 'Suzuki',
+    modele: 'Dzire',
+    immatriculation: '5678 TBB',
+    couleur: 'Gris',
+    annee: 2023,
+    nombre_places: 4,
+    categorie: 'Confort',
+    photo: null,
+    statut_validation: 'EN_ATTENTE',
+    date_validation: null,
+  },
 ]
 
 export const mockDriverDocuments = [
@@ -94,6 +108,48 @@ export const mockDriverDocuments = [
     motif_refus: 'La date d’expiration est dépassée.',
     date_depot: ago(100 * DAY),
     date_verification: ago(95 * DAY),
+  },
+]
+
+export const mockVehicleDocuments = [
+  {
+    id_document_vehicule: 41,
+    id_vehicule: 21,
+    type_document: 'Carte grise',
+    numero_document: 'CG-1234-TAA',
+    fichier: '/demo/carte-grise.pdf',
+    date_emission: '2021-03-10',
+    date_expiration: null,
+    statut_verification: 'VALIDE',
+    motif_refus: null,
+    date_depot: ago(22 * DAY),
+    date_verification: ago(18 * DAY),
+  },
+  {
+    id_document_vehicule: 42,
+    id_vehicule: 21,
+    type_document: 'Assurance',
+    numero_document: 'ASS-VEH-2026-001',
+    fichier: '/demo/assurance-vehicule.pdf',
+    date_emission: '2026-01-01',
+    date_expiration: '2026-12-31',
+    statut_verification: 'EXPIRE',
+    motif_refus: 'Le justificatif d’assurance doit être renouvelé.',
+    date_depot: ago(120 * DAY),
+    date_verification: ago(118 * DAY),
+  },
+  {
+    id_document_vehicule: 43,
+    id_vehicule: 22,
+    type_document: 'Visite technique',
+    numero_document: 'VT-5678-TBB',
+    fichier: '/demo/visite-technique.pdf',
+    date_emission: '2026-02-01',
+    date_expiration: '2027-02-01',
+    statut_verification: 'EN_ATTENTE',
+    motif_refus: null,
+    date_depot: ago(3 * DAY),
+    date_verification: null,
   },
 ]
 
@@ -146,6 +202,30 @@ export const mockPassengerNames = {
   'req-003': 'Miora',
 }
 
+export const mockPassengerProfiles = {
+  'req-001': {
+    nom: 'Randria',
+    prenom: 'Hery',
+    email: 'hery.randria@example.mg',
+    telephone: '+261 34 00 10 01',
+    photo_profil: null,
+  },
+  'req-002': {
+    nom: 'Ravelonarivo',
+    prenom: 'Lalaina',
+    email: 'lalaina.ravelonarivo@example.mg',
+    telephone: '+261 34 00 10 02',
+    photo_profil: null,
+  },
+  'req-003': {
+    nom: 'Rasoanaivo',
+    prenom: 'Miora',
+    email: 'miora.rasoanaivo@example.mg',
+    telephone: '+261 34 00 10 03',
+    photo_profil: null,
+  },
+}
+
 // Course déjà acceptée, utilisée par le scénario ?demo=course-active
 export const mockActiveRide = {
   id_course: 'ride-demo',
@@ -157,6 +237,8 @@ export const mockActiveRide = {
   longitude_depart: 47.5270,
   latitude_destination: -18.7969,
   longitude_destination: 47.4783,
+  distance_estimee_km: 14.2,
+  duree_estimee_minutes: 32,
   distance_reelle_km: null,
   duree_reelle_minutes: null,
   prix_estime: 38000,
@@ -173,6 +255,7 @@ export const mockActiveRide = {
   annule_par: null,
   date_creation: ago(5 * MINUTE),
   prenom_passager: 'Hery',
+  passager: mockPassengerProfiles['req-001'],
 }
 
 export const mockRideHistory = [

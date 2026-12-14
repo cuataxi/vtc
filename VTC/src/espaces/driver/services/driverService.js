@@ -25,4 +25,9 @@ export {
   getDriverDocuments,
   replaceDriverDocument,
   submitReclamation,
+  cancelRide,
+  getVehicleDocuments,
+  replaceVehicleDocument,
+  getRideEvaluation,
+  submitRideEvaluation,
 } from '../mocks/mockDriverApi.js'

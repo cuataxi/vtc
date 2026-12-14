@@ -1,15 +1,16 @@
 import { useRef, useState } from 'react'
 import DriverLink from '../components/DriverLink.jsx'
 import FeedbackMessage from '../components/FeedbackMessage.jsx'
-import { icons } from '../icons.js'
 import InfoList from '../components/InfoList.jsx'
 import RideProgress from '../components/RideProgress.jsx'
 import RouteOverview from '../components/RouteOverview.jsx'
 import StatePanel from '../components/StatePanel.jsx'
 import TripStats from '../components/TripStats.jsx'
+import Modal from '../components/Modal.jsx'
+import RideMap from '../components/RideMap.jsx'
 import { useAsync } from '../hooks/useAsync.js'
 import { DRIVER_PATHS } from '../navigation.js'
-import { advanceRide, getActiveRide } from '../services/driverService.js'
+import { advanceRide, cancelRide, getActiveRide, submitReclamation } from '../services/driverService.js'
 import { getErrorMessage, MESSAGES } from '../utils/messages.js'
 import { getStepLabel, RIDE_ACTION_LABELS } from '../utils/rideFlow.js'
 
@@ -17,6 +18,11 @@ function ActiveRidePage() {
   const ride = useAsync(getActiveRide)
   const [feedback, setFeedback] = useState(null)
   const [pendingAction, setPendingAction] = useState(null)
+  const [cancelOpen, setCancelOpen] = useState(false)
+  const [incidentOpen, setIncidentOpen] = useState(false)
+  const [cancelMotif, setCancelMotif] = useState('')
+  const [incidentForm, setIncidentForm] = useState({ sujet: '', description: '', priorite: 'HAUTE' })
+  const [modalSubmitting, setModalSubmitting] = useState(false)
   const actionInProgress = useRef(false)
 
   async function handleAction(action) {
@@ -46,6 +52,53 @@ function ActiveRidePage() {
       actionInProgress.current = false
       setPendingAction(null)
       ride.reload()
+    }
+  }
+
+  async function handleCancel() {
+    if (!cancelMotif.trim()) {
+      setFeedback({ type: 'error', message: 'Sélectionnez ou saisissez un motif d’annulation.' })
+      return
+    }
+
+    setModalSubmitting(true)
+    setFeedback(null)
+    try {
+      await cancelRide(ride.data.id_course, cancelMotif)
+      setCancelOpen(false)
+      setCancelMotif('')
+      setFeedback({ type: 'success', message: 'La course a été annulée.' })
+    } catch (error) {
+      console.error('Annulation de la course impossible', error)
+      setFeedback({ type: 'error', message: getErrorMessage(error) })
+    } finally {
+      setModalSubmitting(false)
+      ride.reload()
+    }
+  }
+
+  async function handleIncident(event) {
+    event.preventDefault()
+    if (!incidentForm.sujet.trim() || !incidentForm.description.trim()) {
+      setFeedback({ type: 'error', message: 'Le sujet et la description sont obligatoires.' })
+      return
+    }
+
+    setModalSubmitting(true)
+    setFeedback(null)
+    try {
+      await submitReclamation({
+        ...incidentForm,
+        id_course: ride.data.id_course,
+      })
+      setIncidentOpen(false)
+      setIncidentForm({ sujet: '', description: '', priorite: 'HAUTE' })
+      setFeedback({ type: 'success', message: 'Incident enregistré et lié à cette course.' })
+    } catch (error) {
+      console.error('Création de l’incident impossible', error)
+      setFeedback({ type: 'error', message: getErrorMessage(error) })
+    } finally {
+      setModalSubmitting(false)
     }
   }
 
@@ -99,66 +152,163 @@ function ActiveRidePage() {
 
   const actions = ride.data.availableActions.filter((action) => RIDE_ACTION_LABELS[action])
   const isBusy = pendingAction !== null || ride.status === 'loading'
+  const passenger = ride.data.passager ?? {
+    nom: ride.data.nom_passager,
+    prenom: ride.data.prenom_passager,
+    telephone: ride.data.telephone_passager,
+    email: ride.data.email_passager,
+  }
+  const passengerName = [passenger.prenom, passenger.nom].filter(Boolean).join(' ') || 'Non communiqué'
 
   return (
     <div className="page-stack">
       {feedbackMessage}
 
-      <section className="panel" aria-labelledby="progress-title">
-        <h2 className="panel-title" id="progress-title">
-          Progression de la course
-        </h2>
-        <RideProgress status={ride.data.statut} />
-        <div className="ride-actions">
-          {actions.length === 0 && <p className="state-note">Aucune action disponible pour le moment.</p>}
-          {actions.map((action) => (
-            <button
-              key={action}
-              type="button"
-              className="button button-primary"
-              onClick={() => handleAction(action)}
-              disabled={isBusy}
-            >
-              {pendingAction === action ? 'Mise à jour…' : RIDE_ACTION_LABELS[action]}
-            </button>
-          ))}
+      <div className="active-ride-layout">
+        <div className="active-ride-map-panel panel">
+          <RideMap ride={ride.data} />
+          <section className="active-ride-progress" aria-labelledby="progress-title">
+            <h2 className="active-ride-progress-title" id="progress-title">Progression de la course</h2>
+            <RideProgress status={ride.data.statut} />
+          </section>
         </div>
-      </section>
 
-      <div className="ride-grid">
-        <section className="panel" aria-labelledby="route-title">
-          <h2 className="panel-title" id="route-title">
-            Trajet
-          </h2>
-          <RouteOverview ride={ride.data} />
-          <TripStats
-            distanceKm={ride.data.distance_reelle_km ?? ride.data.distance_estimee_km}
-            durationMin={ride.data.duree_reelle_minutes ?? ride.data.duree_estimee_minutes}
-            amount={ride.data.prix_estime}
-          />
+        <section className="panel active-ride-details" aria-label="Informations de la course">
+          <div className="active-ride-section">
+            <div className="active-ride-section-header">
+              <div>
+                <h2 className="panel-title">Course en cours</h2>
+                <p className="active-ride-reference">{ride.data.reference}</p>
+              </div>
+              <span className="status-badge is-online">
+                <span className="status-dot" />
+                Active
+              </span>
+            </div>
+            <h3 className="active-ride-section-title" id="route-title">Trajet</h3>
+            <RouteOverview ride={ride.data} />
+            <TripStats
+              distanceKm={ride.data.distance_reelle_km ?? ride.data.distance_estimee_km}
+              durationMin={ride.data.duree_reelle_minutes ?? ride.data.duree_estimee_minutes}
+              amount={ride.data.prix_estime}
+            />
+          </div>
+
+          <div className="active-ride-divider" />
+
+          <div className="active-ride-section" aria-labelledby="passenger-title">
+            <h3 className="active-ride-section-title" id="passenger-title">Passager</h3>
+            <InfoList
+              items={[
+                { label: 'Nom complet', value: passengerName },
+                { label: 'Téléphone', value: passenger.telephone ?? 'Non communiqué' },
+                { label: 'E-mail', value: passenger.email ?? 'Non communiqué' },
+              ]}
+            />
+          </div>
+
+          <div className="ride-actions active-ride-actions">
+            {actions.length === 0 && <p className="state-note">Aucune action disponible pour le moment.</p>}
+            {actions.map((action) => (
+              <button
+                key={action}
+                type="button"
+                className="button button-primary"
+                onClick={() => handleAction(action)}
+                disabled={isBusy}
+              >
+                {pendingAction === action ? 'Mise à jour…' : RIDE_ACTION_LABELS[action]}
+              </button>
+            ))}
+          </div>
         </section>
+      </div>
 
-        <div className="page-stack">
-          <section className="panel" aria-labelledby="passenger-title">
-            <h2 className="panel-title" id="passenger-title">
-              Passager
-            </h2>
-            <InfoList items={[{ label: 'Prénom', value: ride.data.prenom_passager }]} />
-          </section>
-
-          <section className="panel map-placeholder" aria-labelledby="map-title">
-            <icons.pin size={28} />
-            <h2 className="panel-title" id="map-title">
-              Carte
-            </h2>
-            <p>La carte et l'itinéraire seront affichés lorsque le service cartographique sera configuré.</p>
-          </section>
+      <div className="ride-support-actions">
+        <p className="ride-help">
+          Un problème pendant la course ? <DriverLink to={DRIVER_PATHS.support}>Contacter l'assistance</DriverLink>
+        </p>
+        <div className="ride-secondary-actions">
+          <button type="button" className="button button-secondary" onClick={() => setIncidentOpen(true)}>
+            Signaler un incident
+          </button>
+          <button type="button" className="button button-danger" onClick={() => setCancelOpen(true)}>
+            Annuler la course
+          </button>
         </div>
       </div>
 
-      <p className="ride-help">
-        Un problème pendant la course ? <DriverLink to={DRIVER_PATHS.support}>Contacter l'assistance</DriverLink>
-      </p>
+      <Modal open={cancelOpen} title="Annuler cette course" onClose={() => setCancelOpen(false)}>
+        <form
+          className="modal-form"
+          onSubmit={(event) => {
+            event.preventDefault()
+            handleCancel()
+          }}
+        >
+          <label>
+            Motif d’annulation
+            <select value={cancelMotif} onChange={(event) => setCancelMotif(event.target.value)} required>
+              <option value="">Sélectionner un motif</option>
+              <option value="Passager introuvable">Passager introuvable</option>
+              <option value="Situation de sécurité">Situation de sécurité</option>
+              <option value="Problème technique du véhicule">Problème technique du véhicule</option>
+              <option value="Impossibilité d’effectuer la course">Impossibilité d’effectuer la course</option>
+            </select>
+          </label>
+          <p className="modal-warning">Cette action mettra fin à la course et enregistrera son statut comme annulée.</p>
+          <div className="modal-actions">
+            <button type="button" className="button button-secondary" onClick={() => setCancelOpen(false)}>
+              Retour
+            </button>
+            <button type="submit" className="button button-danger" disabled={modalSubmitting}>
+              {modalSubmitting ? 'Annulation…' : 'Confirmer l’annulation'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal open={incidentOpen} title="Signaler un incident" onClose={() => setIncidentOpen(false)}>
+        <form className="modal-form" onSubmit={handleIncident}>
+          <label>
+            Sujet
+            <input
+              value={incidentForm.sujet}
+              onChange={(event) => setIncidentForm((current) => ({ ...current, sujet: event.target.value }))}
+              required
+            />
+          </label>
+          <label>
+            Priorité
+            <select
+              value={incidentForm.priorite}
+              onChange={(event) => setIncidentForm((current) => ({ ...current, priorite: event.target.value }))}
+            >
+              <option value="BASSE">Basse</option>
+              <option value="NORMALE">Normale</option>
+              <option value="HAUTE">Haute</option>
+              <option value="URGENTE">Urgente</option>
+            </select>
+          </label>
+          <label>
+            Description
+            <textarea
+              rows="5"
+              value={incidentForm.description}
+              onChange={(event) => setIncidentForm((current) => ({ ...current, description: event.target.value }))}
+              required
+            />
+          </label>
+          <div className="modal-actions">
+            <button type="button" className="button button-secondary" onClick={() => setIncidentOpen(false)}>
+              Retour
+            </button>
+            <button type="submit" className="button button-primary" disabled={modalSubmitting}>
+              {modalSubmitting ? 'Envoi…' : 'Envoyer l’incident'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }

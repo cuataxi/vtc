@@ -19,9 +19,12 @@ function ProfilePage() {
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState(EMPTY_FEEDBACK)
   const [form, setForm] = useState(null)
+  const [selectedVehicleId, setSelectedVehicleId] = useState(null)
+
 
   function beginEditing() {
     const { utilisateur, profil_chauffeur, vehicules } = profile.data
+    const selectedVehicle = vehicules.find((vehicle) => vehicle.id_vehicule === selectedVehicleId) ?? vehicules[0]
     setForm({
       utilisateur: {
         nom: utilisateur.nom,
@@ -36,7 +39,7 @@ function ProfilePage() {
         date_expiration_permis: profil_chauffeur.date_expiration_permis ?? '',
         date_naissance: profil_chauffeur.date_naissance ?? '',
       },
-      vehicule: vehicules[0] ? { ...vehicules[0] } : null,
+      vehicule: selectedVehicle ? { ...selectedVehicle } : null,
     })
     setEditing(true)
   }
@@ -67,7 +70,7 @@ function ProfilePage() {
       setForm({
         utilisateur: data.utilisateur,
         profil_chauffeur: data.profil_chauffeur,
-        vehicule: data.vehicules[0] ?? null,
+        vehicule: data.vehicules.find((item) => item.id_vehicule === form.vehicule.id_vehicule) ?? data.vehicules[0] ?? null,
       })
     } catch (error) {
       console.error('Modification du profil impossible', error)
@@ -91,7 +94,7 @@ function ProfilePage() {
   }
 
   const { utilisateur, profil_chauffeur, vehicules } = profile.data
-  const vehicle = vehicules[0]
+  const vehicle = vehicules.find((item) => item.id_vehicule === selectedVehicleId) ?? vehicules[0]
 
   return (
     <div className="page-stack">
@@ -176,6 +179,31 @@ function ProfilePage() {
               { label: 'Nombre de courses', value: profil_chauffeur.nombre_courses },
             ]} />
           </section>
+
+          {vehicules.length > 1 && (
+            <section className="panel vehicle-selector-panel" aria-labelledby="vehicle-selector-title">
+              <div className="section-heading">
+                <div className="section-title"><icons.car size={30} /><h2 id="vehicle-selector-title">Mes véhicules</h2></div>
+              </div>
+              <div className="vehicle-selector" role="list">
+                {vehicules.map((item) => (
+                  <button
+                    type="button"
+                    role="listitem"
+                    key={item.id_vehicule}
+                    className={`vehicle-option${item.id_vehicule === vehicle.id_vehicule ? ' is-selected' : ''}`}
+                    onClick={() => setSelectedVehicleId(item.id_vehicule)}
+                  >
+                    <strong>{item.marque} {item.modele}</strong>
+                    <span>{item.immatriculation}</span>
+                    <span className={`vehicle-validation status-${item.statut_validation.toLowerCase()}`}>
+                      {item.statut_validation}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           {vehicle && (
             <section className="panel profile-vehicle" aria-labelledby="profile-vehicle-title">

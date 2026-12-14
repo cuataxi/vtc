@@ -5,8 +5,10 @@ import {
   mockDriverDocuments,
   mockDriverProfile,
   mockDriverVehicles,
+  mockVehicleDocuments,
   mockIncomingRequests,
   mockPassengerNames,
+  mockPassengerProfiles,
   mockRideHistory,
 } from './driverMockData.js'
 import { mockConversations, mockNotifications } from './driverInboxMockData.js'
@@ -38,6 +40,8 @@ const store = {
   driverProfile: { ...mockDriverProfile },
   vehicles: mockDriverVehicles.map((vehicle) => ({ ...vehicle })),
   documents: mockDriverDocuments.map((document) => ({ ...document })),
+  vehicleDocuments: mockVehicleDocuments.map((document) => ({ ...document })),
+  evaluations: [],
   notifications: mockNotifications.map((notification) => ({ ...notification })),
   conversations: mockConversations.map((conversation) => ({
     ...conversation,
@@ -190,6 +194,8 @@ export async function acceptRequest(requestId) {
     longitude_depart: 47.5270,
     latitude_destination: -18.7969,
     longitude_destination: 47.4783,
+    distance_estimee_km: request.distance_estimee_km,
+    duree_estimee_minutes: request.duree_estimee_minutes,
     distance_reelle_km: null,
     duree_reelle_minutes: null,
     prix_estime: request.prix_estime,
@@ -206,6 +212,13 @@ export async function acceptRequest(requestId) {
     annule_par: null,
     date_creation: new Date().toISOString(),
     prenom_passager: mockPassengerNames[requestId] ?? 'Client',
+    passager: mockPassengerProfiles[requestId] ?? {
+      nom: null,
+      prenom: mockPassengerNames[requestId] ?? 'Client',
+      email: null,
+      telephone: null,
+      photo_profil: null,
+    },
   }
 
   return { requestId, rideId: store.activeRide.id_course }
@@ -270,6 +283,40 @@ export async function advanceRide(rideId, action) {
   }
 
   return { rideId, status: transition.next }
+}
+
+export async function cancelRide(rideId, motifAnnulation) {
+  await simulateWrite()
+
+  const ride = store.activeRide
+  if (!ride || ride.id_course !== rideId) {
+    throw new DriverServiceError('not_found', 'Course introuvable')
+  }
+  if (!motifAnnulation?.trim()) {
+    throw new DriverServiceError('validation_error', 'Le motif d’annulation est obligatoire')
+  }
+
+  const cancelledRide = {
+    id_course: ride.id_course,
+    reference: ride.reference,
+    adresse_depart: ride.adresse_depart,
+    adresse_destination: ride.adresse_destination,
+    date_creation: ride.date_creation,
+    date_annulation: new Date().toISOString(),
+    date_fin_course: null,
+    statut: 'ANNULEE',
+    prix_final: null,
+    distance_reelle_km: ride.distance_reelle_km,
+    duree_reelle_minutes: ride.duree_reelle_minutes,
+    devise: ride.devise,
+    motif_annulation: motifAnnulation.trim(),
+    annule_par: 'CHAUFFEUR',
+  }
+
+  store.history = sortByDateDesc([cancelledRide, ...store.history])
+  store.activeRide = null
+
+  return { rideId, status: 'ANNULEE' }
 }
 
 export async function getRideHistory() {
@@ -459,6 +506,35 @@ export async function getDriverDocuments() {
   return store.documents.map((document) => ({ ...document }))
 }
 
+export async function getVehicleDocuments(vehicleId) {
+  await simulateRead()
+  return store.vehicleDocuments
+    .filter((document) => !vehicleId || document.id_vehicule === vehicleId)
+    .map((document) => ({ ...document }))
+}
+
+export async function replaceVehicleDocument(documentId, file) {
+  await simulateWrite()
+
+  if (!file || file.size > 5 * 1024 * 1024) {
+    throw new DriverServiceError('validation_error', 'Le fichier ne doit pas dépasser 5 Mo')
+  }
+  if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)) {
+    throw new DriverServiceError('validation_error', 'Format accepté : PDF, JPG ou PNG')
+  }
+
+  const document = store.vehicleDocuments.find((item) => item.id_document_vehicule === documentId)
+  if (!document) {
+    throw new DriverServiceError('not_found', 'Document introuvable')
+  }
+  document.fichier = file.name
+  document.statut_verification = 'EN_ATTENTE'
+  document.motif_refus = null
+  document.date_depot = new Date().toISOString()
+  document.date_verification = null
+  return { ...document }
+}
+
 export async function replaceDriverDocument(documentId, file) {
   await simulateWrite()
 
@@ -481,14 +557,14 @@ export async function replaceDriverDocument(documentId, file) {
   return { ...document }
 }
 
-export async function submitReclamation({ sujet, description, priorite }) {
+export async function submitReclamation({ sujet, description, priorite, id_course = null }) {
   await simulateWrite()
   if (!sujet?.trim() || !description?.trim()) {
     throw new DriverServiceError('validation_error', 'Le sujet et la description sont obligatoires')
   }
   return {
     id_reclamation: `reclamation-${Date.now()}`,
-    id_course: null,
+    id_course,
     id_auteur: mockDriver.id_utilisateur,
     sujet: sujet.trim(),
     description: description.trim(),
@@ -498,4 +574,49 @@ export async function submitReclamation({ sujet, description, priorite }) {
     date_creation: new Date().toISOString(),
     date_cloture: null,
   }
+}
+
+export async function getRideEvaluation(rideId) {
+  await simulateRead()
+  return store.evaluations.find(
+    (evaluation) =>
+      evaluation.id_course === rideId &&
+      evaluation.id_auteur === mockDriver.id_utilisateur &&
+      evaluation.cible_type === 'CLIENT',
+  ) ?? null
+}
+
+export async function submitRideEvaluation(rideId, note) {
+  await simulateWrite()
+
+  const ride = store.history.find((item) => item.id_course === rideId)
+  if (!ride || ride.statut !== 'TERMINEE') {
+    throw new DriverServiceError('action_not_allowed', 'Évaluation disponible uniquement pour une course terminée')
+  }
+  if (!Number.isInteger(note) || note < 1 || note > 5) {
+    throw new DriverServiceError('validation_error', 'La note doit être comprise entre 1 et 5')
+  }
+
+  const existing = store.evaluations.find(
+    (evaluation) =>
+      evaluation.id_course === rideId &&
+      evaluation.id_auteur === mockDriver.id_utilisateur &&
+      evaluation.cible_type === 'CLIENT',
+  )
+  if (existing) {
+    throw new DriverServiceError('action_not_allowed', 'Cette course a déjà été évaluée')
+  }
+
+  const evaluation = {
+    id_evaluation: `evaluation-${Date.now()}`,
+    id_course: rideId,
+    id_auteur: mockDriver.id_utilisateur,
+    auteur_type: 'CHAUFFEUR',
+    id_cible: 200,
+    cible_type: 'CLIENT',
+    note,
+    date_creation: new Date().toISOString(),
+  }
+  store.evaluations.push(evaluation)
+  return { ...evaluation }
 }

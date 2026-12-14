@@ -14,6 +14,9 @@
   --border: #d9dde3;
   --surface: #ffffff;
   --background: #f3f4f6;
+  --driver-floating-nav-height: 64px;
+  --driver-floating-nav-bottom: 26px;
+  --driver-floating-nav-clearance: 16px;
 }
 
 * {
@@ -178,7 +181,12 @@ input:focus-visible {
   width: calc(100% - 244px);
   min-height: 100vh;
   margin-left: 244px;
-  padding: 30px 24px 42px 32px;
+  padding: 30px 24px calc(
+    var(--driver-floating-nav-height) +
+    var(--driver-floating-nav-bottom) +
+    var(--driver-floating-nav-clearance) +
+    env(safe-area-inset-bottom, 0px)
+  ) 32px;
 }
 
 .topbar {
@@ -791,7 +799,12 @@ input:focus-visible {
   .main-content {
     width: 100%;
     margin-left: 0;
-    padding: 24px;
+    padding: 24px 24px calc(
+      var(--driver-floating-nav-height) +
+      var(--driver-floating-nav-bottom) +
+      var(--driver-floating-nav-clearance) +
+      env(safe-area-inset-bottom, 0px)
+    );
   }
 
   .mobile-menu-button {
@@ -828,7 +841,12 @@ input:focus-visible {
 
 @media (max-width: 650px) {
   .main-content {
-    padding: 17px 14px 30px;
+    padding: 17px 14px calc(
+      var(--driver-floating-nav-height) +
+      var(--driver-floating-nav-bottom) +
+      var(--driver-floating-nav-clearance) +
+      env(safe-area-inset-bottom, 0px)
+    );
   }
 
   .topbar {
