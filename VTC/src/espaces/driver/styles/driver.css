@@ -455,28 +455,28 @@ a.contact-button {
 
 .active-ride-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(330px, 0.9fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr);
   align-items: stretch;
   gap: 16px;
 }
 
 .active-ride-map-panel {
   display: flex;
-  min-height: 640px;
+  min-height: clamp(580px, calc(100vh - 280px), 760px);
   flex-direction: column;
 }
 
 .active-ride-details {
   display: flex;
-  min-height: 640px;
+  min-height: clamp(580px, calc(100vh - 280px), 760px);
   flex-direction: column;
 }
 
 .active-ride-section {
   display: flex;
-  flex: 1;
+  flex: 0 0 auto;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .active-ride-section-header {
@@ -498,41 +498,37 @@ a.contact-button {
 }
 
 .active-ride-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   margin: 0 0 16px;
   color: #111820;
   font-size: 16px;
   font-weight: 700;
 }
 
+.active-ride-section-title svg {
+  flex: none;
+  color: #4a5564;
+}
+
 .active-ride-divider {
   flex: none;
   border-top: 1px solid var(--border);
-  margin: 20px 0;
+  margin: 16px 0;
 }
 
 .active-ride-details .trip-stats {
-  margin-top: 22px;
+  margin-top: 16px;
 }
 
 .active-ride-actions {
-  flex: none;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .active-ride-actions .button {
   width: 100%;
   min-width: 0;
-}
-
-.ride-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 26px;
-}
-
-.ride-actions .button {
-  min-width: 240px;
 }
 
 .ride-help {
@@ -664,20 +660,6 @@ a.contact-button {
   flex-direction: column;
 }
 
-.ride-map-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.ride-map-heading p {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
 .ride-map-canvas {
   position: relative;
   min-height: 380px;
@@ -688,22 +670,14 @@ a.contact-button {
   border-radius: 12px;
 }
 
-.demo-map-badge {
-  padding: 6px 9px;
-  border-radius: 30px;
-  background: #edf0f4;
-  color: #354052;
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
 .ride-map-canvas img {
   display: block;
   width: 100%;
   height: 100%;
   min-height: 380px;
   object-fit: cover;
+  transform: scale(var(--ride-map-zoom, 1));
+  transition: transform 180ms ease;
 }
 
 .ride-map-top-overlays {
@@ -737,6 +711,44 @@ a.contact-button {
   color: #16833b;
 }
 
+.map-location-status {
+  color: var(--muted);
+}
+
+.map-mobile-status {
+  display: none;
+}
+
+.ride-map-controls {
+  position: absolute;
+  right: 14px;
+  bottom: 86px;
+  display: grid;
+  gap: 6px;
+}
+
+.ride-map-controls button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  color: #111820;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(17, 24, 32, 0.12);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.ride-map-controls button:last-child {
+  font-size: 24px;
+}
+
+.ride-map-controls button:hover {
+  background: var(--background);
+}
+
 .ride-map-addresses {
   position: absolute;
   right: 14px;
@@ -766,11 +778,87 @@ a.contact-button {
   font-size: 12px;
 }
 
+.active-ride-geolocation .info-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+}
+
+.active-ride-geolocation .info-row {
+  display: block;
+  min-width: 0;
+  padding: 8px 0;
+}
+
+.active-ride-geolocation .info-row dt {
+  font-size: 12px;
+}
+
+.active-ride-geolocation .info-row dd {
+  margin-top: 3px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.active-ride-coordinates {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.active-ride-coordinates h4 {
+  margin: 0;
+  color: #111820;
+  font-size: 13px;
+}
+
+.active-ride-coordinates > div {
+  display: grid;
+  grid-template-columns: minmax(65px, 0.7fr) repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.active-ride-coordinates > div span:first-child {
+  color: #111820;
+  font-weight: 650;
+}
+
+.active-ride-recenter {
+  width: 100%;
+  margin-top: 12px;
+}
+
+:root[data-theme='dark'] .active-ride-details .info-row dd,
+:root[data-theme='dark'] .active-ride-section-title,
+:root[data-theme='dark'] .active-ride-coordinates h4,
+:root[data-theme='dark'] .active-ride-coordinates > div span:first-child {
+  color: var(--text);
+}
+
+:root[data-theme='dark'] .map-floating-chip,
+:root[data-theme='dark'] .ride-map-addresses span,
+:root[data-theme='dark'] .ride-map-controls button {
+  color: var(--text);
+  background: var(--surface);
+}
+
 .active-ride-progress {
   flex: none;
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid var(--border);
+}
+
+.active-ride-sheet-handle {
+  display: none;
+}
+
+.active-ride-mobile-progress {
+  display: none;
 }
 
 .active-ride-progress-title {
@@ -1172,6 +1260,7 @@ a.contact-button {
 @media (max-width: 900px) {
   .active-ride-layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
   .active-ride-map-panel,
@@ -1179,39 +1268,138 @@ a.contact-button {
     min-height: 0;
   }
 
+  .active-ride-map-panel {
+    height: auto;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .ride-map {
+    flex: none;
+  }
+
   .ride-map-canvas {
-    height: clamp(300px, 60vw, 460px);
+    height: clamp(340px, 52vh, 500px);
     min-height: 0;
     flex: none;
   }
 
   .ride-map-canvas img {
     min-height: 0;
+    object-fit: contain;
   }
 
-  .ride-steps {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+  .ride-map-addresses {
+    display: none;
   }
 
-  .ride-step {
-    flex-direction: row;
-    text-align: left;
-    padding: 0;
+  .active-ride-details {
+    position: relative;
+    z-index: 1;
+    margin-top: -64px;
+    padding: 22px 18px 24px;
+    background: var(--surface);
+    border-radius: 22px 22px 16px 16px;
+    box-shadow: 0 -4px 20px rgba(17, 24, 32, 0.1);
   }
 
-  .ride-step::before {
-    top: -14px;
-    right: auto;
-    left: 14px;
-    width: 2px;
-    height: 14px;
+  .active-ride-sheet-handle {
+    display: block;
+    width: 42px;
+    height: 4px;
+    align-self: center;
+    margin: 0 auto 18px;
+    background: var(--border);
+    border-radius: 4px;
+  }
+
+  .active-ride-desktop-progress {
+    display: none;
+  }
+
+  .active-ride-mobile-progress {
+    display: block;
+  }
+
+  .map-location-status {
+    display: none;
+  }
+
+  .map-mobile-status {
+    display: inline-flex;
+  }
+
+  .active-ride-details > .active-ride-section:first-of-type {
+    order: 1;
+  }
+
+  .active-ride-details > .active-ride-actions {
+    order: 2;
+  }
+
+  .active-ride-details > .active-ride-divider:not(.active-ride-desktop-divider) {
+    order: 3;
+  }
+
+  .active-ride-details > .active-ride-passenger {
+    order: 4;
+  }
+
+  .active-ride-details > .active-ride-desktop-divider {
+    order: 5;
+  }
+
+  .active-ride-details > .active-ride-geolocation {
+    order: 6;
+  }
+
+  .active-ride-details > .active-ride-mobile-progress {
+    order: 7;
+  }
+
+  .active-ride-mobile-progress .ride-steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .active-ride-mobile-progress .ride-step {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 0 2px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    font-size: clamp(9px, 2.7vw, 11px);
+    line-height: 1.25;
+  }
+
+  .active-ride-mobile-progress .ride-step::before {
+    top: 14px;
+    right: 50%;
+    left: auto;
+    width: 100%;
+    height: 2px;
+  }
+
+  .active-ride-recenter {
+    min-height: 52px;
+    color: #111820;
+    background: var(--primary);
+    border-color: var(--primary);
+    font-weight: 700;
+  }
+
+  .active-ride-actions .button {
+    min-height: 52px;
   }
 }
 
 @media (max-width: 650px) {
   .ride-map-canvas {
-    height: clamp(250px, 68vw, 400px);
+    height: clamp(320px, 48vh, 420px);
   }
 
   .ride-map-top-overlays {
@@ -1228,7 +1416,6 @@ a.contact-button {
   }
 
   .ride-map-addresses {
-    right: 10px;
     bottom: 10px;
     left: 10px;
     gap: 6px;
@@ -1245,11 +1432,6 @@ a.contact-button {
 
   .active-ride-section-header {
     align-items: flex-start;
-  }
-
-  .ride-actions .button {
-    width: 100%;
-    min-width: 0;
   }
 
   .period-selector {

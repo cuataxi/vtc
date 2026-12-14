@@ -6,6 +6,7 @@ import RideProgress from '../components/RideProgress.jsx'
 import RouteOverview from '../components/RouteOverview.jsx'
 import StatePanel from '../components/StatePanel.jsx'
 import TripStats from '../components/TripStats.jsx'
+import { icons } from '../icons.js'
 import Modal from '../components/Modal.jsx'
 import RideMap from '../components/RideMap.jsx'
 import { useAsync } from '../hooks/useAsync.js'
@@ -14,10 +15,15 @@ import { advanceRide, cancelRide, getActiveRide, submitReclamation } from '../se
 import { getErrorMessage, MESSAGES } from '../utils/messages.js'
 import { getStepLabel, RIDE_ACTION_LABELS } from '../utils/rideFlow.js'
 
+function formatCoordinate(value) {
+  return value == null ? 'Indisponible' : Number(value).toFixed(4)
+}
+
 function ActiveRidePage() {
   const ride = useAsync(getActiveRide)
   const [feedback, setFeedback] = useState(null)
   const [pendingAction, setPendingAction] = useState(null)
+  const [mapZoom, setMapZoom] = useState(1)
   const [cancelOpen, setCancelOpen] = useState(false)
   const [incidentOpen, setIncidentOpen] = useState(false)
   const [cancelMotif, setCancelMotif] = useState('')
@@ -144,7 +150,7 @@ function ActiveRidePage() {
         <StatePanel icon="car" title={MESSAGES.noActiveRide}>
           <DriverLink className="button button-primary placeholder-button" to={DRIVER_PATHS.requests}>
             Voir les demandes
-          </DriverLink>
+          </DriverLink> 
         </StatePanel>
       </>
     )
@@ -160,20 +166,29 @@ function ActiveRidePage() {
   }
   const passengerName = [passenger.prenom, passenger.nom].filter(Boolean).join(' ') || 'Non communiqué'
 
+  function handleRecenter() {
+    setMapZoom(1)
+    setFeedback({
+      type: 'info',
+      message: 'La position actuelle du chauffeur est indisponible en mode démonstration.',
+    })
+  }
+
   return (
     <div className="page-stack">
       {feedbackMessage}
 
       <div className="active-ride-layout">
         <div className="active-ride-map-panel panel">
-          <RideMap ride={ride.data} />
-          <section className="active-ride-progress" aria-labelledby="progress-title">
+          <RideMap ride={ride.data} zoom={mapZoom} onZoomChange={setMapZoom} onRecenter={handleRecenter} />
+          <section className="active-ride-progress active-ride-desktop-progress" aria-labelledby="progress-title">
             <h2 className="active-ride-progress-title" id="progress-title">Progression de la course</h2>
             <RideProgress status={ride.data.statut} />
           </section>
         </div>
 
         <section className="panel active-ride-details" aria-label="Informations de la course">
+          <span className="active-ride-sheet-handle" aria-hidden="true" />
           <div className="active-ride-section">
             <div className="active-ride-section-header">
               <div>
@@ -196,8 +211,11 @@ function ActiveRidePage() {
 
           <div className="active-ride-divider" />
 
-          <div className="active-ride-section" aria-labelledby="passenger-title">
-            <h3 className="active-ride-section-title" id="passenger-title">Passager</h3>
+          <div className="active-ride-section active-ride-passenger" aria-labelledby="passenger-title">
+            <h3 className="active-ride-section-title" id="passenger-title">
+              <icons.user size={17} />
+              Passager
+            </h3>
             <InfoList
               items={[
                 { label: 'Nom complet', value: passengerName },
@@ -206,6 +224,45 @@ function ActiveRidePage() {
               ]}
             />
           </div>
+
+          <div className="active-ride-divider active-ride-desktop-divider" />
+
+          <div className="active-ride-section active-ride-geolocation" aria-labelledby="geolocation-title">
+            <h3 className="active-ride-section-title" id="geolocation-title">
+              <icons.pin size={17} />
+              Géolocalisation
+            </h3>
+            <InfoList
+              items={[
+                { label: 'Statut de la position', value: 'Indisponible (mode démo)' },
+                { label: 'Précision', value: 'Indisponible' },
+                { label: 'Dernière mise à jour', value: 'Indisponible' },
+                { label: 'Vitesse', value: 'Indisponible' },
+              ]}
+            />
+            <div className="active-ride-coordinates">
+              <h4>Coordonnées du trajet</h4>
+              <div>
+                <span>Départ</span>
+                <span>Lat. {formatCoordinate(ride.data.latitude_depart)}</span>
+                <span>Long. {formatCoordinate(ride.data.longitude_depart)}</span>
+              </div>
+              <div>
+                <span>Destination</span>
+                <span>Lat. {formatCoordinate(ride.data.latitude_destination)}</span>
+                <span>Long. {formatCoordinate(ride.data.longitude_destination)}</span>
+              </div>
+            </div>
+            <button type="button" className="button button-secondary active-ride-recenter" onClick={handleRecenter}>
+              <icons.pin size={17} />
+              Recentrer sur ma position
+            </button>
+          </div>
+
+          <section className="active-ride-progress active-ride-mobile-progress" aria-labelledby="mobile-progress-title">
+            <h2 className="active-ride-progress-title" id="mobile-progress-title">Progression de la course</h2>
+            <RideProgress status={ride.data.statut} />
+          </section>
 
           <div className="ride-actions active-ride-actions">
             {actions.length === 0 && <p className="state-note">Aucune action disponible pour le moment.</p>}
