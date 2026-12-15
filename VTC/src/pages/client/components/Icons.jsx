@@ -40,7 +40,14 @@ export function Icon({ name, size = 20, className = "" }) {
     money: <><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></>,
     wallet: <><path d="M3 7a2 2 0 0 1 2-2h12v12H5a2 2 0 0 1-2-2Z"/><path d="M17 9h4v6h-4a3 3 0 0 1 0-6Z"/><circle cx="17.5" cy="12" r=".5"/></>,
     slidersHorizontal: <><path d="M4 7h6M14 7h6M10 7h4"/><circle cx="12" cy="7" r="2"/><path d="M4 17h3M11 17h9M7 17h4"/><circle cx="9" cy="17" r="2"/></>,
+    sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></>,
+    moon: <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>,
+    monitor: <><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></>,
+    globe: <><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></>,
     shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>,
+    palette: <><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="12" cy="15" r="1"/><path d="M12 3a9 9 0 0 1 9 9c0 2-1 3-3 3h-2a2 2 0 0 0-2 2c0 1-.5 2-1.5 3"/></>,
+    info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></>,
+    ruler: <><rect x="3" y="8" width="18" height="8" rx="1" transform="rotate(-45 12 12)"/><path d="M8 11l2 2M11 8l2 2M14 5l2 2"/></>,
 
     plus: <path d="M12 5v14M5 12h14"/>,
 

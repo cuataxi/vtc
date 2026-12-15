@@ -61,7 +61,7 @@ export function ClientLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="sidebar-help"><Icon name="headset" size={30}/><h3>Besoin d'aide ?</h3><p>Notre équipe est là pour vous accompagner.</p><button type="button" className="contact-button" onClick={() => navigateTo("Assistance")}>Nous contacter</button></div>
+        {/* <div className="sidebar-help"><Icon name="headset" size={30}/><h3>Besoin d'aide ?</h3><p>Notre équipe est là pour vous accompagner.</p><button type="button" className="contact-button" onClick={() => navigateTo("Assistance")}>Nous contacter</button></div> */}
       </aside>
 
       <main className="client-main">
@@ -75,6 +75,36 @@ export function ClientLayout() {
         </header>
 
         <Outlet context={{ navigate: navigateTo }} />
+
+        <nav className="client-floating-nav" aria-label="Navigation rapide">
+          <button
+            type="button"
+            className="client-floating-nav__item"
+            aria-label="Notifications"
+            title="Notifications"
+            onClick={() => navigateTo("Notifications")}
+          >
+            <Icon name="bell" size={21}/>
+          </button>
+          <button
+            type="button"
+            className="client-floating-nav__item"
+            aria-label="Assistance"
+            title="Assistance"
+            onClick={() => navigateTo("Assistance")}
+          >
+            <Icon name="headset" size={21}/>
+          </button>
+          <button
+            type="button"
+            className="client-floating-nav__item"
+            aria-label="Mon profil"
+            title="Mon profil"
+            onClick={() => navigateTo("Profil")}
+          >
+            <Icon name="user" size={21}/>
+          </button>
+        </nav>
       </main>
     </div>
   );

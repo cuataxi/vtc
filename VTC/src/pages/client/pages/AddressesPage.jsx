@@ -199,7 +199,7 @@ export function AddressesPage() {
                         </>
                       ) : (
                         <>
-                          <button type="button" className="icon-button" aria-label={`Modifier ${item.label}`} onClick={() => startEdit(item)}>
+                          <button type="button" className="icon-button" aria-label={`Modif ${item.label}`} onClick={() => startEdit(item)}>
                             <Icon name="edit" size={17}/>
                           </button>
                           <button type="button" className="icon-button danger" aria-label={`Supprimer ${item.label}`} onClick={() => removeAddress(item.id)}>
