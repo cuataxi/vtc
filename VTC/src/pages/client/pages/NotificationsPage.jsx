@@ -9,7 +9,25 @@ export function NotificationsPage({ onNavigate }) {
   const [notifications, setNotifications] = useState(initialNotifications);
   const [filter, setFilter] = useState("Toutes");
 
-  const filtered = notifications.filter((item) => filter === "Toutes" || !item.read);
+  const categoryOptions = [
+    { label: "Toutes", icon: "grid" },
+    { label: "Courses", icon: "car" },
+    { label: "Paiements", icon: "card" },
+    { label: "Sécurité", icon: "shield" },
+    { label: "Informations", icon: "megaphone" },
+  ];
+
+  function getCategory(item) {
+    const title = item.title.toLowerCase();
+    if (title.includes("paiement") || title.includes("facture") || title.includes("remboursement")) return "Paiements";
+    if (title.includes("sécurité") || title.includes("mot de passe") || title.includes("connexion") || title.includes("profil")) return "Sécurité";
+    if (title.includes("version") || title.includes("application") || title.includes("mise à jour")) return "Informations";
+    return "Courses";
+  }
+
+  const filtered = notifications.filter((item) =>
+    filter === "Toutes" || getCategory(item) === filter
+  );
   const unreadCount = notifications.filter((item) => !item.read).length;
 
   function markAsRead(id) {
@@ -35,23 +53,23 @@ export function NotificationsPage({ onNavigate }) {
   }
 
   return (
-    <section className="page-layout">
-      <div className="list-toolbar notifications-toolbar">
-        <div className="filter-tabs" aria-label="Filtrer les notifications">
-          {["Toutes", "Non lues"].map((tab) => (
+    <section className="notifications-page-layout">
+      <div className="notifications-toolbar">
+        <div className="notifications-category-tabs" role="group" aria-label="Filtrer les notifications">
+          {categoryOptions.map((tab) => (
             <button
               type="button"
-              key={tab}
-              className={filter === tab ? "active" : ""}
-              onClick={() => setFilter(tab)}
+              key={tab.label}
+              className={filter === tab.label ? "active" : ""}
+              onClick={() => setFilter(tab.label)}
             >
-              {tab}
-              {tab === "Non lues" && unreadCount > 0 ? ` (${unreadCount})` : ""}
+              <Icon name={tab.icon} size={20}/>
+              {tab.label}
             </button>
           ))}
         </div>
         {unreadCount > 0 && (
-          <button type="button" className="secondary-button" onClick={markAllAsRead}>
+          <button type="button" className="notifications-read-all" onClick={markAllAsRead}>
             Tout marquer comme lu
           </button>
         )}
@@ -64,47 +82,63 @@ export function NotificationsPage({ onNavigate }) {
           <p>Vos alertes de courses et de compte apparaîtront ici.</p>
         </div>
       ) : (
-        <div className="notifications-list">
-          {filtered.map((item) => (
-            <article
-              key={item.id}
-              className={`notification-card ${item.read ? "read" : "unread"}`}
-            >
-              <span className="notification-card-icon">
-                <Icon name="bell" size={20}/>
-              </span>
-              <div className="notification-card-content">
-                <div className="notification-card-top">
-                  <strong>{item.title}</strong>
-                  {!item.read && <span className="unread-badge">Non lue</span>}
-                </div>
-                <p>{item.message}</p>
-                <small>{item.date}</small>
-              </div>
-              <div className="notification-card-actions">
-                {!item.read && (
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={() => markAsRead(item.id)}
-                  >
-                    Marquer lue
-                  </button>
-                )}
-                {item.target && (
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label={`Ouvrir ${item.target}`}
-                    onClick={() => openNotification(item)}
-                  >
-                    <Icon name="arrow" size={18}/>
-                  </button>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
+        <>
+          <div className="notifications-list">
+            {filtered.map((item) => {
+              const category = getCategory(item);
+              const categoryIcon = category === "Paiements" ? "card" : category === "Sécurité" ? "shield" : category === "Informations" ? "megaphone" : item.title.includes("terminée") ? "check" : "car";
+
+              return (
+                <article
+                  key={item.id}
+                  className={`notification-card ${item.read ? "read" : "unread"}`}
+                >
+                  <span className="notification-card-icon">
+                    <Icon name={categoryIcon} size={26}/>
+                  </span>
+                  <div className="notification-card-content">
+                    <div className="notification-card-top">
+                      <strong>{item.title}</strong>
+                      {category !== "Sécurité" && <span className="unread-badge">{category}</span>}
+                    </div>
+                    <p>{item.message}</p>
+                    <small><Icon name="clock" size={15}/>{item.date}</small>
+                  </div>
+                  <div className="notification-card-actions">
+                    {!item.read && (
+                      <button
+                        type="button"
+                        className="notification-mark-button"
+                        onClick={() => markAsRead(item.id)}
+                      >
+                        Marquer lue
+                      </button>
+                    )}
+                    {item.target && (
+                      <button
+                        type="button"
+                        className="notification-open-button"
+                        aria-label={`Ouvrir ${item.target}`}
+                        onClick={() => openNotification(item)}
+                      >
+                        <Icon name="arrow" size={20}/>
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <footer className="notifications-pagination-footer">
+            <p>Affichage de 1 à {filtered.length} sur {filtered.length} résultat{filtered.length > 1 ? "s" : ""}</p>
+            <div className="notifications-pagination" aria-label="Pagination">
+              <button type="button" className="notifications-page-arrow" aria-label="Page précédente" disabled><Icon name="arrowLeft" size={18}/></button>
+              <button type="button" className="notifications-page-number active" aria-current="page">1</button>
+              <button type="button" className="notifications-page-arrow" aria-label="Page suivante" disabled><Icon name="arrowRight" size={18}/></button>
+            </div>
+          </footer>
+        </>
       )}
     </section>
   );
