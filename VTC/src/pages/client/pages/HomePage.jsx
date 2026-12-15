@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { Icon } from "../components/Icons";
 import { MapIllustration } from "../components/MapIllustration";
@@ -70,20 +70,8 @@ export function HomePage({ onNavigate }) {
   const [feedback, setFeedback] = useState("");
   const [locating, setLocating] = useState(false);
   const [isCardMinimized, setIsCardMinimized] = useState(false);
-  const [isInteractingWithMap, setIsInteractingWithMap] = useState(false);
-  const [isDraggingMap, setIsDraggingMap] = useState(false);
-  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
-
-  const dragStartRef = useRef(null);
-  const interactionTimerRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (interactionTimerRef.current) {
-        clearTimeout(interactionTimerRef.current);
-      }
-    };
-  }, []);
+  const [currentPosition, setCurrentPosition] = useState(null);
+  const [routeMetrics, setRouteMetrics] = useState(null);
 
   useEffect(() => {
     if (!activeModal) return;
@@ -107,46 +95,6 @@ export function HomePage({ onNavigate }) {
     else routerNavigate(target);
   }
 
-  function scheduleShowCard(delay = 650) {
-    if (interactionTimerRef.current) {
-      clearTimeout(interactionTimerRef.current);
-    }
-    interactionTimerRef.current = setTimeout(() => {
-      setIsInteractingWithMap(false);
-    }, delay);
-  }
-
-  function handleMapInteractionStart(event) {
-    if (interactionTimerRef.current) {
-      clearTimeout(interactionTimerRef.current);
-    }
-    setIsInteractingWithMap(true);
-    setIsDraggingMap(true);
-    dragStartRef.current = {
-      x: event.clientX - panOffset.x,
-      y: event.clientY - panOffset.y,
-    };
-  }
-
-  function handleMapInteractionMove(event) {
-    if (!isDraggingMap || !dragStartRef.current) return;
-    const nextX = Math.max(-70, Math.min(70, event.clientX - dragStartRef.current.x));
-    const nextY = Math.max(-50, Math.min(50, event.clientY - dragStartRef.current.y));
-    setPanOffset({ x: nextX, y: nextY });
-  }
-
-  function handleMapInteractionEnd() {
-    if (!isDraggingMap) return;
-    setIsDraggingMap(false);
-    dragStartRef.current = null;
-    scheduleShowCard(650);
-  }
-
-  function handleMapWheel() {
-    setIsInteractingWithMap(true);
-    scheduleShowCard(850);
-  }
-
   // Récupérer la position actuelle uniquement via l'API navigateur
   function handleUseCurrentLocation() {
     if (!navigator.geolocation) {
@@ -158,8 +106,9 @@ export function HomePage({ onNavigate }) {
     setFeedback("Recherche de votre position en cours...");
 
     navigator.geolocation.getCurrentPosition(
-      () => {
+      (position) => {
         setLocating(false);
+        setCurrentPosition([position.coords.latitude, position.coords.longitude]);
         setDeparture("Position actuelle");
         setFeedback("Position actuelle sélectionnée comme point de départ.");
       },
@@ -186,18 +135,14 @@ export function HomePage({ onNavigate }) {
         <MapIllustration
           departure={departure}
           destination={destination}
-          panOffset={panOffset}
-          isDragging={isDraggingMap}
-          onInteractionStart={handleMapInteractionStart}
-          onInteractionMove={handleMapInteractionMove}
-          onInteractionEnd={handleMapInteractionEnd}
-          onWheelInteract={handleMapWheel}
+          currentPosition={currentPosition}
+          onRouteMetrics={setRouteMetrics}
         />
 
         {isCardMinimized ? (
           <button
             type="button"
-            className={`booking-card-minimized ${isInteractingWithMap ? "map-hidden" : ""}`}
+            className="booking-card-minimized"
             aria-label="Ouvrir le formulaire de trajet"
             onClick={() => setIsCardMinimized(false)}
           >
@@ -205,7 +150,7 @@ export function HomePage({ onNavigate }) {
           </button>
         ) : (
           <form
-            className={`booking-card ${isInteractingWithMap ? "map-hidden" : ""}`}
+            className="booking-card"
             onSubmit={handleBookingSubmit}
           >
             <div className="booking-card-header">
@@ -380,9 +325,13 @@ export function HomePage({ onNavigate }) {
                 </div>
               )}
 
-              <div className="trip-summary">
-                <span>Estimation</span>
-                <strong>Disponible après vérification du trajet</strong>
+              <div className="trip-summary route-metrics-summary">
+                <span><Icon name="clock" size={17}/>Distance / durée estimées</span>
+                <strong>
+                  {routeMetrics
+                    ? `${routeMetrics.distance} • ~${routeMetrics.duration}`
+                    : "Disponible après vérification du trajet"}
+                </strong>
               </div>
 
               {feedback && <p className="inline-feedback home-feedback" role="status">{feedback}</p>}

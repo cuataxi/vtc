@@ -1,47 +1,219 @@
-import { Icon } from "./Icons";
+import { useEffect, useState } from "react";
+import L from "leaflet";
+import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import { placeCoordinates } from "../data/demoData";
+
+const initialCenter = [-18.91, 47.52];
+
+const startIcon = L.divIcon({
+  className: "route-map-pin route-map-pin-start",
+  iconSize: [28, 38],
+  iconAnchor: [14, 36],
+  html: '<span class="route-map-pin-shape"></span>',
+});
+
+const endIcon = L.divIcon({
+  className: "route-map-pin route-map-pin-end",
+  iconSize: [28, 38],
+  iconAnchor: [14, 36],
+  html: '<span class="route-map-pin-shape"></span>',
+});
+
+function normalizePlace(value) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function getLocation(value, currentPosition) {
+  if (normalizePlace(value) === "position actuelle") return currentPosition;
+
+  const place = Object.keys(placeCoordinates).find(
+    (name) => normalizePlace(name) === normalizePlace(value),
+  );
+  return place ? placeCoordinates[place] : null;
+}
+
+function formatDistance(distanceMeters) {
+  if (distanceMeters < 1000) return `${Math.round(distanceMeters)} m`;
+
+  const kilometers = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 })
+    .format(distanceMeters / 1000);
+  return `${kilometers} km`;
+}
+
+function formatDuration(durationSeconds) {
+  const totalMinutes = Math.max(1, Math.round(durationSeconds / 60));
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (hours && minutes) return `${hours} h ${minutes} min`;
+  if (hours) return `${hours} h`;
+  return `${totalMinutes} min`;
+}
+
+function MapBehavior({ start, end, routeLabel, onRouteStatus, onRouteMetrics }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (start && end) {
+      map.fitBounds([start, end], { padding: [48, 48], maxZoom: 14 });
+    } else if (start || end) {
+      map.setView(start || end, 14);
+    } else {
+      map.setView(initialCenter, 12);
+    }
+  }, [end, map, start]);
+
+  const [route, setRoute] = useState(null);
+  const routeKey = start && end
+    ? `${start[0]},${start[1]}-${end[0]},${end[1]}`
+    : null;
+
+  useEffect(() => {
+    if (!start || !end) {
+      onRouteStatus({ status: null });
+      onRouteMetrics(null);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    onRouteStatus({ status: "loading" });
+    onRouteMetrics(null);
+
+    async function fetchRoute() {
+      try {
+        const coordinates = `${start[1]},${start[0]};${end[1]},${end[0]}`;
+        const response = await fetch(
+          `https://router.project-osrm.org/route/v1/driving/${coordinates}?overview=full&geometries=geojson&steps=false`,
+          { signal: controller.signal },
+        );
+        if (!response.ok) {
+          throw new Error(`Routing service returned ${response.status}`);
+        }
+
+        const result = await response.json();
+        const routeData = result.routes?.[0];
+        const routeCoordinates = routeData?.geometry?.coordinates;
+        if (
+          !routeCoordinates?.length
+          || !Number.isFinite(routeData.distance)
+          || !Number.isFinite(routeData.duration)
+        ) {
+          throw new Error("No road route was found for these locations.");
+        }
+
+        setRoute({
+          key: routeKey,
+          coordinates: routeCoordinates.map(([longitude, latitude]) => [latitude, longitude]),
+        });
+        onRouteStatus({
+          status: "ready",
+          distanceMeters: routeData.distance,
+          durationSeconds: routeData.duration,
+        });
+        onRouteMetrics({
+          distance: formatDistance(routeData.distance),
+          duration: formatDuration(routeData.duration),
+        });
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        onRouteStatus({ status: "unavailable" });
+        onRouteMetrics(null);
+      }
+    }
+
+    fetchRoute();
+    return () => controller.abort();
+  }, [end, onRouteMetrics, onRouteStatus, routeKey, start]);
+
+  const visibleRoute = route?.key === routeKey ? route : null;
+  return visibleRoute?.coordinates.length > 0 ? (
+    <Polyline positions={visibleRoute.coordinates} pathOptions={{ color: "#f5a900", weight: 5, opacity: 0.9 }}>
+      {routeLabel && (
+        <Tooltip
+          permanent
+          direction="top"
+          position={visibleRoute.coordinates[0]}
+          className="route-line-metrics"
+        >
+          {routeLabel}
+        </Tooltip>
+      )}
+    </Polyline>
+  ) : null;
+}
 
 export function MapIllustration({
   departure,
   destination,
-  panOffset,
-  isDragging,
-  onInteractionStart,
-  onInteractionMove,
-  onInteractionEnd,
-  onWheelInteract,
+  currentPosition,
+  onRouteMetrics,
 }) {
-  const hasRoute = departure.trim() || destination.trim();
-  const routeLabel = hasRoute
+  const start = getLocation(departure, currentPosition);
+  const end = getLocation(destination, currentPosition);
+  const [routeSummary, setRouteSummary] = useState({ status: null });
+  const [mapView, setMapView] = useState("satellite");
+  const routeLabel = departure.trim() || destination.trim()
     ? `${departure.trim() || "Départ"} → ${destination.trim() || "Destination"}`
     : "Antananarivo";
+  const hasUnresolvedLocation = (departure.trim() && !start) || (destination.trim() && !end);
+  const statusNote = hasUnresolvedLocation
+    ? "Choisissez un lieu suggéré pour afficher son emplacement"
+    : routeSummary.status === "loading"
+      ? "Calcul de l’itinéraire..."
+      : routeSummary.status === "unavailable"
+        ? "Itinéraire indisponible pour ces lieux"
+        : routeSummary.status === "ready"
+          ? `Itinéraire routier • ${formatDistance(routeSummary.distanceMeters)} • ~${formatDuration(routeSummary.durationSeconds)}`
+          : "Choisissez un départ et une destination";
+  const routeLineLabel = routeSummary.status === "ready"
+    ? `${formatDistance(routeSummary.distanceMeters)} • ~${formatDuration(routeSummary.durationSeconds)}`
+    : null;
 
   return (
     <div
-      className={`map-illustration ${isDragging ? "dragging" : ""}`}
+      className="map-illustration"
       role="region"
       aria-label="Carte interactive d'Antananarivo"
-      onPointerDown={onInteractionStart}
-      onPointerMove={onInteractionMove}
-      onPointerUp={onInteractionEnd}
-      onPointerCancel={onInteractionEnd}
-      onPointerLeave={onInteractionEnd}
-      onWheel={onWheelInteract}
     >
-      <div
-        className="map-canvas"
-        style={{ transform: `translate(${panOffset.x}px, ${panOffset.y}px)` }}
+      <MapContainer
+        className="map-leaflet"
+        center={initialCenter}
+        zoom={12}
+        scrollWheelZoom
+        zoomControl={false}
       >
-        <svg viewBox="0 0 800 390" preserveAspectRatio="xMidYMid slice" className="map-svg">
-          <rect width="800" height="390" fill="#edf0f2"/>
-          <g fill="#dcebdc"><path d="M0 0h120l-25 80H0z"/><path d="M610 0h110l80 65v55H680z"/><path d="M50 260h95l50 130H0z"/><path d="M670 245h130v145H720z"/></g>
-          <g stroke="#fff" strokeWidth="4" fill="none"><path d="M-20 50 220 390M30 -20 280 390M150 -20 390 390M270 -20 510 390M390 -20 630 390M510 -20 750 390M650 -20 850 270"/><path d="M-20 100 800 260M-20 170 800 30M-20 235 800 95M-20 310 800 170M-20 375 800 235"/></g>
-          <path d="M-20 270Q100 240 190 200T380 210T560 165T820 70" fill="none" stroke="#fff" strokeWidth="10"/><path d="M-20 270Q100 240 190 200T380 210T560 165T820 70" fill="none" stroke="#f5a900" strokeWidth="4"/>
-        </svg>
-        <span className="map-marker map-marker-start"><Icon name="pin" size={24}/></span>
-        <span className="map-marker map-marker-end"><Icon name="pin" size={26}/></span>
-      </div>
+        {mapView === "satellite" ? (
+          <TileLayer
+            attribution="Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+          />
+        ) : (
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+        )}
+        <MapBehavior
+          start={start}
+          end={end}
+          routeLabel={routeLineLabel}
+          onRouteStatus={setRouteSummary}
+          onRouteMetrics={onRouteMetrics}
+        />
+        {start && <Marker position={start} icon={startIcon}><Tooltip>Départ : {departure}</Tooltip></Marker>}
+        {end && <Marker position={end} icon={endIcon}><Tooltip>Destination : {destination}</Tooltip></Marker>}
+      </MapContainer>
+      <button
+        type="button"
+        className="map-layer-toggle"
+        aria-label={mapView === "satellite" ? "Passer à la carte routière" : "Passer à la vue satellite"}
+        onClick={() => setMapView((currentView) => currentView === "satellite" ? "street" : "satellite")}
+      >
+        {mapView === "satellite" ? "Plan" : "Satellite"}
+      </button>
       <span className="map-city">{routeLabel}</span>
-      <span className="map-status-note">Glissez sur la carte pour explorer - itinéraire indicatif</span>
+      <span className="map-status-note" role="status">{statusNote}</span>
     </div>
   );
 }
