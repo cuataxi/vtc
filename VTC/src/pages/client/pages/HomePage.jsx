@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { Icon } from "../components/Icons";
+import { MapIllustration } from "../components/MapIllustration";
 import { activeTrips, placeSuggestions, vehicleCategories, recentTrips } from "../data/demoData";
 import voitureCourseImage from "../../../assets/img/Voiture jaune en mouvement.png";
 import voitureLivraisonImage from "../../../assets/img/Voiture jaune avec coffre ouvert et colis.png";
@@ -18,52 +19,6 @@ function VehicleIllustration({ category }) {
       src={category.image}
       alt={`Illustration ${category.name.toLowerCase()}`}
     />
-  );
-}
-
-function MapIllustration({
-  departure,
-  destination,
-  panOffset,
-  isDragging,
-  onInteractionStart,
-  onInteractionMove,
-  onInteractionEnd,
-  onWheelInteract,
-}) {
-  const hasRoute = departure.trim() || destination.trim();
-  const routeLabel = hasRoute
-    ? `${departure.trim() || "Départ"} → ${destination.trim() || "Destination"}`
-    : "Antananarivo";
-
-  return (
-    <div
-      className={`map-illustration ${isDragging ? "dragging" : ""}`}
-      role="region"
-      aria-label="Carte interactive d'Antananarivo"
-      onPointerDown={onInteractionStart}
-      onPointerMove={onInteractionMove}
-      onPointerUp={onInteractionEnd}
-      onPointerCancel={onInteractionEnd}
-      onPointerLeave={onInteractionEnd}
-      onWheel={onWheelInteract}
-    >
-      <div
-        className="map-canvas"
-        style={{ transform: `translate(${panOffset.x}px, ${panOffset.y}px)` }}
-      >
-        <svg viewBox="0 0 800 390" preserveAspectRatio="xMidYMid slice" className="map-svg">
-          <rect width="800" height="390" fill="#edf0f2"/>
-          <g fill="#dcebdc"><path d="M0 0h120l-25 80H0z"/><path d="M610 0h110l80 65v55H680z"/><path d="M50 260h95l50 130H0z"/><path d="M670 245h130v145H720z"/></g>
-          <g stroke="#fff" strokeWidth="4" fill="none"><path d="M-20 50 220 390M30 -20 280 390M150 -20 390 390M270 -20 510 390M390 -20 630 390M510 -20 750 390M650 -20 850 270"/><path d="M-20 100 800 260M-20 170 800 30M-20 235 800 95M-20 310 800 170M-20 375 800 235"/></g>
-          <path d="M-20 270Q100 240 190 200T380 210T560 165T820 70" fill="none" stroke="#fff" strokeWidth="10"/><path d="M-20 270Q100 240 190 200T380 210T560 165T820 70" fill="none" stroke="#f5a900" strokeWidth="4"/>
-        </svg>
-        <span className="map-marker map-marker-start"><Icon name="pin" size={24}/></span>
-        <span className="map-marker map-marker-end"><Icon name="pin" size={26}/></span>
-      </div>
-      <span className="map-city">{routeLabel}</span>
-      <span className="map-status-note">Glissez sur la carte pour explorer - itinéraire indicatif</span>
-    </div>
   );
 }
 
@@ -115,20 +70,8 @@ export function HomePage({ onNavigate }) {
   const [feedback, setFeedback] = useState("");
   const [locating, setLocating] = useState(false);
   const [isCardMinimized, setIsCardMinimized] = useState(false);
-  const [isInteractingWithMap, setIsInteractingWithMap] = useState(false);
-  const [isDraggingMap, setIsDraggingMap] = useState(false);
-  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
-
-  const dragStartRef = useRef(null);
-  const interactionTimerRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (interactionTimerRef.current) {
-        clearTimeout(interactionTimerRef.current);
-      }
-    };
-  }, []);
+  const [currentPosition, setCurrentPosition] = useState(null);
+  const [routeMetrics, setRouteMetrics] = useState(null);
 
   useEffect(() => {
     if (!activeModal) return;
@@ -152,46 +95,6 @@ export function HomePage({ onNavigate }) {
     else routerNavigate(target);
   }
 
-  function scheduleShowCard(delay = 650) {
-    if (interactionTimerRef.current) {
-      clearTimeout(interactionTimerRef.current);
-    }
-    interactionTimerRef.current = setTimeout(() => {
-      setIsInteractingWithMap(false);
-    }, delay);
-  }
-
-  function handleMapInteractionStart(event) {
-    if (interactionTimerRef.current) {
-      clearTimeout(interactionTimerRef.current);
-    }
-    setIsInteractingWithMap(true);
-    setIsDraggingMap(true);
-    dragStartRef.current = {
-      x: event.clientX - panOffset.x,
-      y: event.clientY - panOffset.y,
-    };
-  }
-
-  function handleMapInteractionMove(event) {
-    if (!isDraggingMap || !dragStartRef.current) return;
-    const nextX = Math.max(-70, Math.min(70, event.clientX - dragStartRef.current.x));
-    const nextY = Math.max(-50, Math.min(50, event.clientY - dragStartRef.current.y));
-    setPanOffset({ x: nextX, y: nextY });
-  }
-
-  function handleMapInteractionEnd() {
-    if (!isDraggingMap) return;
-    setIsDraggingMap(false);
-    dragStartRef.current = null;
-    scheduleShowCard(650);
-  }
-
-  function handleMapWheel() {
-    setIsInteractingWithMap(true);
-    scheduleShowCard(850);
-  }
-
   // Récupérer la position actuelle uniquement via l'API navigateur
   function handleUseCurrentLocation() {
     if (!navigator.geolocation) {
@@ -203,8 +106,9 @@ export function HomePage({ onNavigate }) {
     setFeedback("Recherche de votre position en cours...");
 
     navigator.geolocation.getCurrentPosition(
-      () => {
+      (position) => {
         setLocating(false);
+        setCurrentPosition([position.coords.latitude, position.coords.longitude]);
         setDeparture("Position actuelle");
         setFeedback("Position actuelle sélectionnée comme point de départ.");
       },
@@ -231,18 +135,14 @@ export function HomePage({ onNavigate }) {
         <MapIllustration
           departure={departure}
           destination={destination}
-          panOffset={panOffset}
-          isDragging={isDraggingMap}
-          onInteractionStart={handleMapInteractionStart}
-          onInteractionMove={handleMapInteractionMove}
-          onInteractionEnd={handleMapInteractionEnd}
-          onWheelInteract={handleMapWheel}
+          currentPosition={currentPosition}
+          onRouteMetrics={setRouteMetrics}
         />
 
         {isCardMinimized ? (
           <button
             type="button"
-            className={`booking-card-minimized ${isInteractingWithMap ? "map-hidden" : ""}`}
+            className="booking-card-minimized"
             aria-label="Ouvrir le formulaire de trajet"
             onClick={() => setIsCardMinimized(false)}
           >
@@ -250,7 +150,7 @@ export function HomePage({ onNavigate }) {
           </button>
         ) : (
           <form
-            className={`booking-card ${isInteractingWithMap ? "map-hidden" : ""}`}
+            className="booking-card"
             onSubmit={handleBookingSubmit}
           >
             <div className="booking-card-header">
@@ -425,9 +325,13 @@ export function HomePage({ onNavigate }) {
                 </div>
               )}
 
-              <div className="trip-summary">
-                <span>Estimation</span>
-                <strong>Disponible après vérification du trajet</strong>
+              <div className="trip-summary route-metrics-summary">
+                <span><Icon name="clock" size={17}/>Distance / durée estimées</span>
+                <strong>
+                  {routeMetrics
+                    ? `${routeMetrics.distance} • ~${routeMetrics.duration}`
+                    : "Disponible après vérification du trajet"}
+                </strong>
               </div>
 
               {feedback && <p className="inline-feedback home-feedback" role="status">{feedback}</p>}

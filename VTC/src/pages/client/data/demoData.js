@@ -39,6 +39,25 @@ export const placeSuggestions = [
   "Ivato Aéroport",
 ];
 
+export const placeCoordinates = {
+  Analakely: [-18.9083, 47.5213],
+  "Antananarivo Centre": [-18.9083, 47.5213],
+  Ambohijatovo: [-18.9149, 47.5274],
+  Ankorondrano: [-18.8798, 47.5258],
+  Ivandry: [-18.8783, 47.5445],
+  Ambodivona: [-18.8963, 47.5261],
+  Soarano: [-18.9064, 47.5211],
+  Ambatonakanga: [-18.9104, 47.5248],
+  Isoraka: [-18.9165, 47.5218],
+  Mahamasina: [-18.9235, 47.5225],
+  Anosy: [-18.9187, 47.5153],
+  Behoririka: [-18.9001, 47.5265],
+  "Tsaralalàna": [-18.9084, 47.5157],
+  Andraharo: [-18.8848, 47.5116],
+  Tanjombato: [-18.9656, 47.5296],
+  "Ivato Aéroport": [-18.7969, 47.4788],
+};
+
 export const initialSavedAddresses = [
   { id: "addr-home", type: "home", label: "Domicile", address: "Ivandry, Antananarivo" },
   { id: "addr-work", type: "work", label: "Travail", address: "Ankorondrano, Antananarivo" },
