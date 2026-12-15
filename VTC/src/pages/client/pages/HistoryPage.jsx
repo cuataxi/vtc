@@ -1,70 +1,71 @@
 import { useState } from "react";
 import { Icon } from "../components/Icons";
-import { activeTrips, tripHistory } from "../data/demoData";
+import { tripHistory } from "../data/demoData";
 
 export function HistoryPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("Tous");
+  const [period, setPeriod] = useState("Tous");
+  const [sortOrder, setSortOrder] = useState("recent");
   const [selectedTrip, setSelectedTrip] = useState(null);
 
-  const filtered = tripHistory.filter(
-    (trip) =>
+  const filtered = tripHistory
+    .filter((trip) =>
       (status === "Tous" || trip.status === status) &&
       `${trip.from} ${trip.to}`.toLowerCase().includes(query.toLowerCase())
-  );
+    );
+
+  if (sortOrder === "oldest") filtered.reverse();
+
+  function resetFilters() {
+    setQuery("");
+    setStatus("Tous");
+    setPeriod("Tous");
+    setSortOrder("recent");
+  }
 
   return (
-    <section className="page-layout">
-      {activeTrips.length > 0 && (
-        <section className="active-trip-section" aria-label="Course en cours">
-          <h2>Course en cours</h2>
-          {activeTrips.map((trip) => (
-            <article className="active-trip-card" key={trip.id}>
-              <div className="active-trip-status">
-                <span className="status-dot"/>
-                <div>
-                  <span>Statut actuel</span>
-                  <strong>{trip.status}</strong>
-                </div>
-              </div>
-              <div className="active-trip-meta">
-                <div className="active-trip-route">
-                  <div><Icon name="pin" size={19}/><span>{trip.from}</span></div>
-                  <span className="route-arrow">→</span>
-                  <div><Icon name="flag" size={19}/><span>{trip.to}</span></div>
-                </div>
-                <p className="active-trip-details">
-                  {trip.date} • Catégorie : {trip.category}
-                </p>
-              </div>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => setSelectedTrip(trip)}
-              >
-                Voir le suivi
-              </button>
-            </article>
-          ))}
-        </section>
-      )}
+    <section className="history-page-layout">
+      <section className="history-filter-panel" aria-labelledby="history-filter-title">
+        <h2 id="history-filter-title">Filtrer vos courses</h2>
+        <div className="history-filter-actions">
+          <div className="history-period-tabs" role="group" aria-label="Période des courses">
+            <button type="button" className={status === "Tous" && period === "Tous" ? "active" : ""} onClick={() => { setStatus("Tous"); setPeriod("Tous"); }}>
+              <Icon name="car" size={20}/>
+              Toutes les courses
+            </button>
+            <button type="button" className={period === "3mois" ? "active" : ""} onClick={() => setPeriod("3mois")}>
+              <Icon name="calendar" size={20}/>
+              Derniers 3 mois
+            </button>
+            <button type="button" className={period === "annee" ? "active" : ""} onClick={() => setPeriod("annee")}>
+              <Icon name="calendar" size={20}/>
+              Cette année
+            </button>
+          </div>
+          <button type="button" className="history-reset-button" onClick={resetFilters}>
+            <Icon name="trash" size={18}/>
+            Réinitialiser
+          </button>
+        </div>
+      </section>
 
-      <div className="history-toolbar">
-        <label className="search-field">
-          <Icon name="search" size={19}/>
+      <div className="history-search-toolbar">
+        <label className="history-search-field">
+          <Icon name="search" size={20}/>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Rechercher un trajet"
+            placeholder="Rechercher une course..."
           />
         </label>
-        <label className="select-field">
-          <span>Statut</span>
-          <select value={status} onChange={(event) => setStatus(event.target.value)}>
-            <option>Tous</option>
-            <option>Terminée</option>
-            <option>Annulée</option>
+        <label className="history-sort-field">
+          <span>Trier par :</span>
+          <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
+            <option value="recent">Plus récent</option>
+            <option value="oldest">Plus ancien</option>
           </select>
+          <Icon name="chevron" size={16}/>
         </label>
       </div>
 
@@ -75,40 +76,47 @@ export function HistoryPage() {
           <p>Modifiez les filtres ou votre recherche.</p>
         </div>
       ) : (
-        <div className="history-table">
-          <div className="history-table-head">
-            <span>Trajet</span>
-            <span>Date</span>
-            <span>Statut</span>
-            <span>Montant</span>
-            <span/>
-          </div>
+        <div className="history-trip-list">
           {filtered.map((trip) => (
-            <article className="history-table-row" key={trip.id}>
-              <div className="history-table-trip">
-                <span className="history-route-icon"><Icon name="pin" size={19}/></span>
-                <div>
-                  <strong>{trip.from}</strong>
-                  <small>→ {trip.to}</small>
+            <article className="history-trip-row" key={trip.id}>
+              <span className="history-trip-icon"><Icon name="car" size={25}/></span>
+              <div className="history-trip-content">
+                <div className="history-trip-route">
+                  <span className="history-departure"><Icon name="pin" size={15}/>{trip.from}</span>
+                  <Icon name="arrowRight" size={18}/>
+                  <strong>{trip.to}</strong>
+                </div>
+                <div className="history-trip-meta">
+                  <span><Icon name="pin" size={14}/>{trip.date}</span>
+                  <i aria-hidden="true"/>
+                  <span>{trip.amount}</span>
                 </div>
               </div>
-              <span>{trip.date}</span>
-              <span className={`history-status ${trip.status === "Annulée" ? "cancelled" : ""}`}>
+              <span className={`history-trip-status ${trip.status === "Annulée" ? "cancelled" : trip.status === "En cours" ? "current" : "completed"}`}>
+                <Icon name={trip.status === "Annulée" ? "close" : trip.status === "En cours" ? "clock" : "check"} size={16}/>
                 {trip.status}
               </span>
-              <span>{trip.amount}</span>
               <button
                 type="button"
-                className="icon-button"
-                aria-label="Voir les détails"
+                className="history-detail-button"
                 onClick={() => setSelectedTrip(trip)}
               >
-                <Icon name="arrow" size={18}/>
+                Voir le détail
+                <Icon name="arrow" size={17}/>
               </button>
             </article>
           ))}
         </div>
       )}
+
+      <footer className="history-pagination-footer">
+        <p>Affichage de 1 à {filtered.length} sur {filtered.length} résultat{filtered.length > 1 ? "s" : ""}</p>
+        <div className="history-pagination" aria-label="Pagination">
+          <button type="button" className="history-page-arrow" aria-label="Page précédente" disabled><Icon name="arrowLeft" size={18}/></button>
+          <button type="button" className="history-page-number active" aria-current="page">1</button>
+          <button type="button" className="history-page-arrow" aria-label="Page suivante" disabled><Icon name="arrowRight" size={18}/></button>
+        </div>
+      </footer>
 
       {selectedTrip && (
         <div className="client-modal-backdrop" onClick={() => setSelectedTrip(null)}>
