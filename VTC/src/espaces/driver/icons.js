@@ -13,6 +13,7 @@ import {
   FiGlobe,
   FiHeadphones,
   FiHome,
+  FiInfo,
   FiInbox,
   FiMap,
   FiMapPin,
@@ -24,6 +25,7 @@ import {
   FiSliders,
   FiSend,
   FiSun,
+  FiTrash2,
   FiTruck,
   FiUser,
 } from 'react-icons/fi'
@@ -52,6 +54,7 @@ export const icons = {
   headset: decorativeIcon(FiHeadphones),
   history: decorativeIcon(FiClock),
   inbox: decorativeIcon(FiInbox),
+  info: decorativeIcon(FiInfo),
   menu: decorativeIcon(FiMenu),
   messages: decorativeIcon(FiMessageCircle),
   moon: decorativeIcon(FiMoon),
@@ -63,5 +66,6 @@ export const icons = {
   send: decorativeIcon(FiSend),
   sliders: decorativeIcon(FiSliders),
   sun: decorativeIcon(FiSun),
+  trash: decorativeIcon(FiTrash2),
   user: decorativeIcon(FiUser),
 }

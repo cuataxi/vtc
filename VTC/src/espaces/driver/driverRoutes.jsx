@@ -10,6 +10,7 @@ import RideDetailPage from './pages/RideDetailPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import DocumentsPage from './pages/DocumentsPage.jsx'
 import SupportPage from './pages/SupportPage.jsx'
+import SettingsPage from './pages/SettingsPage.jsx'
 import { DRIVER_PATHS } from './navigation.js'
 
 export const driverRoutes = [
@@ -85,5 +86,11 @@ export const driverRoutes = [
     element: SupportPage,
     title: 'Assistance',
     subtitle: 'Accédez aux moyens d\'assistance.',
+  },
+  {
+    path: DRIVER_PATHS.settings,
+    element: SettingsPage,
+    title: 'Paramètres',
+    subtitle: 'Personnalisez les préférences de votre espace chauffeur.',
   },
 ]

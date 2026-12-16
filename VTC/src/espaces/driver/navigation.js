@@ -11,6 +11,7 @@ export const DRIVER_PATHS = {
   profile: '/driver/profile',
   documents: '/driver/documents',
   support: '/driver/support',
+  settings: '/driver/settings',
 }
 
 export const driverMenu = [
@@ -22,6 +23,7 @@ export const driverMenu = [
   { path: DRIVER_PATHS.profile, label: 'Profil et véhicule', icon: 'user' },
   { path: DRIVER_PATHS.documents, label: 'Documents', icon: 'file' },
   { path: DRIVER_PATHS.support, label: 'Assistance', icon: 'headset' },
+  { path: DRIVER_PATHS.settings, label: 'Paramètres', icon: 'sliders' },
 ]
 
 export function isMenuItemActive(itemPath, pathname) {
