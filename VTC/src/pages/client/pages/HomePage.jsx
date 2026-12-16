@@ -256,7 +256,7 @@ export function HomePage({ onNavigate }) {
                   </ul>
                 )}
               </div>
-
+              
               <div className="location-field-wrapper">
                 <label className="location-input">
                   <Icon name="flag" size={20}/>
