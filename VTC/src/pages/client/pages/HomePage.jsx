@@ -326,7 +326,7 @@ export function HomePage({ onNavigate }) {
               )}
 
               <div className="trip-summary route-metrics-summary">
-                <span><Icon name="clock" size={17}/>Distance / durée estimées</span>
+                <span><Icon name="clock" size={17}/>Distance / durée estimées • trafic actuel</span>
                 <strong>
                   {routeMetrics
                     ? `${routeMetrics.distance} • ~${routeMetrics.duration}`

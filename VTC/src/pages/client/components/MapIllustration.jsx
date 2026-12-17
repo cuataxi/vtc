@@ -5,6 +5,9 @@ import "leaflet/dist/leaflet.css";
 import { placeCoordinates } from "../data/demoData";
 
 const initialCenter = [-18.91, 47.52];
+const routeEstimateUrl = import.meta.env.DEV
+  ? "/api/routes/estimate"
+  : `${(import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "")}/routes/estimate`;
 
 const startIcon = L.divIcon({
   className: "route-map-pin route-map-pin-start",
@@ -82,42 +85,65 @@ function MapBehavior({ start, end, routeLabel, onRouteStatus, onRouteMetrics }) 
 
     async function fetchRoute() {
       try {
-        const coordinates = `${start[1]},${start[0]};${end[1]},${end[0]}`;
-        const response = await fetch(
-          `https://router.project-osrm.org/route/v1/driving/${coordinates}?overview=full&geometries=geojson&steps=false`,
-          { signal: controller.signal },
-        );
+        const response = await fetch(routeEstimateUrl, {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            origin: { latitude: start[0], longitude: start[1] },
+            destination: { latitude: end[0], longitude: end[1] },
+          }),
+          signal: controller.signal,
+        });
+
         if (!response.ok) {
-          throw new Error(`Routing service returned ${response.status}`);
+          const errorResult = await response.json().catch(() => null);
+          throw new Error(
+            typeof errorResult?.message === "string"
+              ? errorResult.message
+              : "Le service d’itinéraire est indisponible.",
+          );
         }
 
         const result = await response.json();
-        const routeData = result.routes?.[0];
-        const routeCoordinates = routeData?.geometry?.coordinates;
+        const routeCoordinates = result.coordinates;
         if (
-          !routeCoordinates?.length
-          || !Number.isFinite(routeData.distance)
-          || !Number.isFinite(routeData.duration)
+          !Array.isArray(routeCoordinates)
+          || routeCoordinates.length === 0
+          || routeCoordinates.some(
+            (coordinate) => !Array.isArray(coordinate)
+              || coordinate.length !== 2
+              || !coordinate.every(Number.isFinite),
+          )
+          || !Number.isFinite(result.distanceMeters)
+          || !Number.isFinite(result.durationSeconds)
         ) {
-          throw new Error("No road route was found for these locations.");
+          throw new Error("Le service d’itinéraire a renvoyé une réponse invalide.");
         }
 
         setRoute({
           key: routeKey,
-          coordinates: routeCoordinates.map(([longitude, latitude]) => [latitude, longitude]),
+          coordinates: routeCoordinates,
         });
         onRouteStatus({
           status: "ready",
-          distanceMeters: routeData.distance,
-          durationSeconds: routeData.duration,
+          distanceMeters: result.distanceMeters,
+          durationSeconds: result.durationSeconds,
         });
         onRouteMetrics({
-          distance: formatDistance(routeData.distance),
-          duration: formatDuration(routeData.duration),
+          distance: formatDistance(result.distanceMeters),
+          duration: formatDuration(result.durationSeconds),
         });
       } catch (error) {
         if (error.name === "AbortError") return;
-        onRouteStatus({ status: "unavailable" });
+        onRouteStatus({
+          status: "error",
+          message: error instanceof TypeError
+            ? "Impossible de joindre le service d’estimation d’itinéraire."
+            : error.message,
+        });
         onRouteMetrics(null);
       }
     }
@@ -161,13 +187,13 @@ export function MapIllustration({
     ? "Choisissez un lieu suggéré pour afficher son emplacement"
     : routeSummary.status === "loading"
       ? "Calcul de l’itinéraire..."
-      : routeSummary.status === "unavailable"
-        ? "Itinéraire indisponible pour ces lieux"
+      : routeSummary.status === "error"
+        ? routeSummary.message
         : routeSummary.status === "ready"
-          ? `Itinéraire routier • ${formatDistance(routeSummary.distanceMeters)} • ~${formatDuration(routeSummary.durationSeconds)}`
+          ? `Estimation avec le trafic actuel • ${formatDistance(routeSummary.distanceMeters)} • ~${formatDuration(routeSummary.durationSeconds)}`
           : "Choisissez un départ et une destination";
   const routeLineLabel = routeSummary.status === "ready"
-    ? `${formatDistance(routeSummary.distanceMeters)} • ~${formatDuration(routeSummary.durationSeconds)}`
+    ? `${formatDistance(routeSummary.distanceMeters)} • ~${formatDuration(routeSummary.durationSeconds)} • trafic actuel`
     : null;
 
   return (
@@ -213,7 +239,12 @@ export function MapIllustration({
         {mapView === "satellite" ? "Plan" : "Satellite"}
       </button>
       <span className="map-city">{routeLabel}</span>
-      <span className="map-status-note" role="status">{statusNote}</span>
+      <span
+        className={`map-status-note${routeSummary.status === "error" ? " map-status-note-error" : ""}`}
+        role={routeSummary.status === "error" ? "alert" : "status"}
+      >
+        {statusNote}
+      </span>
     </div>
   );
 }
