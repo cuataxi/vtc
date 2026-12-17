@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { Icon } from "../components/Icons";
 import { MapIllustration } from "../components/MapIllustration";
@@ -72,6 +72,8 @@ export function HomePage({ onNavigate }) {
   const [isCardMinimized, setIsCardMinimized] = useState(false);
   const [currentPosition, setCurrentPosition] = useState(null);
   const [routeMetrics, setRouteMetrics] = useState(null);
+  const [mobileSheetState, setMobileSheetState] = useState("expanded");
+  const mobileSheetDragRef = useRef(null);
 
   useEffect(() => {
     if (!activeModal) return;
@@ -120,6 +122,33 @@ export function HomePage({ onNavigate }) {
     );
   }
 
+  function handleMobileSheetPointerDown(event) {
+    if (window.matchMedia("(max-width: 640px)").matches === false) return;
+    mobileSheetDragRef.current = {
+      startY: event.clientY,
+      pointerId: event.pointerId,
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+
+  function handleMobileSheetPointerMove(event) {
+    if (!mobileSheetDragRef.current) return;
+    const dragDistance = event.clientY - mobileSheetDragRef.current.startY;
+    if (Math.abs(dragDistance) < 8) return;
+
+    if (dragDistance > 70) {
+      setMobileSheetState("collapsed");
+    } else if (dragDistance < -70) {
+      setMobileSheetState("expanded");
+    }
+  }
+
+  function handleMobileSheetPointerUp(event) {
+    if (!mobileSheetDragRef.current) return;
+    event.currentTarget.releasePointerCapture?.(mobileSheetDragRef.current.pointerId);
+    mobileSheetDragRef.current = null;
+  }
+
   function handleBookingSubmit(event) {
     event.preventDefault();
     if (!departure.trim() || !destination.trim() || !category) {
@@ -150,9 +179,20 @@ export function HomePage({ onNavigate }) {
           </button>
         ) : (
           <form
-            className="booking-card"
+            className={`booking-card mobile-sheet-${mobileSheetState}`}
             onSubmit={handleBookingSubmit}
           >
+            <button
+              type="button"
+              className="mobile-bottom-sheet-handle"
+              aria-label={mobileSheetState === "collapsed" ? "Ouvrir le panneau de réservation" : "Réduire le panneau de réservation"}
+              aria-expanded={mobileSheetState === "expanded"}
+              onPointerDown={handleMobileSheetPointerDown}
+              onPointerMove={handleMobileSheetPointerMove}
+              onPointerUp={handleMobileSheetPointerUp}
+              onPointerCancel={handleMobileSheetPointerUp}
+              onClick={() => setMobileSheetState((current) => current === "expanded" ? "collapsed" : "expanded")}
+            ><span aria-hidden="true"/></button>
             <div className="booking-card-header">
               <h2 className="booking-title"><Icon name="pin" size={26}/><span>Où souhaitez-vous aller et pour combien ?</span></h2>
               <button
@@ -216,7 +256,7 @@ export function HomePage({ onNavigate }) {
                   </ul>
                 )}
               </div>
-
+              
               <div className="location-field-wrapper">
                 <label className="location-input">
                   <Icon name="flag" size={20}/>
