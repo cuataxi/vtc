@@ -24,6 +24,8 @@ import {
   FiRefreshCw,
   FiSliders,
   FiSend,
+  FiSearch,
+  FiStar,
   FiSun,
   FiTrash2,
   FiTruck,
@@ -68,4 +70,6 @@ export const icons = {
   sun: decorativeIcon(FiSun),
   trash: decorativeIcon(FiTrash2),
   user: decorativeIcon(FiUser),
+  search: decorativeIcon(FiSearch),
+  star: decorativeIcon(FiStar),
 }

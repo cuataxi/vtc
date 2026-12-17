@@ -32,9 +32,28 @@ export const mockNotifications = [
   },
 ]
 
+export const mockMessageContacts = [
+  {
+    id: 'contact-hery',
+    contactName: 'Hery R.',
+    contactRole: 'Passager',
+  },
+  {
+    id: 'contact-mialy',
+    contactName: 'Mialy R.',
+    contactRole: 'Passager',
+  },
+  {
+    id: 'contact-support',
+    contactName: 'Assistance VTC',
+    contactRole: 'Assistance',
+  },
+]
+
 export const mockConversations = [
   {
     id: 'conversation-hery',
+    contactId: 'contact-hery',
     contactName: 'Hery R.',
     contactRole: 'Passager',
     updatedAt: ago(8 * 60 * 1000),
@@ -45,6 +64,7 @@ export const mockConversations = [
         text: 'Bonjour, je suis près de l’entrée principale.',
         sentAt: ago(15 * 60 * 1000),
         read: true,
+        reactions: [],
       },
       {
         id: 'message-hery-002',
@@ -52,6 +72,7 @@ export const mockConversations = [
         text: 'Bonjour, j’arrive dans quelques minutes.',
         sentAt: ago(12 * 60 * 1000),
         read: true,
+        reactions: [],
       },
       {
         id: 'message-hery-003',
@@ -59,11 +80,13 @@ export const mockConversations = [
         text: 'Je porte une veste bleue.',
         sentAt: ago(8 * 60 * 1000),
         read: false,
+        reactions: [],
       },
     ],
   },
   {
     id: 'conversation-support',
+    contactId: 'contact-support',
     contactName: 'Assistance VTC',
     contactRole: 'Assistance',
     updatedAt: ago(3 * HOUR),
@@ -74,6 +97,7 @@ export const mockConversations = [
         text: 'Votre demande a bien été prise en compte.',
         sentAt: ago(3 * HOUR),
         read: true,
+        reactions: [],
       },
     ],
   },

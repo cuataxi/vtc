@@ -11,7 +11,11 @@ import {
   mockPassengerProfiles,
   mockRideHistory,
 } from './driverMockData.js'
-import { mockConversations, mockNotifications } from './driverInboxMockData.js'
+import {
+  mockConversations,
+  mockMessageContacts,
+  mockNotifications,
+} from './driverInboxMockData.js'
 
 export const isDemoData = true
 
@@ -45,8 +49,13 @@ const store = {
   notifications: mockNotifications.map((notification) => ({ ...notification })),
   conversations: mockConversations.map((conversation) => ({
     ...conversation,
-    messages: conversation.messages.map((message) => ({ ...message })),
+    messages: conversation.messages.map((message) => ({
+      ...message,
+      reactions: [...(message.reactions ?? [])],
+      attachments: [...(message.attachments ?? [])],
+    })),
   })),
+  messageSequence: 1,
 }
 
 function sortByDateDesc(rides) {
@@ -357,10 +366,30 @@ function countUnreadMessages(conversation) {
   return conversation.messages.filter((message) => message.sender !== 'driver' && !message.read).length
 }
 
+const ALLOWED_ATTACHMENT_EXTENSIONS = new Set([
+  'jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'doc', 'docx', 'xls', 'xlsx',
+  'ppt', 'pptx', 'mp3', 'wav', 'ogg', 'm4a',
+])
+const MAX_MESSAGE_ATTACHMENT_SIZE = 5 * 1024 * 1024
+const ALLOWED_REACTIONS = new Set(['👍', '❤️', '😂', '😮', '🙏'])
+
+function getAttachmentExtension(fileName) {
+  return fileName.split('.').pop()?.toLowerCase() ?? ''
+}
+
+function getMessageOrThrow(conversationId, messageId) {
+  const conversation = getConversationOrThrow(conversationId)
+  const message = conversation.messages.find((item) => item.id === messageId)
+  if (!message) {
+    throw new DriverServiceError('message_not_found', 'Message introuvable')
+  }
+  return message
+}
+
 function getConversationOrThrow(conversationId) {
   const conversation = store.conversations.find((item) => item.id === conversationId)
   if (!conversation) {
-    throw new DriverServiceError('not_found', 'Conversation introuvable')
+    throw new DriverServiceError('conversation_not_found', 'Conversation introuvable')
   }
   return conversation
 }
@@ -399,6 +428,36 @@ export async function markAllNotificationsRead() {
   emitInboxUpdated()
 }
 
+export async function getMessageContacts() {
+  await simulateRead()
+  return mockMessageContacts.map((contact) => ({ ...contact }))
+}
+
+export async function openConversation(contactId) {
+  await simulateWrite()
+  const contact = mockMessageContacts.find((item) => item.id === contactId)
+  if (!contact) {
+    throw new DriverServiceError('contact_not_found', 'Contact introuvable')
+  }
+
+  const existing = store.conversations.find((item) => item.contactId === contactId)
+  if (existing) {
+    return existing.id
+  }
+
+  const conversation = {
+    id: `conversation-${contactId}`,
+    contactId,
+    contactName: contact.contactName,
+    contactRole: contact.contactRole,
+    updatedAt: new Date().toISOString(),
+    messages: [],
+  }
+  store.conversations.push(conversation)
+  emitInboxUpdated()
+  return conversation.id
+}
+
 export async function getConversations() {
   await simulateRead()
   return [...store.conversations]
@@ -407,10 +466,135 @@ export async function getConversations() {
       id: conversation.id,
       contactName: conversation.contactName,
       contactRole: conversation.contactRole,
+      conversationType: conversation.conversationType ?? 'individual',
+      isFavorite: conversation.isFavorite ?? false,
       updatedAt: conversation.updatedAt,
-      lastMessage: conversation.messages[conversation.messages.length - 1]?.text ?? '',
+      lastMessage: (() => {
+        const latestMessage = conversation.messages[conversation.messages.length - 1]
+        if (!latestMessage) {
+          return 'Démarrer la conversation'
+        }
+        if (latestMessage.deleted) {
+          return 'Message supprimé'
+        }
+        if (latestMessage.text) {
+          return latestMessage.text
+        }
+        return `Pièce jointe : ${latestMessage.attachments?.[0]?.name ?? ''}`
+      })(),
       unreadCount: countUnreadMessages(conversation),
     }))
+}
+
+export async function toggleConversationFavorite(conversationId) {
+  await simulateWrite()
+  const conversation = getConversationOrThrow(conversationId)
+  conversation.isFavorite = !conversation.isFavorite
+  emitInboxUpdated()
+  return { isFavorite: conversation.isFavorite }
+}
+
+export async function toggleSavedMessage(conversationId, messageId) {
+  await simulateWrite()
+  const message = getMessageOrThrow(conversationId, messageId)
+  message.saved = !message.saved
+  emitInboxUpdated()
+  return { saved: message.saved }
+}
+
+export async function getSavedMessages() {
+  await simulateRead()
+  return store.conversations.flatMap((conversation) =>
+    conversation.messages
+      .filter((message) => message.saved && !message.deleted)
+      .map((message) => ({
+        id: message.id,
+        conversationId: conversation.id,
+        conversationName: conversation.contactName,
+        text: message.text ?? '',
+        attachments: [...(message.attachments ?? [])],
+        sentAt: message.sentAt,
+      })),
+  ).sort((first, second) => new Date(second.sentAt) - new Date(first.sentAt))
+}
+
+export async function searchMessages(conversationId, query) {
+  await simulateRead()
+  const conversation = getConversationOrThrow(conversationId)
+  const normalizedQuery = query.trim().toLocaleLowerCase('fr-FR')
+  if (!normalizedQuery) {
+    return []
+  }
+  return conversation.messages
+    .filter((message) => !message.deleted)
+    .filter((message) =>
+      (message.text ?? '').toLocaleLowerCase('fr-FR').includes(normalizedQuery) ||
+      (message.attachments ?? []).some((attachment) =>
+        attachment.name.toLocaleLowerCase('fr-FR').includes(normalizedQuery),
+      ),
+    )
+    .map((message) => ({
+      id: message.id,
+      text: message.text ?? '',
+      attachmentNames: (message.attachments ?? []).map((attachment) => attachment.name),
+      sentAt: message.sentAt,
+    }))
+}
+
+export async function globalSearch(query) {
+  await simulateRead()
+  const normalizedQuery = query.trim().toLocaleLowerCase('fr-FR')
+  if (!normalizedQuery) {
+    return { users: [], groups: [], conversations: [], messages: [], files: [] }
+  }
+
+  const users = mockMessageContacts
+    .filter((contact) => contact.contactRole !== 'Assistance')
+    .filter((contact) =>
+      contact.contactName.toLocaleLowerCase('fr-FR').includes(normalizedQuery),
+    )
+    .map((contact) => ({ id: contact.id, name: contact.contactName, role: contact.contactRole }))
+
+  const groups = []
+  const conversations = store.conversations
+    .filter((conversation) =>
+      conversation.contactName.toLocaleLowerCase('fr-FR').includes(normalizedQuery),
+    )
+    .map((conversation) => ({ id: conversation.id, name: conversation.contactName }))
+
+  const messages = []
+  const files = []
+  store.conversations.forEach((conversation) => {
+    conversation.messages.forEach((message) => {
+      if (
+        !message.deleted &&
+        (message.text ?? '').toLocaleLowerCase('fr-FR').includes(normalizedQuery)
+      ) {
+        messages.push({
+          id: message.id,
+          conversationId: conversation.id,
+          conversationName: conversation.contactName,
+          text: message.text,
+          sentAt: message.sentAt,
+        })
+      }
+      ;(message.attachments ?? []).forEach((attachment) => {
+        if (attachment.name.toLocaleLowerCase('fr-FR').includes(normalizedQuery)) {
+          files.push({
+            id: attachment.id,
+            conversationId: conversation.id,
+            conversationName: conversation.contactName,
+            messageId: message.id,
+            name: attachment.name,
+            type: attachment.type,
+            size: attachment.size,
+          })
+        }
+      })
+    })
+  })
+
+  return { users, groups, conversations, messages, files }
 }
 
 export async function getConversation(conversationId) {
@@ -418,31 +602,113 @@ export async function getConversation(conversationId) {
   const conversation = getConversationOrThrow(conversationId)
   conversation.messages = conversation.messages.map((message) => ({
     ...message,
-    read: message.sender === 'driver' ? message.read : true,
+    read: message.sender === 'driver' || message.deleted ? message.read : true,
   }))
   emitInboxUpdated()
   return {
     ...conversation,
-    messages: conversation.messages.map((message) => ({ ...message })),
+    messages: conversation.messages.map((message) => ({
+      ...message,
+      reactions: [...(message.reactions ?? [])],
+      attachments: [...(message.attachments ?? [])],
+    })),
   }
 }
 
-export async function sendMessage(conversationId, text) {
+export async function sendMessage(conversationId, text, files = []) {
   await simulateWrite()
   const content = text.trim()
-  if (!content) {
-    throw new DriverServiceError('unknown', 'Le message ne peut pas être vide')
+  if (content.length > 1000) {
+    throw new DriverServiceError('validation_error', 'Le message dépasse la longueur autorisée')
+  }
+  if (!content && files.length === 0) {
+    throw new DriverServiceError('validation_error', 'Le message ne peut pas être vide')
+  }
+  for (const file of files) {
+    if (
+      file.size > MAX_MESSAGE_ATTACHMENT_SIZE ||
+      !ALLOWED_ATTACHMENT_EXTENSIONS.has(getAttachmentExtension(file.name))
+    ) {
+      throw new DriverServiceError('validation_error', 'Pièce jointe non autorisée ou trop volumineuse')
+    }
   }
 
   const conversation = getConversationOrThrow(conversationId)
   conversation.messages.push({
-    id: `message-${Date.now()}`,
+    id: `message-${Date.now()}-${store.messageSequence++}`,
     sender: 'driver',
     text: content,
     sentAt: new Date().toISOString(),
     read: true,
+    edited: false,
+    deleted: false,
+    reactions: [],
+    attachments: files.map((file, index) => ({
+      id: `attachment-${Date.now()}-${index}`,
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      url: URL.createObjectURL(file),
+    })),
   })
   conversation.updatedAt = new Date().toISOString()
+  emitInboxUpdated()
+}
+
+export async function toggleMessageReaction(conversationId, messageId, emoji) {
+  await simulateWrite()
+  if (!ALLOWED_REACTIONS.has(emoji)) {
+    throw new DriverServiceError('validation_error', 'Réaction non autorisée')
+  }
+
+  const message = getMessageOrThrow(conversationId, messageId)
+  if (message.deleted) {
+    throw new DriverServiceError('action_not_allowed', 'Un message supprimé ne peut pas recevoir de réaction')
+  }
+
+  message.reactions ??= []
+  const existingIndex = message.reactions.findIndex(
+    (reaction) => reaction.emoji === emoji && reaction.userId === 'driver',
+  )
+  if (existingIndex === -1) {
+    message.reactions.push({ emoji, userId: 'driver' })
+  } else {
+    message.reactions.splice(existingIndex, 1)
+  }
+  emitInboxUpdated()
+}
+
+export async function editMessage(conversationId, messageId, text) {
+  await simulateWrite()
+  const content = text.trim()
+  if (!content || content.length > 1000) {
+    throw new DriverServiceError('validation_error', 'Le message doit contenir entre 1 et 1000 caractères')
+  }
+
+  const message = getMessageOrThrow(conversationId, messageId)
+  if (message.sender !== 'driver' || message.deleted) {
+    throw new DriverServiceError('action_not_allowed', 'Ce message ne peut pas être modifié')
+  }
+
+  message.text = content
+  message.edited = true
+  message.editedAt = new Date().toISOString()
+  emitInboxUpdated()
+}
+
+export async function deleteMessage(conversationId, messageId) {
+  await simulateWrite()
+  const message = getMessageOrThrow(conversationId, messageId)
+  if (message.sender !== 'driver' || message.deleted) {
+    throw new DriverServiceError('action_not_allowed', 'Ce message ne peut pas être supprimé')
+  }
+
+  message.attachments?.forEach((attachment) => URL.revokeObjectURL(attachment.url))
+  message.text = ''
+  message.attachments = []
+  message.reactions = []
+  message.deleted = true
+  message.deletedAt = new Date().toISOString()
   emitInboxUpdated()
 }
 

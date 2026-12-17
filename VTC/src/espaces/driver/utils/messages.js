@@ -16,6 +16,10 @@ export const MESSAGES = {
   noResult: 'Aucun résultat à afficher.',
   noRideInPeriod: 'Aucune course sur cette période.',
   temporaryProblem: 'Une erreur est survenue. Veuillez réessayer.',
+  invalidMessage: 'Le message ou la pièce jointe n’est pas valide.',
+  conversationNotFound: 'Cette conversation est introuvable.',
+  messageNotFound: 'Ce message est introuvable.',
+  contactNotFound: 'Ce contact est introuvable.',
 }
 
 const ERROR_MESSAGES = {
@@ -24,6 +28,10 @@ const ERROR_MESSAGES = {
   active_ride_exists: MESSAGES.activeRideExists,
   action_not_allowed: MESSAGES.actionNotAllowed,
   not_found: MESSAGES.rideNotFound,
+  validation_error: MESSAGES.invalidMessage,
+  conversation_not_found: MESSAGES.conversationNotFound,
+  message_not_found: MESSAGES.messageNotFound,
+  contact_not_found: MESSAGES.contactNotFound,
 }
 
 // Les détails techniques restent dans la console, le chauffeur ne voit qu'un message simple
