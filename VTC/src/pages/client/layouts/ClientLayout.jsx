@@ -16,13 +16,26 @@ const navigation = [
 
 const labelRoutes = {
   "Accueil": "/client/accueil",
+  "Offres": "/client/offres",
   "Historique": "/client/historique",
   "Adresses": "/client/adresses",
   "Notifications": "/client/notifications",
   "Paramètres": "/client/parametres",
   "Sécurité": "/client/securite",
   "Profil": "/client/profil",
+  "Devenir chauffeur": "/client/devenir-chauffeur",
   "Assistance": "/client/assistance",
+};
+
+const subPageMeta = {
+  "/client/offres": {
+    label: "Offres",
+    description: "Comparez les propositions des chauffeurs disponibles.",
+  },
+  "/client/devenir-chauffeur": {
+    label: "Devenir chauffeur",
+    description: "Complétez votre dossier chauffeur en quelques étapes.",
+  },
 };
 
 export function ClientLayout() {
@@ -30,10 +43,12 @@ export function ClientLayout() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const activeNavigation = navigation.find((item) => item.path === location.pathname) || {
-    label: "Page introuvable",
-    description: "Cette page n'existe pas dans l'espace client.",
-  };
+  const activeNavigation =
+    navigation.find((item) => item.path === location.pathname) ||
+    subPageMeta[location.pathname] || {
+      label: "Page introuvable",
+      description: "Cette page n'existe pas dans l'espace client.",
+    };
 
   function navigateTo(destination) {
     const destinationPath = destination.startsWith("/")

@@ -53,6 +53,7 @@ export function Icon({ name, size = 20, className = "" }) {
     ruler: <><rect x="3" y="8" width="18" height="8" rx="1" transform="rotate(-45 12 12)"/><path d="M8 11l2 2M11 8l2 2M14 5l2 2"/></>,
 
     plus: <path d="M12 5v14M5 12h14"/>,
+    upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></>,
 
     trash: <><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></>,
   };

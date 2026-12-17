@@ -1,8 +1,10 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ClientLayout } from "./pages/client/layouts/ClientLayout";
 import { HomePage } from "./pages/client/pages/HomePage";
+import { OffersPage } from "./pages/client/pages/OffersPage";
 import { HistoryPage } from "./pages/client/pages/HistoryPage";
 import { ProfilePage } from "./pages/client/pages/ProfilePage";
+import { BecomeDriverPage } from "./pages/client/pages/BecomeDriverPage";
 import { AssistancePage } from "./pages/client/pages/AssistancePage";
 import { AddressesPage } from "./pages/client/pages/AddressesPage";
 import { NotificationsPage } from "./pages/client/pages/NotificationsPage";
@@ -17,8 +19,10 @@ function App() {
       <Route path="/client" element={<ClientLayout />}>
         <Route index element={<Navigate to="/client/accueil" replace />} />
         <Route path="accueil" element={<HomePage />} />
+        <Route path="offres" element={<OffersPage />} />
         <Route path="historique" element={<HistoryPage />} />
         <Route path="profil" element={<ProfilePage />} />
+        <Route path="devenir-chauffeur" element={<BecomeDriverPage />} />
         <Route path="assistance" element={<AssistancePage />} />
 
         <Route path="adresses" element={<AddressesPage />} />

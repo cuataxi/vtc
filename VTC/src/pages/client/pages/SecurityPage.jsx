@@ -43,14 +43,14 @@ export function SecurityPage() {
               <span className="trip-status">Vérifié</span>
             </article>
 
-            <article>
+            {/* <article>
               <span className="security-icon"><Icon name="shield" size={18}/></span>
               <div>
                 <strong>Session active</strong>
                 <p>Appareil actuel — Connexion client protégée</p>
               </div>
               <span className="trip-status">Active</span>
-            </article>
+            </article> */}
 
             <label className="settings-toggle-item">
               <div>
@@ -111,3 +111,5 @@ export function SecurityPage() {
     </section>
   );
 }
+
+

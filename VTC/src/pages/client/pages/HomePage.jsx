@@ -155,7 +155,18 @@ export function HomePage({ onNavigate }) {
       setFeedback("Vérifiez les informations saisies.");
       return;
     }
-    setFeedback("Les informations du trajet sont prêtes. L'envoi nécessitera la confirmation du système.");
+    setFeedback("");
+    routerNavigate("/client/offres", {
+      state: {
+        departure: departure.trim(),
+        destination: destination.trim(),
+        category,
+        serviceType,
+        paymentMethod,
+        driverInstructions: driverInstructions.trim(),
+        recipientPhone: recipientPhone.trim(),
+      },
+    });
   }
 
   return (

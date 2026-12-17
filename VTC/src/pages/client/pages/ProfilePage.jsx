@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icons";
 
 export function ProfilePage() {
+  const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("Client VTC");
   const [phone, setPhone] = useState("+261 34 00 000 00");
@@ -23,14 +25,24 @@ export function ProfilePage() {
           </div>
           <h2>{name}</h2>
           <p>Compte client</p>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => setEditing(true)}
-          >
-            <Icon name="edit" size={16} />
-            Modifier le profil
-          </button>
+          <div className="profile-summary-actions">
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setEditing(true)}
+            >
+              <Icon name="edit" size={16} />
+              Modifier le profil
+            </button>
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => navigate("/client/devenir-chauffeur")}
+            >
+              <Icon name="car" size={16} />
+              Devenir chauffeur
+            </button>
+          </div>
         </aside>
         <form className="profile-form" onSubmit={save}>
           <div className="profile-form-heading">
